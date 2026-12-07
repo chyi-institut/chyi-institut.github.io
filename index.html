@@ -24,11 +24,11 @@
     });
   </script>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=chuiinst1">
+  <link rel="stylesheet" href="styles.css?v=f12ff3f7">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=3426a7b1" defer></script>
-  <script src="site.js?v=chuiinst1" defer></script>
+  <script src="site.js?v=17eb25da" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -100,6 +100,7 @@
             <p class="hero-lead" data-t="heroLead">Чүй облусунун педагогдору үчүн квалификацияны жогорулатуу курстары, усулдук материалдар жана билим берүү жаңылыктары.</p>
             <div class="hero-actions">
               <button class="button primary" type="button" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog"><svg class="icon" aria-hidden="true"><use href="#i-grad"/></svg><span data-t="onlineCourses">Онлайн курстар</span></button>
+              <a class="button secondary" href="#schedule"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span data-t="courseSchedule">План-график</span></a>
             </div>
           </div>
           <section class="photo-carousel" aria-label="Сүрөт слайдери" data-label="carouselLabel">
@@ -193,6 +194,24 @@
           <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
           <span><strong data-t="textbooks">Электрондук китептер</strong><small data-t="quickBooks">Окуу китептери жана колдонмолор</small></span>
         </a>
+      </div>
+    </section>
+
+    <section class="section course-schedule" id="schedule" aria-labelledby="course-schedule-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="course-schedule-title" data-t="courseScheduleTitle">Курстардын план-графиги</h2>
+          <p id="course-schedule-note" data-t="courseScheduleNote">Көрсөтүлгөн даталар убактылуу жана кийин такталат.</p>
+        </div>
+        <div class="training-table-wrap">
+          <table class="training-table" aria-labelledby="course-schedule-title" aria-describedby="course-schedule-note">
+            <thead><tr>
+              <th scope="col" data-t="trainingSubject">Предметтер жана багыттар</th>
+              <th scope="col" data-t="courseScheduleDate">Убактылуу дата</th>
+            </tr></thead>
+            <tbody id="course-schedule-rows"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 

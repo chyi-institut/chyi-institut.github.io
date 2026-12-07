@@ -69,6 +69,10 @@ const russian = {
   trainingPlanScope: 'Места рассчитаны сложением строк по курсам. Чуйский район и город Токмок указаны в плане вместе. Сумма по курсам для этой группы — 318 мест, в итоговой строке плана указано 297.',
   trainingChuiNote: 'Места в плане указаны вместе для Чуйского района и города Токмока.',
   trainingSubject: 'Предметы и направления',
+  courseSchedule: 'План-график',
+  courseScheduleTitle: 'План-график курсов',
+  courseScheduleNote: 'Указанные даты предварительные и будут уточнены.',
+  courseScheduleDate: 'Предварительная дата',
   quick: 'Полезные ссылки',
   onlineCourses: 'Онлайн-курсы',
   quickOnline: 'Курсы института',
@@ -176,6 +180,31 @@ const trainingChuiNote = document.querySelector('#training-chui-note');
 const trainingPlan = typeof districtTraining === 'undefined'
   ? { districtOrder: [], subjects: [], completedByDistrict: {} }
   : districtTraining;
+const subjectsById = new Map(trainingPlan.subjects.map((subject) => [subject.id, subject]));
+const courseScheduleRows = document.querySelector('#course-schedule-rows');
+// Temporary dates for the public course schedule. Each row has an ISO date and a subject ID.
+const provisionalCourseSchedule = [
+  ['2027-01-18', 'kyrgyz'],
+  ['2027-01-20', 'russian'],
+  ['2027-01-25', 'english'],
+  ['2027-01-27', 'math'],
+  ['2027-02-01', 'computer-science'],
+  ['2027-02-03', 'physics'],
+  ['2027-02-08', 'chemistry'],
+  ['2027-02-10', 'biology'],
+  ['2027-02-15', 'geography'],
+  ['2027-02-17', 'history'],
+  ['2027-02-22', 'religion'],
+  ['2027-02-24', 'society'],
+  ['2027-03-01', 'arts'],
+  ['2027-03-03', 'music'],
+  ['2027-03-10', 'pe'],
+  ['2027-03-15', 'pre-military'],
+  ['2027-03-17', 'primary'],
+  ['2027-03-24', 'preschool'],
+  ['2027-03-29', 'inclusion'],
+  ['2027-03-31', 'libraries'],
+];
 
 const districts = [
   { id: 'panfilov', label: 'Панфилов', ky: 'Панфилов району', ru: 'Панфиловский район', center: { ky: 'Кайыңды шаары', ru: 'город Каинды' }, point: [105, 315], color: '#a5cdef' },
@@ -203,6 +232,7 @@ const searchSections = [
   { key: 'mapTitle', href: '#districts', details: ['districtList', 'mapHelp'] },
   { key: 'trainingOverviewTitle', href: '#training-monitoring', details: ['trainingLink', 'trainingSubject', 'trainingCompleted'] },
   { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
+  { key: 'courseScheduleTitle', href: '#schedule', details: ['courseSchedule'], keywords: trainingPlan.subjects.flatMap(({ ky, ru }) => [ky, ru]) },
   { key: 'resourceTitle', href: '#materials', details: ['materials', 'resourceLead'] },
   { key: 'news', href: '#news', details: ['trainingTitle', 'excursionTitle', 'awardsTitle', 'newsTitle'] },
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
@@ -247,8 +277,8 @@ const instituteDepartments = [
     icon: 'i-people',
     title: { ky: 'Гуманитардык илимдер', ru: 'Гуманитарные науки' },
     lead: {
-      ky: 'Тарых жана «Адам жана коом» сабактары боюнча курстар.',
-      ru: 'Курсы по истории и предмету «Человек и общество».',
+      ky: 'Тарых, диндердин өнүгүү тарыхы жана «Адам жана коом» боюнча курстар.',
+      ru: 'Курсы по истории, истории развития религий и предмету «Человек и общество».',
     },
     courses: [
       {
@@ -270,6 +300,7 @@ const instituteDepartments = [
         },
       },
       { id: 'koom', icon: 'i-people', title: { ky: 'Адам жана коом', ru: 'Человек и общество' } },
+      { id: 'religion', icon: 'i-scroll', title: { ky: 'Диндердин өнүгүү тарыхы', ru: 'История развития религий' } },
     ],
   },
   {
@@ -327,6 +358,18 @@ const instituteDepartments = [
     },
     courses: [
       { id: 'bashtalgyych', icon: 'i-abc', title: { ky: 'Башталгыч класс мугалимдери үчүн курс', ru: 'Курс для учителей начальных классов' } },
+    ],
+  },
+  {
+    id: 'safety',
+    icon: 'i-grad',
+    title: { ky: 'Коопсуздук жана даярдык', ru: 'Безопасность и подготовка' },
+    lead: {
+      ky: 'Аскерге чейинки даярдык сабагын берген мугалимдер үчүн.',
+      ru: 'Для учителей, преподающих допризывную подготовку.',
+    },
+    courses: [
+      { id: 'pre-military', icon: 'i-grad', title: { ky: 'Аскерге чейинки даярдык', ru: 'Допризывная подготовка' } },
     ],
   },
 ];
@@ -439,6 +482,28 @@ function renderInstituteCourses() {
   }));
 }
 
+function renderCourseSchedule() {
+  const formatter = new Intl.DateTimeFormat(language === 'ky' ? 'ky-KG' : 'ru-RU', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+  const rows = document.createDocumentFragment();
+  for (const [date, subjectId] of provisionalCourseSchedule) {
+    const subject = subjectsById.get(subjectId);
+    if (!subject) continue;
+    const row = document.createElement('tr');
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = subject[language];
+    row.append(heading);
+    const time = document.createElement('time');
+    time.dateTime = date;
+    time.textContent = formatter.format(new Date(date));
+    row.insertCell().append(time);
+    rows.append(row);
+  }
+  courseScheduleRows.replaceChildren(rows);
+}
+
 registerInstituteCourses();
 
 function updateMenu(open) {
@@ -467,6 +532,7 @@ function applyLanguage(nextLanguage) {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   }
   renderInstituteCourses();
+  renderCourseSchedule();
   updateMenu(nav.dataset.open === 'true');
   updateDistrictMap();
   schoolDistrict.replaceChildren(...districts.map((district) => new Option(district[language], district.id)));
@@ -696,9 +762,9 @@ function openDistrictDialog(opener, view) {
 function renderSearch() {
   const query = normalize(searchInput.value);
   const strings = translations[language];
-  const matches = query ? searchIndex.filter(({ key, details }) => {
+  const matches = query ? searchIndex.filter(({ key, details, keywords = [] }) => {
     const terms = [key, ...details].flatMap((term) => [kyrgyz[term], russian[term]]);
-    const searchable = normalize(terms.join(' '));
+    const searchable = normalize([...terms, ...keywords].join(' '));
     return query.split(/\s+/).every((part) => searchable.includes(part));
   }) : searchSections.slice(0, 4);
   const districtMatches = query ? districts.filter((district) => {
