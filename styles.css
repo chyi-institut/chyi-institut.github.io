@@ -272,13 +272,13 @@ body:has(:is(#school-dialog, #courses-dialog, #search-dialog, #schedule)[open]) 
   gap: .5rem;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-inline-start: .25rem solid var(--month-accent, var(--line));
+  border-inline-start: .35rem solid var(--month-accent, var(--line));
   border-radius: .75rem;
   background: var(--month-tint, var(--white));
 }
-.course-schedule-card[data-month="1"] { --month-tint: #edf6ff; --month-accent: #175e96; }
-.course-schedule-card[data-month="2"] { --month-tint: #f6effd; --month-accent: #69418d; }
-.course-schedule-card[data-month="3"] { --month-tint: #eaf8ef; --month-accent: #226440; }
+.course-schedule-card[data-month="1"] { --month-tint: #d7eaff; --month-accent: #1e5ea8; }
+.course-schedule-card[data-month="2"] { --month-tint: #ffe1b9; --month-accent: #a33e08; }
+.course-schedule-card[data-month="3"] { --month-tint: #d9f2d7; --month-accent: #226841; }
 .course-schedule-card[data-month="4"] { --month-tint: #fff4e1; --month-accent: #875317; }
 .course-schedule-card[data-month="5"] { --month-tint: #e7f8f5; --month-accent: #12665c; }
 .course-schedule-card[data-month="6"] { --month-tint: #fff0f4; --month-accent: #99425d; }
@@ -289,7 +289,16 @@ body:has(:is(#school-dialog, #courses-dialog, #search-dialog, #schedule)[open]) 
 .course-schedule-card[data-month="11"] { --month-tint: #f4eee9; --month-accent: #78523e; }
 .course-schedule-card[data-month="12"] { --month-tint: #fceefa; --month-accent: #8c3d81; }
 .course-schedule-card h3 { font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
-.course-schedule-card time { margin-top: auto; color: var(--month-accent, var(--accent)); font-size: .92rem; font-weight: 680; }
+.course-schedule-card time {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: .18rem .55rem;
+  border-radius: .4rem;
+  background: var(--month-accent, var(--accent));
+  color: var(--white);
+  font-size: .92rem;
+  font-weight: 680;
+}
 #courses-dialog .department-list { margin-top: 0; }
 #courses-dialog .department-card { padding: 1.1rem 1.15rem; }
 #courses-dialog .department-card h3 { margin-top: .75rem; font-size: clamp(1.12rem, 1.8vw, 1.42rem); }
