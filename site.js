@@ -86,9 +86,6 @@ const russian = {
   teacherCoursesLead: 'Запишитесь на предметный курс: в нём есть модули, уроки методики, тесты и практические работы. Обучение открывается после подтверждения регистрации администратором, а по окончании курса выдаётся сертификат.',
   teacherCoursesMore: 'Раздел будет обновляться по мере открытия новых курсов.',
   courseSoon: 'Скоро',
-  courseSoonLead: 'Курс скоро откроется.',
-  allDepartments: 'Все',
-  departmentFilter: 'Кафедры',
   officialCoursesTitle: 'План-график и платформа «Устат»',
   openCourse: 'Открыть курс',
   regional: 'Курсы Чуйской области',
@@ -151,9 +148,6 @@ const translatedAttributes = {
 const kyrgyz = {
   openCourse: 'Курсту ачуу',
   courseSoon: 'Жакында',
-  courseSoonLead: 'Курс жакында ачылат.',
-  allDepartments: 'Баары',
-  departmentFilter: 'Кафедралар',
   menuClose: 'Менюну жабуу',
   trainingDetailTitle: 'Предметтер боюнча мониторинг',
   searchEmpty: 'Издөө боюнча эч нерсе табылган жок.',
@@ -237,7 +231,7 @@ const languageLinks = [...document.querySelectorAll('[data-source]')]
 const searchSections = [
   { key: 'mapTitle', href: '#districts', details: ['districtList', 'mapHelp'] },
   { key: 'trainingOverviewTitle', href: '#training-monitoring', details: ['trainingLink', 'trainingSubject', 'trainingCompleted'] },
-  { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore', 'allDepartments'] },
+  { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
   { key: 'officialCoursesTitle', href: '#schedule', details: ['courseTitle', 'courseLead'] },
   { key: 'regional', href: '#schedule', details: ['schedule', 'regionalBody'] },
   { key: 'onlineTitle', href: '#online', details: ['onlineBody'] },
@@ -267,14 +261,18 @@ let language = 'ky';
 
 // Institute online teacher courses, grouped by department.
 // To add a subject: append an object to the matching department's `courses` list
-// with id, icon, and title (ky/ru). To make it live, add href plus name, lead, and features.
+// with id, icon, and title (ky/ru). To make it live, add href plus optional name,
+// lead, and features (used in search; the course page shows the full details).
 // A subject without href is shown as «Жакында» / «Скоро» and is not clickable.
 const instituteDepartments = [
   {
     id: 'philology',
     icon: 'i-book',
-    title: { ky: 'Филология кафедрасы', ru: 'Кафедра филологии' },
-    short: { ky: 'Филология', ru: 'Филология' },
+    title: { ky: 'Филология', ru: 'Филология' },
+    lead: {
+      ky: 'Англис тили, кыргыз тили жана адабияты, орус тили жана адабияты боюнча курстар.',
+      ru: 'Курсы по английскому языку, кыргызскому языку и литературе, русскому языку и литературе.',
+    },
     courses: [
       { id: 'english', icon: 'i-language', title: { ky: 'Англис тили', ru: 'Английский язык' } },
       { id: 'kyrgyz', icon: 'i-pen', title: { ky: 'Кыргыз тили жана адабияты', ru: 'Кыргызский язык и литература' } },
@@ -284,8 +282,11 @@ const instituteDepartments = [
   {
     id: 'humanities',
     icon: 'i-people',
-    title: { ky: 'Гуманитардык илимдер кафедрасы', ru: 'Кафедра гуманитарных наук' },
-    short: { ky: 'Гуманитардык илимдер', ru: 'Гуманитарные науки' },
+    title: { ky: 'Гуманитардык илимдер', ru: 'Гуманитарные науки' },
+    lead: {
+      ky: 'Тарых жана «Адам жана коом» сабактары боюнча курстар.',
+      ru: 'Курсы по истории и предмету «Человек и общество».',
+    },
     courses: [
       {
         id: 'taryh',
@@ -311,8 +312,11 @@ const instituteDepartments = [
   {
     id: 'exact',
     icon: 'i-atom',
-    title: { ky: 'Так илимдер кафедрасы', ru: 'Кафедра точных наук' },
-    short: { ky: 'Так илимдер', ru: 'Точные науки' },
+    title: { ky: 'Так илимдер', ru: 'Точные науки' },
+    lead: {
+      ky: 'Математика, информатика жана физика боюнча курстар.',
+      ru: 'Курсы по математике, информатике и физике.',
+    },
     courses: [
       { id: 'matematika', icon: 'i-sigma', title: { ky: 'Математика', ru: 'Математика' } },
       {
@@ -339,8 +343,11 @@ const instituteDepartments = [
   {
     id: 'arts',
     icon: 'i-palette',
-    title: { ky: 'Искусство жана дене тарбия кафедрасы', ru: 'Кафедра искусства и физической культуры' },
-    short: { ky: 'Искусство', ru: 'Искусство' },
+    title: { ky: 'Искусство жана дене тарбия', ru: 'Искусство и физическая культура' },
+    lead: {
+      ky: 'Дене тарбия, сүрөт искусствосу жана музыка боюнча курстар.',
+      ru: 'Курсы по физической культуре, изобразительному искусству и музыке.',
+    },
     courses: [
       { id: 'denetarbiya', icon: 'i-ball', title: { ky: 'Дене тарбия', ru: 'Физическая культура' } },
       { id: 'surot', icon: 'i-palette', title: { ky: 'Сүрөт искусствосу', ru: 'Изобразительное искусство' } },
@@ -350,31 +357,19 @@ const instituteDepartments = [
   {
     id: 'primary',
     icon: 'i-abc',
-    title: { ky: 'Башталгыч класстар кафедрасы', ru: 'Кафедра начальных классов' },
-    short: { ky: 'Башталгыч класстар', ru: 'Начальные классы' },
+    title: { ky: 'Башталгыч класстар', ru: 'Начальные классы' },
+    lead: {
+      ky: 'Башталгыч класс мугалимдери үчүн курс.',
+      ru: 'Курс для учителей начальных классов.',
+    },
     courses: [
       { id: 'bashtalgyych', icon: 'i-abc', title: { ky: 'Башталгыч класс мугалимдери үчүн курс', ru: 'Курс для учителей начальных классов' } },
     ],
   },
 ];
 
-let selectedDepartment = 'all';
-
 function isLiveCourse(course) {
   return Boolean(course.href);
-}
-
-function liveCourseLabel(count) {
-  const strings = translations[language];
-  if (count <= 0) return strings.courseSoon;
-  if (language === 'ru') {
-    const mod10 = count % 10;
-    const mod100 = count % 100;
-    if (mod10 === 1 && mod100 !== 11) return `${count} курс открыт`;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} курса открыто`;
-    return `${count} курсов открыто`;
-  }
-  return `${count} ачык курс`;
 }
 
 function courseIcon(iconId) {
@@ -390,46 +385,32 @@ function courseIcon(iconId) {
   return iconWrap;
 }
 
-function renderCourseCard(course) {
-  const strings = translations[language];
-  const live = isLiveCourse(course);
-  const article = document.createElement('article');
-  article.className = live ? 'subject-card' : 'subject-card is-soon';
-  article.id = `course-${course.id}`;
+function courseOpenLabel(title) {
+  return language === 'ru' ? `Перейти к курсу «${title}»` : `${title} курсуна өтүү`;
+}
 
-  const kicker = document.createElement('p');
-  kicker.className = 'subject-kicker';
-  kicker.textContent = live ? course.title[language] : strings.courseSoon;
-
-  const title = document.createElement('h3');
-  title.textContent = live && course.name ? course.name[language] : course.title[language];
-
-  const lead = document.createElement('p');
-  lead.textContent = live && course.lead ? course.lead[language] : strings.courseSoonLead;
-
-  article.append(courseIcon(course.icon), kicker, title, lead);
-
-  if (live && course.features) {
-    const features = document.createElement('ul');
-    features.className = 'feature-list';
-    for (const item of course.features[language]) {
-      const li = document.createElement('li');
-      li.textContent = item;
-      features.append(li);
-    }
-    article.append(features);
-
+function renderDepartmentSubject(course) {
+  const item = document.createElement('li');
+  item.id = `course-${course.id}`;
+  if (isLiveCourse(course)) {
+    item.className = 'department-subject is-live';
     const button = document.createElement('a');
-    button.className = 'button primary';
+    button.className = 'button secondary';
     button.href = course.href;
-    button.textContent = strings.openCourse;
-    button.setAttribute('aria-label', `${strings.openCourse}: ${course.name[language]}`);
-    article.append(button);
+    const label = courseOpenLabel(course.title[language]);
+    button.append(label, courseIcon('i-chevron').querySelector('svg'));
+    button.setAttribute('aria-label', label);
+    item.append(button);
   } else {
-    article.setAttribute('aria-disabled', 'true');
+    item.className = 'department-subject is-soon';
+    const name = document.createElement('span');
+    name.textContent = course.title[language];
+    const tag = document.createElement('span');
+    tag.className = 'soon-tag';
+    tag.textContent = translations[language].courseSoon;
+    item.append(name, tag);
   }
-
-  return article;
+  return item;
 }
 
 function registerInstituteCourses() {
@@ -437,13 +418,9 @@ function registerInstituteCourses() {
     const deptKey = `dept_${dept.id}`;
     kyrgyz[deptKey] = dept.title.ky;
     russian[deptKey] = dept.title.ru;
-    const deptDetails = [];
-    if (dept.short) {
-      kyrgyz[`${deptKey}Short`] = dept.short.ky;
-      russian[`${deptKey}Short`] = dept.short.ru;
-      deptDetails.push(`${deptKey}Short`);
-    }
-    const deptEntry = { key: deptKey, href: `#dept-${dept.id}`, details: deptDetails };
+    kyrgyz[`${deptKey}Lead`] = dept.lead.ky;
+    russian[`${deptKey}Lead`] = dept.lead.ru;
+    const deptEntry = { key: deptKey, href: `#dept-${dept.id}`, details: [`${deptKey}Lead`] };
     searchSections.push(deptEntry);
     searchIndex.push(deptEntry);
 
@@ -474,72 +451,30 @@ function registerInstituteCourses() {
   }
 }
 
-function renderDepartmentFilters() {
-  const filters = document.querySelector('#department-filters');
-  if (!filters) return;
-  const strings = translations[language];
-  const items = [
-    { id: 'all', label: strings.allDepartments, live: instituteDepartments.some((dept) => dept.courses.some(isLiveCourse)) },
-    ...instituteDepartments.map((dept) => ({
-      id: dept.id,
-      label: (dept.short || dept.title)[language],
-      live: dept.courses.some(isLiveCourse),
-    })),
-  ];
-  filters.replaceChildren(...items.map((item) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'department-chip';
-    button.dataset.department = item.id;
-    button.setAttribute('aria-pressed', String(item.id === selectedDepartment));
-    button.textContent = item.label;
-    if (item.live && item.id !== 'all') button.classList.add('has-live');
-    return button;
-  }));
-}
-
 function renderInstituteCourses() {
   const list = document.querySelector('#online-course-list');
   if (!list) return;
-  renderDepartmentFilters();
-  const visible = selectedDepartment === 'all'
-    ? instituteDepartments
-    : instituteDepartments.filter((dept) => dept.id === selectedDepartment);
-  list.replaceChildren(...visible.map((dept) => {
-    const section = document.createElement('section');
-    section.className = 'department-block';
-    section.id = `dept-${dept.id}`;
+  list.replaceChildren(...instituteDepartments.map((dept) => {
+    const article = document.createElement('article');
+    article.className = 'course-card department-card';
+    article.id = `dept-${dept.id}`;
 
-    const liveCount = dept.courses.filter(isLiveCourse).length;
-    const head = document.createElement('header');
-    head.className = 'department-head';
-    const text = document.createElement('div');
     const title = document.createElement('h3');
     title.id = `dept-${dept.id}-title`;
     title.textContent = dept.title[language];
-    const meta = document.createElement('p');
-    meta.className = 'department-meta';
-    meta.textContent = liveCourseLabel(liveCount);
-    text.append(title, meta);
-    head.append(courseIcon(dept.icon), text);
 
-    const grid = document.createElement('div');
-    grid.className = 'subject-grid';
-    grid.append(...dept.courses.map(renderCourseCard));
+    const lead = document.createElement('p');
+    lead.textContent = dept.lead[language];
 
-    section.setAttribute('aria-labelledby', title.id);
-    section.append(head, grid);
-    return section;
+    const subjects = document.createElement('ul');
+    subjects.className = 'department-subjects';
+    subjects.append(...dept.courses.map(renderDepartmentSubject));
+
+    article.setAttribute('aria-labelledby', title.id);
+    article.append(courseIcon(dept.icon), title, lead, subjects);
+    return article;
   }));
 }
-
-const departmentFilters = document.querySelector('#department-filters');
-departmentFilters?.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-department]');
-  if (!button) return;
-  selectedDepartment = button.dataset.department;
-  renderInstituteCourses();
-});
 
 registerInstituteCourses();
 
