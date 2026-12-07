@@ -84,7 +84,11 @@ const russian = {
   courseLead: 'Посмотрите расписание курсов в Чуйской области или выберите обучение онлайн.',
   teacherCoursesTitle: 'Онлайн-курсы для учителей',
   teacherCoursesLead: 'Запишитесь на предметный курс: в нём есть модули, уроки методики, тесты и практические работы. Обучение открывается после подтверждения регистрации администратором, а по окончании курса выдаётся сертификат.',
-  teacherCoursesMore: 'Другие предметы будут добавлены позже.',
+  teacherCoursesMore: 'Раздел будет обновляться по мере открытия новых курсов.',
+  courseSoon: 'Скоро',
+  courseSoonLead: 'Курс скоро откроется.',
+  allDepartments: 'Все',
+  departmentFilter: 'Кафедры',
   officialCoursesTitle: 'План-график и платформа «Устат»',
   openCourse: 'Открыть курс',
   regional: 'Курсы Чуйской области',
@@ -146,6 +150,10 @@ const translatedAttributes = {
 };
 const kyrgyz = {
   openCourse: 'Курсту ачуу',
+  courseSoon: 'Жакында',
+  courseSoonLead: 'Курс жакында ачылат.',
+  allDepartments: 'Баары',
+  departmentFilter: 'Кафедралар',
   menuClose: 'Менюну жабуу',
   trainingDetailTitle: 'Предметтер боюнча мониторинг',
   searchEmpty: 'Издөө боюнча эч нерсе табылган жок.',
@@ -229,7 +237,7 @@ const languageLinks = [...document.querySelectorAll('[data-source]')]
 const searchSections = [
   { key: 'mapTitle', href: '#districts', details: ['districtList', 'mapHelp'] },
   { key: 'trainingOverviewTitle', href: '#training-monitoring', details: ['trainingLink', 'trainingSubject', 'trainingCompleted'] },
-  { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
+  { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore', 'allDepartments'] },
   { key: 'officialCoursesTitle', href: '#schedule', details: ['courseTitle', 'courseLead'] },
   { key: 'regional', href: '#schedule', details: ['schedule', 'regionalBody'] },
   { key: 'onlineTitle', href: '#online', details: ['onlineBody'] },
@@ -257,96 +265,151 @@ const searchLinks = [...document.querySelectorAll('[data-search]')]
 const searchIndex = [...searchSections, ...searchLinks];
 let language = 'ky';
 
-// Institute online teacher courses. Add a new subject by appending one object to this list.
-const instituteCourses = [
+// Institute online teacher courses, grouped by department.
+// To add a subject: append an object to the matching department's `courses` list
+// with id, icon, and title (ky/ru). To make it live, add href plus name, lead, and features.
+// A subject without href is shown as «Жакында» / «Скоро» and is not clickable.
+const instituteDepartments = [
   {
-    id: 'taryh',
-    href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/taryh-mugalimderi.html',
-    icon: 'i-scroll',
-    title: { ky: 'Тарых', ru: 'История' },
-    name: {
-      ky: 'Тарыхты окутуунун теориясы жана методикасы',
-      ru: 'Теория и методика преподавания истории',
-    },
-    lead: {
-      ky: 'Тарых сабагын булактар, карта, хронология жана сын ой жүгүртүү менен окутууга багытталган курс. 5–11-класстар үчүн мисалдар бар.',
-      ru: 'Курс о том, как вести урок истории через источники, карту, хронологию и критическое мышление. Примеры даны для 5–11 классов.',
-    },
-    features: {
-      ky: ['6 модуль', 'Методика боюнча 16 сабак', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
-      ru: ['6 модулей', '16 уроков методики', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
-    },
+    id: 'philology',
+    icon: 'i-book',
+    title: { ky: 'Филология кафедрасы', ru: 'Кафедра филологии' },
+    short: { ky: 'Филология', ru: 'Филология' },
+    courses: [
+      { id: 'english', icon: 'i-language', title: { ky: 'Англис тили', ru: 'Английский язык' } },
+      { id: 'kyrgyz', icon: 'i-pen', title: { ky: 'Кыргыз тили жана адабияты', ru: 'Кыргызский язык и литература' } },
+      { id: 'russian', icon: 'i-book', title: { ky: 'Орус тили жана адабияты', ru: 'Русский язык и литература' } },
+    ],
   },
   {
-    id: 'informatika',
-    href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/informatika-mugalimderi.html',
-    icon: 'i-code',
-    title: { ky: 'Информатика', ru: 'Информатика' },
-    name: {
-      ky: 'Информатиканы окутуунун теориясы жана методикасы',
-      ru: 'Теория и методика преподавания информатики',
-    },
-    lead: {
-      ky: 'Алгоритм, программалоо жана санариптик сабаттуулукту окутууга багытталган курс. Python практикуму жана компьютерсиз көнүгүүлөр камтылган.',
-      ru: 'Курс о преподавании алгоритмов, программирования и цифровой грамотности. Включён практикум по Python и задания без компьютера.',
-    },
-    features: {
-      ky: ['6 модуль', 'Методика боюнча 14 сабак', 'Python практикуму', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
-      ru: ['6 модулей', '14 уроков методики', 'Практикум по Python', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
-    },
+    id: 'humanities',
+    icon: 'i-people',
+    title: { ky: 'Гуманитардык илимдер кафедрасы', ru: 'Кафедра гуманитарных наук' },
+    short: { ky: 'Гуманитардык илимдер', ru: 'Гуманитарные науки' },
+    courses: [
+      {
+        id: 'taryh',
+        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/taryh-mugalimderi.html',
+        icon: 'i-scroll',
+        title: { ky: 'Тарых', ru: 'История' },
+        name: {
+          ky: 'Тарыхты окутуунун теориясы жана методикасы',
+          ru: 'Теория и методика преподавания истории',
+        },
+        lead: {
+          ky: 'Тарых сабагын булактар, карта, хронология жана сын ой жүгүртүү менен окутууга багытталган курс. 5–11-класстар үчүн мисалдар бар.',
+          ru: 'Курс о том, как вести урок истории через источники, карту, хронологию и критическое мышление. Примеры даны для 5–11 классов.',
+        },
+        features: {
+          ky: ['6 модуль', 'Методика боюнча 16 сабак', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
+          ru: ['6 модулей', '16 уроков методики', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
+        },
+      },
+      { id: 'koom', icon: 'i-people', title: { ky: 'Адам жана коом', ru: 'Человек и общество' } },
+    ],
+  },
+  {
+    id: 'exact',
+    icon: 'i-atom',
+    title: { ky: 'Так илимдер кафедрасы', ru: 'Кафедра точных наук' },
+    short: { ky: 'Так илимдер', ru: 'Точные науки' },
+    courses: [
+      { id: 'matematika', icon: 'i-sigma', title: { ky: 'Математика', ru: 'Математика' } },
+      {
+        id: 'informatika',
+        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/informatika-mugalimderi.html',
+        icon: 'i-code',
+        title: { ky: 'Информатика', ru: 'Информатика' },
+        name: {
+          ky: 'Информатиканы окутуунун теориясы жана методикасы',
+          ru: 'Теория и методика преподавания информатики',
+        },
+        lead: {
+          ky: 'Алгоритм, программалоо жана санариптик сабаттуулукту окутууга багытталган курс. Python практикуму жана компьютерсиз көнүгүүлөр камтылган.',
+          ru: 'Курс о преподавании алгоритмов, программирования и цифровой грамотности. Включён практикум по Python и задания без компьютера.',
+        },
+        features: {
+          ky: ['6 модуль', 'Методика боюнча 14 сабак', 'Python практикуму', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
+          ru: ['6 модулей', '14 уроков методики', 'Практикум по Python', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
+        },
+      },
+      { id: 'fizika', icon: 'i-atom', title: { ky: 'Физика', ru: 'Физика' } },
+    ],
+  },
+  {
+    id: 'arts',
+    icon: 'i-palette',
+    title: { ky: 'Искусство жана дене тарбия кафедрасы', ru: 'Кафедра искусства и физической культуры' },
+    short: { ky: 'Искусство', ru: 'Искусство' },
+    courses: [
+      { id: 'denetarbiya', icon: 'i-ball', title: { ky: 'Дене тарбия', ru: 'Физическая культура' } },
+      { id: 'surot', icon: 'i-palette', title: { ky: 'Сүрөт искусствосу', ru: 'Изобразительное искусство' } },
+      { id: 'muzyka', icon: 'i-music', title: { ky: 'Музыка', ru: 'Музыка' } },
+    ],
+  },
+  {
+    id: 'primary',
+    icon: 'i-abc',
+    title: { ky: 'Башталгыч класстар кафедрасы', ru: 'Кафедра начальных классов' },
+    short: { ky: 'Башталгыч класстар', ru: 'Начальные классы' },
+    courses: [
+      { id: 'bashtalgyych', icon: 'i-abc', title: { ky: 'Башталгыч класс мугалимдери үчүн курс', ru: 'Курс для учителей начальных классов' } },
+    ],
   },
 ];
 
-function registerInstituteCourses() {
-  for (const course of instituteCourses) {
-    const key = `course_${course.id}`;
-    kyrgyz[key] = course.title.ky;
-    russian[key] = course.title.ru;
-    kyrgyz[`${key}Name`] = course.name.ky;
-    russian[`${key}Name`] = course.name.ru;
-    kyrgyz[`${key}Lead`] = course.lead.ky;
-    russian[`${key}Lead`] = course.lead.ru;
-    kyrgyz[`${key}Features`] = course.features.ky.join(' ');
-    russian[`${key}Features`] = course.features.ru.join(' ');
-    const entry = {
-      key,
-      href: `#course-${course.id}`,
-      details: [`${key}Name`, `${key}Lead`, `${key}Features`],
-    };
-    searchSections.push(entry);
-    searchIndex.push(entry);
-  }
+let selectedDepartment = 'all';
+
+function isLiveCourse(course) {
+  return Boolean(course.href);
 }
 
-function renderInstituteCourses() {
-  const list = document.querySelector('#online-course-list');
-  if (!list) return;
+function liveCourseLabel(count) {
   const strings = translations[language];
-  list.replaceChildren(...instituteCourses.map((course) => {
-    const article = document.createElement('article');
-    article.className = 'subject-card';
-    article.id = `course-${course.id}`;
+  if (count <= 0) return strings.courseSoon;
+  if (language === 'ru') {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${count} курс открыт`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} курса открыто`;
+    return `${count} курсов открыто`;
+  }
+  return `${count} ачык курс`;
+}
 
-    const iconWrap = document.createElement('span');
-    iconWrap.className = 'icon-tile';
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `#${course.icon}`);
-    svg.append(use);
-    iconWrap.append(svg);
+function courseIcon(iconId) {
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'icon-tile';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `#${iconId}`);
+  svg.append(use);
+  iconWrap.append(svg);
+  return iconWrap;
+}
 
-    const kicker = document.createElement('p');
-    kicker.className = 'subject-kicker';
-    kicker.textContent = course.title[language];
+function renderCourseCard(course) {
+  const strings = translations[language];
+  const live = isLiveCourse(course);
+  const article = document.createElement('article');
+  article.className = live ? 'subject-card' : 'subject-card is-soon';
+  article.id = `course-${course.id}`;
 
-    const title = document.createElement('h3');
-    title.textContent = course.name[language];
+  const kicker = document.createElement('p');
+  kicker.className = 'subject-kicker';
+  kicker.textContent = live ? course.title[language] : strings.courseSoon;
 
-    const lead = document.createElement('p');
-    lead.textContent = course.lead[language];
+  const title = document.createElement('h3');
+  title.textContent = live && course.name ? course.name[language] : course.title[language];
 
+  const lead = document.createElement('p');
+  lead.textContent = live && course.lead ? course.lead[language] : strings.courseSoonLead;
+
+  article.append(courseIcon(course.icon), kicker, title, lead);
+
+  if (live && course.features) {
     const features = document.createElement('ul');
     features.className = 'feature-list';
     for (const item of course.features[language]) {
@@ -354,17 +417,129 @@ function renderInstituteCourses() {
       li.textContent = item;
       features.append(li);
     }
+    article.append(features);
 
     const button = document.createElement('a');
     button.className = 'button primary';
     button.href = course.href;
     button.textContent = strings.openCourse;
     button.setAttribute('aria-label', `${strings.openCourse}: ${course.name[language]}`);
+    article.append(button);
+  } else {
+    article.setAttribute('aria-disabled', 'true');
+  }
 
-    article.append(iconWrap, kicker, title, lead, features, button);
-    return article;
+  return article;
+}
+
+function registerInstituteCourses() {
+  for (const dept of instituteDepartments) {
+    const deptKey = `dept_${dept.id}`;
+    kyrgyz[deptKey] = dept.title.ky;
+    russian[deptKey] = dept.title.ru;
+    const deptDetails = [];
+    if (dept.short) {
+      kyrgyz[`${deptKey}Short`] = dept.short.ky;
+      russian[`${deptKey}Short`] = dept.short.ru;
+      deptDetails.push(`${deptKey}Short`);
+    }
+    const deptEntry = { key: deptKey, href: `#dept-${dept.id}`, details: deptDetails };
+    searchSections.push(deptEntry);
+    searchIndex.push(deptEntry);
+
+    for (const course of dept.courses) {
+      const key = `course_${course.id}`;
+      kyrgyz[key] = course.title.ky;
+      russian[key] = course.title.ru;
+      const details = [];
+      if (course.name) {
+        kyrgyz[`${key}Name`] = course.name.ky;
+        russian[`${key}Name`] = course.name.ru;
+        details.push(`${key}Name`);
+      }
+      if (course.lead) {
+        kyrgyz[`${key}Lead`] = course.lead.ky;
+        russian[`${key}Lead`] = course.lead.ru;
+        details.push(`${key}Lead`);
+      }
+      if (course.features) {
+        kyrgyz[`${key}Features`] = course.features.ky.join(' ');
+        russian[`${key}Features`] = course.features.ru.join(' ');
+        details.push(`${key}Features`);
+      }
+      const entry = { key, href: `#course-${course.id}`, details };
+      searchSections.push(entry);
+      searchIndex.push(entry);
+    }
+  }
+}
+
+function renderDepartmentFilters() {
+  const filters = document.querySelector('#department-filters');
+  if (!filters) return;
+  const strings = translations[language];
+  const items = [
+    { id: 'all', label: strings.allDepartments, live: instituteDepartments.some((dept) => dept.courses.some(isLiveCourse)) },
+    ...instituteDepartments.map((dept) => ({
+      id: dept.id,
+      label: (dept.short || dept.title)[language],
+      live: dept.courses.some(isLiveCourse),
+    })),
+  ];
+  filters.replaceChildren(...items.map((item) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'department-chip';
+    button.dataset.department = item.id;
+    button.setAttribute('aria-pressed', String(item.id === selectedDepartment));
+    button.textContent = item.label;
+    if (item.live && item.id !== 'all') button.classList.add('has-live');
+    return button;
   }));
 }
+
+function renderInstituteCourses() {
+  const list = document.querySelector('#online-course-list');
+  if (!list) return;
+  renderDepartmentFilters();
+  const visible = selectedDepartment === 'all'
+    ? instituteDepartments
+    : instituteDepartments.filter((dept) => dept.id === selectedDepartment);
+  list.replaceChildren(...visible.map((dept) => {
+    const section = document.createElement('section');
+    section.className = 'department-block';
+    section.id = `dept-${dept.id}`;
+
+    const liveCount = dept.courses.filter(isLiveCourse).length;
+    const head = document.createElement('header');
+    head.className = 'department-head';
+    const text = document.createElement('div');
+    const title = document.createElement('h3');
+    title.id = `dept-${dept.id}-title`;
+    title.textContent = dept.title[language];
+    const meta = document.createElement('p');
+    meta.className = 'department-meta';
+    meta.textContent = liveCourseLabel(liveCount);
+    text.append(title, meta);
+    head.append(courseIcon(dept.icon), text);
+
+    const grid = document.createElement('div');
+    grid.className = 'subject-grid';
+    grid.append(...dept.courses.map(renderCourseCard));
+
+    section.setAttribute('aria-labelledby', title.id);
+    section.append(head, grid);
+    return section;
+  }));
+}
+
+const departmentFilters = document.querySelector('#department-filters');
+departmentFilters?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-department]');
+  if (!button) return;
+  selectedDepartment = button.dataset.department;
+  renderInstituteCourses();
+});
 
 registerInstituteCourses();
 
