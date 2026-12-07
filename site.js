@@ -74,7 +74,6 @@ const russian = {
   courseSchedule: 'План-график',
   courseScheduleTitle: 'План-график курсов',
   courseScheduleNote: 'Указанные даты предварительные и будут уточнены.',
-  courseScheduleDate: 'Предварительная дата',
   quick: 'Полезные ссылки',
   onlineCourses: 'Онлайн-курсы',
   quickOnline: 'Курсы института',
@@ -185,7 +184,7 @@ const trainingPlan = typeof districtTraining === 'undefined'
   ? { districtOrder: [], subjects: [], completedByDistrict: {} }
   : districtTraining;
 const subjectsById = new Map(trainingPlan.subjects.map((subject) => [subject.id, subject]));
-const courseScheduleRows = document.querySelector('#course-schedule-rows');
+const courseScheduleList = document.querySelector('#course-schedule-list');
 const kyrgyzMonths = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
   'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
@@ -484,25 +483,24 @@ function renderCourseSchedule() {
   const russianDate = new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
-  const rows = document.createDocumentFragment();
+  const cards = document.createDocumentFragment();
   for (const [date, subjectId] of provisionalCourseSchedule) {
     const subject = subjectsById.get(subjectId);
     if (!subject) continue;
-    const row = document.createElement('tr');
-    const heading = document.createElement('th');
-    heading.scope = 'row';
+    const card = document.createElement('li');
+    card.className = 'course-schedule-card';
+    const heading = document.createElement('h3');
     heading.textContent = subject[language];
-    row.append(heading);
     const time = document.createElement('time');
     time.dateTime = date;
     const [year, month, day] = date.split('-').map(Number);
     time.textContent = language === 'ky'
       ? `${day}-${kyrgyzMonths[month - 1]}, ${year}`
       : russianDate.format(new Date(date));
-    row.insertCell().append(time);
-    rows.append(row);
+    card.append(heading, time);
+    cards.append(card);
   }
-  courseScheduleRows.replaceChildren(rows);
+  courseScheduleList.replaceChildren(cards);
 }
 
 registerInstituteCourses();
@@ -870,7 +868,11 @@ schoolDialog.addEventListener('close', () => schoolDialogOpener?.focus({ prevent
 
 const coursesDialog = document.querySelector('#courses-dialog');
 const coursesHeroButton = document.querySelector('.hero-actions [data-open-courses]');
+const scheduleDialog = document.querySelector('#schedule');
+const scheduleHeroLink = document.querySelector('.hero-actions a[href="#schedule"]');
+const scheduleContent = scheduleDialog.querySelector('.courses-dialog-body');
 let coursesDialogOpener;
+let scheduleDialogOpener;
 
 function isCoursesHash(hash) {
   return hash === '#online-courses' || hash.startsWith('#dept-') || hash.startsWith('#course-');
@@ -888,8 +890,13 @@ function openCoursesDialog(opener, focusId) {
   }
 }
 
-function closeCoursesDialog() {
-  if (coursesDialog.open) coursesDialog.close();
+function openScheduleDialog(opener = scheduleHeroLink) {
+  scheduleDialogOpener = opener;
+  if (!scheduleDialog.open) {
+    scheduleDialog.showModal();
+    scheduleContent.scrollTop = 0;
+  }
+  updateMenu(false);
 }
 
 document.addEventListener('click', (event) => {
@@ -899,10 +906,8 @@ document.addEventListener('click', (event) => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (dialog.open) dialog.close();
-    if (location.hash !== '#schedule') history.pushState(history.state, '', '#schedule');
-    const schedule = document.querySelector('#schedule');
-    schedule.focus({ preventScroll: true });
-    schedule.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const scheduleOpener = link.closest('#search-dialog') ? document.querySelector('.search-open') : link;
+    openScheduleDialog(scheduleOpener);
     return;
   }
   const href = opener?.getAttribute('href') || link?.getAttribute('href');
@@ -917,17 +922,24 @@ document.addEventListener('click', (event) => {
   }
 });
 
-coursesDialog.querySelector('.courses-close').addEventListener('click', closeCoursesDialog);
-coursesDialog.addEventListener('click', (event) => {
-  const box = coursesDialog.getBoundingClientRect();
-  const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-  if (!inside) closeCoursesDialog();
-});
-coursesDialog.addEventListener('close', () => coursesDialogOpener?.focus({ preventScroll: true }));
+for (const [modal, getOpener] of [
+  [coursesDialog, () => coursesDialogOpener],
+  [scheduleDialog, () => scheduleDialogOpener],
+]) {
+  modal.querySelector('.courses-close').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', (event) => {
+    const box = modal.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside) modal.close();
+  });
+  modal.addEventListener('close', () => getOpener()?.focus({ preventScroll: true }));
+}
 
-if (isCoursesHash(window.__entryHash || '')) {
-  const hash = window.__entryHash;
-  openCoursesDialog(coursesHeroButton, hash === '#online-courses' ? null : hash);
+const entryHash = window.__entryHash || '';
+if (entryHash === '#schedule') {
+  openScheduleDialog();
+} else if (isCoursesHash(entryHash)) {
+  openCoursesDialog(coursesHeroButton, entryHash === '#online-courses' ? null : entryHash);
 }
 
 function initializePhotoCarousel() {
