@@ -839,6 +839,58 @@ schoolSearch.addEventListener('input', renderSchools);
 schoolDialog.querySelector('.school-close').addEventListener('click', () => schoolDialog.close());
 schoolDialog.addEventListener('close', () => schoolDialogOpener?.focus({ preventScroll: true }));
 
+const coursesDialog = document.querySelector('#courses-dialog');
+const coursesHeroButton = document.querySelector('.hero-actions [data-open-courses]');
+let coursesDialogOpener;
+
+function isCoursesHash(hash) {
+  return hash === '#online-courses' || hash.startsWith('#dept-') || hash.startsWith('#course-');
+}
+
+function openCoursesDialog(opener, focusId) {
+  coursesDialogOpener = opener ?? coursesHeroButton;
+  if (!coursesDialog.open) coursesDialog.showModal();
+  updateMenu(false);
+  const target = focusId ? coursesDialog.querySelector(focusId) : null;
+  if (target) {
+    target.scrollIntoView({ block: 'nearest' });
+    const focusable = target.matches('a, button') ? target : target.querySelector('a, button');
+    focusable?.focus({ preventScroll: true });
+  }
+}
+
+function closeCoursesDialog() {
+  if (coursesDialog.open) coursesDialog.close();
+}
+
+document.addEventListener('click', (event) => {
+  const opener = event.target.closest('[data-open-courses]');
+  const link = event.target.closest('a[href]');
+  const href = opener?.getAttribute('href') || link?.getAttribute('href');
+  if (!href && !opener) return;
+  const url = href ? new URL(href, location.href) : null;
+  const hash = opener ? (url?.hash || '#online-courses') : url?.hash;
+  if (!opener && !(url && url.origin === location.origin && isCoursesHash(hash))) return;
+  if (opener || isCoursesHash(hash)) {
+    event.preventDefault();
+    if (link?.closest('#search-dialog')) dialog.close();
+    openCoursesDialog(opener || link, hash && hash !== '#online-courses' ? hash : null);
+  }
+});
+
+coursesDialog.querySelector('.courses-close').addEventListener('click', closeCoursesDialog);
+coursesDialog.addEventListener('click', (event) => {
+  const box = coursesDialog.getBoundingClientRect();
+  const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (!inside) closeCoursesDialog();
+});
+coursesDialog.addEventListener('close', () => coursesDialogOpener?.focus({ preventScroll: true }));
+
+if (isCoursesHash(window.__entryHash || '')) {
+  const hash = window.__entryHash;
+  openCoursesDialog(coursesHeroButton, hash === '#online-courses' ? null : hash);
+}
+
 const carousel = document.querySelector('.photo-carousel');
 const slides = [...carousel.querySelectorAll('.carousel-slide')];
 const slidePosition = carousel.querySelector('.carousel-position');
