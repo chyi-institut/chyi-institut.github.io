@@ -30,6 +30,8 @@ const russian = {
   viewFullPhoto: 'Открыть в полном размере',
   slidePrevious: 'Предыдущее фото',
   slideNext: 'Следующее фото',
+  slidePause: 'Остановить автоматическую смену фото',
+  slidePlay: 'Запустить автоматическую смену фото',
   mapTitle: 'Карта Чуйской области',
   mapAccessible: 'Карта Чуйской области с отметкой города Бишкек',
   mapHelp: 'Выберите район, чтобы открыть мониторинг по предметам и список школ.',
@@ -131,6 +133,8 @@ const kyrgyz = {
   openCourse: 'Курсту ачуу',
   courseSoon: 'Жакында',
   menuClose: 'Менюну жабуу',
+  slidePause: 'Автоматтык көрсөтүүнү токтотуу',
+  slidePlay: 'Автоматтык көрсөтүүнү баштоо',
   trainingDetailTitle: 'Предметтер боюнча мониторинг',
   searchEmpty: 'Издөө боюнча эч нерсе табылган жок.',
   searchOptions: 'Көп колдонулган бөлүмдөр',
@@ -530,6 +534,7 @@ function applyLanguage(nextLanguage) {
   }
   renderInstituteCourses();
   renderCourseSchedule();
+  renderPhotoPlaybackLabel();
   updateMenu(nav.dataset.open === 'true');
   updateDistrictMap();
   schoolDistrict.replaceChildren(...districts.map((district) => new Option(district[language], district.id)));
@@ -786,6 +791,7 @@ function renderSearch() {
 }
 
 const initialLanguage = new URL(location.href).searchParams.get('lang');
+const renderPhotoPlaybackLabel = initializePhotoCarousel();
 buildDistrictMap();
 applyLanguage(initialLanguage === 'ru' ? 'ru' : 'ky');
 
@@ -924,26 +930,80 @@ if (isCoursesHash(window.__entryHash || '')) {
   openCoursesDialog(coursesHeroButton, hash === '#online-courses' ? null : hash);
 }
 
-const carousel = document.querySelector('.photo-carousel');
-const slides = [...carousel.querySelectorAll('.carousel-slide')];
-const slidePosition = carousel.querySelector('.carousel-position');
-const fullPhotoLink = carousel.querySelector('.carousel-full');
-let activeSlide = 0;
+function initializePhotoCarousel() {
+  const carousel = document.querySelector('.photo-carousel');
+  const slides = [...carousel.querySelectorAll('.carousel-slide')];
+  const slidePosition = carousel.querySelector('.carousel-position');
+  const fullPhotoLink = carousel.querySelector('.carousel-full');
+  const playbackButton = carousel.querySelector('.carousel-playback');
+  const playbackIcon = playbackButton.querySelector('use');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeSlide = 0;
+  let rotationEnabled = !reducedMotion.matches;
+  let mouseOverCarousel = false;
+  let rotationTimer;
 
-function moveSlide(offset) {
-  slides[activeSlide].hidden = true;
-  activeSlide = (activeSlide + offset + slides.length) % slides.length;
-  const nextSlide = slides[activeSlide];
-  nextSlide.hidden = false;
-  fullPhotoLink.href = nextSlide.querySelector('img').src;
-  slidePosition.textContent = `${activeSlide + 1} / ${slides.length}`;
+  function moveSlide(offset) {
+    slides[activeSlide].hidden = true;
+    activeSlide = (activeSlide + offset + slides.length) % slides.length;
+    const nextSlide = slides[activeSlide];
+    nextSlide.hidden = false;
+    fullPhotoLink.href = nextSlide.querySelector('img').src;
+    slidePosition.textContent = `${activeSlide + 1} / ${slides.length}`;
+  }
+
+  function syncRotation() {
+    window.clearInterval(rotationTimer);
+    const rotating = rotationEnabled && slides.length > 1 && !mouseOverCarousel && !document.hidden;
+    slidePosition.setAttribute('aria-live', rotating ? 'off' : 'polite');
+    if (rotating) rotationTimer = window.setInterval(() => moveSlide(1), 6000);
+  }
+
+  function renderPlaybackLabel() {
+    const label = translations[language][rotationEnabled ? 'slidePause' : 'slidePlay'];
+    playbackButton.setAttribute('aria-label', label);
+    playbackButton.title = label;
+    playbackIcon.setAttribute('href', rotationEnabled ? '#i-pause' : '#i-play');
+  }
+
+  function setRotation(enabled) {
+    rotationEnabled = enabled;
+    renderPlaybackLabel();
+    syncRotation();
+  }
+
+  function moveManually(offset) {
+    moveSlide(offset);
+    syncRotation();
+  }
+
+  playbackButton.hidden = slides.length < 2;
+  playbackButton.addEventListener('click', () => setRotation(!rotationEnabled));
+  carousel.querySelector('.carousel-prev').addEventListener('click', () => moveManually(-1));
+  carousel.querySelector('.carousel-next').addEventListener('click', () => moveManually(1));
+  carousel.addEventListener('keydown', (event) => {
+    const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!offset) return;
+    event.preventDefault();
+    moveManually(offset);
+  });
+  carousel.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible') && rotationEnabled) setRotation(false);
+  });
+  carousel.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    mouseOverCarousel = true;
+    syncRotation();
+  });
+  carousel.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    mouseOverCarousel = false;
+    syncRotation();
+  });
+  document.addEventListener('visibilitychange', syncRotation);
+  reducedMotion.addEventListener('change', (event) => {
+    if (event.matches) setRotation(false);
+  });
+  syncRotation();
+  return renderPlaybackLabel;
 }
-
-carousel.querySelector('.carousel-prev').addEventListener('click', () => moveSlide(-1));
-carousel.querySelector('.carousel-next').addEventListener('click', () => moveSlide(1));
-carousel.addEventListener('keydown', (event) => {
-  const offset = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-  if (!offset) return;
-  event.preventDefault();
-  moveSlide(offset);
-});

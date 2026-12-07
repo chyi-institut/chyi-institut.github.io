@@ -24,11 +24,11 @@
     });
   </script>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=f12ff3f7">
+  <link rel="stylesheet" href="styles.css?v=480b2b27">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=06a24f92" defer></script>
-  <script src="site.js?v=380f0575" defer></script>
+  <script src="site.js?v=97ebd1cd" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,6 +41,8 @@
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.5Zm0 0V10h7M8 14h8m-8 3h5"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M6.5 20.5a2 2 0 0 1 0-4h12v-11a2 2 0 0 0-2-2h-10a2 2 0 0 0-2 2v15Z"/><path d="M6.5 16.5h12M9 8.5h7M9 12h5"/></symbol>
@@ -129,6 +131,7 @@
             <div class="carousel-footer">
               <a class="carousel-full text-link" href="2026-best-history-teacher.jpg" target="_blank" rel="noopener" data-t="viewFullPhoto">Толук өлчөмдө көрүү</a>
               <div class="carousel-controls">
+                <button class="icon-button carousel-playback" type="button" aria-controls="carousel-slides" aria-label="Автоматтык көрсөтүүнү токтотуу" hidden><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
                 <button class="icon-button carousel-prev" type="button" aria-controls="carousel-slides" aria-label="Мурунку сүрөт" data-label="slidePrevious"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                 <span class="carousel-position" aria-live="polite" aria-atomic="true">1 / 5</span>
                 <button class="icon-button carousel-next" type="button" aria-controls="carousel-slides" aria-label="Кийинки сүрөт" data-label="slideNext"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
