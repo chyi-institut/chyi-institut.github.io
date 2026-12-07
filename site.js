@@ -899,6 +899,16 @@ function closeCoursesDialog() {
 document.addEventListener('click', (event) => {
   const opener = event.target.closest('[data-open-courses]');
   const link = event.target.closest('a[href]');
+  if (link?.getAttribute('href') === '#schedule') {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (dialog.open) dialog.close();
+    if (location.hash !== '#schedule') history.pushState(history.state, '', '#schedule');
+    const schedule = document.querySelector('#schedule');
+    schedule.focus({ preventScroll: true });
+    schedule.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return;
+  }
   const href = opener?.getAttribute('href') || link?.getAttribute('href');
   if (!href && !opener) return;
   const url = href ? new URL(href, location.href) : null;
