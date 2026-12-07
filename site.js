@@ -274,8 +274,8 @@ const instituteDepartments = [
       ru: 'Курсы по английскому языку, кыргызскому языку и литературе, русскому языку и литературе.',
     },
     courses: [
-      { id: 'english', icon: 'i-language', title: { ky: 'Англис тили', ru: 'Английский язык' } },
       { id: 'kyrgyz', icon: 'i-pen', title: { ky: 'Кыргыз тили жана адабияты', ru: 'Кыргызский язык и литература' } },
+      { id: 'english', icon: 'i-language', title: { ky: 'Англис тили', ru: 'Английский язык' } },
       { id: 'russian', icon: 'i-book', title: { ky: 'Орус тили жана адабияты', ru: 'Русский язык и литература' } },
     ],
   },
