@@ -182,6 +182,10 @@ const trainingPlan = typeof districtTraining === 'undefined'
   : districtTraining;
 const subjectsById = new Map(trainingPlan.subjects.map((subject) => [subject.id, subject]));
 const courseScheduleRows = document.querySelector('#course-schedule-rows');
+const kyrgyzMonths = [
+  'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
+  'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
+];
 // Temporary dates for the public course schedule. Each row has an ISO date and a subject ID.
 const provisionalCourseSchedule = [
   ['2027-01-18', 'kyrgyz'],
@@ -483,7 +487,7 @@ function renderInstituteCourses() {
 }
 
 function renderCourseSchedule() {
-  const formatter = new Intl.DateTimeFormat(language === 'ky' ? 'ky-KG' : 'ru-RU', {
+  const russianDate = new Intl.DateTimeFormat('ru-RU', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
   const rows = document.createDocumentFragment();
@@ -497,7 +501,10 @@ function renderCourseSchedule() {
     row.append(heading);
     const time = document.createElement('time');
     time.dateTime = date;
-    time.textContent = formatter.format(new Date(date));
+    const [year, month, day] = date.split('-').map(Number);
+    time.textContent = language === 'ky'
+      ? `${day}-${kyrgyzMonths[month - 1]}, ${year}`
+      : russianDate.format(new Date(date));
     row.insertCell().append(time);
     rows.append(row);
   }
