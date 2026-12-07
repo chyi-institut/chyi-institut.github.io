@@ -141,7 +141,7 @@ img { display: block; max-width: 100%; }
 
 .shortcuts { padding-block: 2.05rem 2.7rem; }
 .shortcuts h2 { font-size: 1.36rem; line-height: 1.25; font-weight: 760; margin-bottom: 1rem; letter-spacing: -.025em; }
-.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
+.quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; max-width: 42rem; }
 .quick-card { min-width: 0; display: flex; align-items: center; gap: .8rem; padding: .95rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; transition: background-color .16s ease, border-color .16s ease; }
 .quick-card:hover, .resource:hover { border-color: var(--line-strong); background: var(--surface); }
 .icon-tile { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.8rem; height: 2.8rem; border-radius: .7rem; color: var(--accent); background: var(--tint); }
@@ -154,19 +154,16 @@ img { display: block; max-width: 100%; }
 .section-head h2 { font-size: clamp(1.95rem, 3.55vw, 3.15rem); line-height: 1.08; letter-spacing: -.051em; font-weight: 760; max-width: 48rem; text-wrap: balance; }
 .section-head .eyebrow { margin-bottom: .8rem; }
 .section-head p:not(.eyebrow) { max-width: 39rem; margin-top: .85rem; font-size: 1.06rem; color: var(--muted); }
-.courses { background: var(--surface); }
 .department-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.8rem; }
 .department-card .button { margin-top: 0; width: 100%; white-space: normal; text-align: center; }
 .department-subjects { display: grid; gap: .55rem; width: 100%; margin: auto 0 0; padding: 0; list-style: none; }
 .department-subject.is-soon { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 3.1rem; padding: .55rem .9rem; border: 1px solid var(--line); border-radius: .63rem; background: var(--surface); color: var(--muted); font-size: .95rem; font-weight: 650; line-height: 1.35; }
 .soon-tag { flex: 0 0 auto; color: #4a5f8c; background: var(--tint-alt); border-radius: .35rem; padding: .15rem .45rem; font-size: .75rem; font-weight: 720; letter-spacing: .04em; text-transform: uppercase; }
 .teacher-courses-more { margin-top: 1.15rem; color: var(--muted); font-size: .95rem; }
-.course-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.8rem; }
 .course-card { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.25rem, 2.8vw, 2rem); border: 1px solid var(--line); border-radius: 1rem; background: white; }
 .course-card h3 { margin-top: 1rem; font-size: clamp(1.32rem, 2.5vw, 1.9rem); line-height: 1.13; letter-spacing: -.036em; }
 .course-card p { margin: .65rem 0 1.4rem; max-width: 28rem; color: var(--muted); }
 .course-card .button { margin-top: auto; }
-.course-online { background: linear-gradient(137deg, #fcfeff, #e3f2ff); }
 .resources, .about-grid { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); gap: clamp(1.5rem, 6vw, 6rem); align-items: start; }
 .resource-list { display: grid; gap: .65rem; }
 .resource { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .8rem; transition: background-color .16s ease, border-color .16s ease; }
@@ -348,7 +345,7 @@ body:has(#school-dialog[open]), body:has(#courses-dialog[open]), body:has(#searc
   .training-table :is(th, td) { padding: .5rem .3rem; }
   .training-table th:first-child { width: 35%; }
   .training-detail-year ~ .training-table-wrap th:first-child { width: 46%; }
-  .course-grid, .department-list { grid-template-columns: 1fr; }
+  .department-list { grid-template-columns: 1fr; }
   .quick-grid { gap: .55rem; }
   .quick-card { flex-direction: column; align-items: flex-start; padding: .85rem .72rem; }
   .quick-card strong { font-size: .96rem; }

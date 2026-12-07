@@ -1,8 +1,8 @@
 const russian = {
   skip: 'Перейти к основному содержанию',
   ministry: 'Министерство просвещения КР',
-  brandName: 'Чүй билим берүү институту',
-  brand: 'Чүй билим берүү\nинституту',
+  brandName: 'Чуйский областной институт образования',
+  brand: 'Чуйский областной\nинститут образования',
   mainNav: 'Главное меню',
   courses: 'Обучение',
   materials: 'Материалы',
@@ -14,10 +14,8 @@ const russian = {
   menuOpen: 'Открыть меню',
   menuClose: 'Закрыть меню',
   heroLabel: 'Для педагогов',
-  heroTitle: 'Чүй билим берүү институту',
+  heroTitle: 'Чуйский областной институт образования',
   heroLead: 'Курсы повышения квалификации, методические материалы и новости образования для педагогов Чуйской области.',
-  heroCourses: 'Посмотреть курсы',
-  schedule: 'План-график',
   carouselLabel: 'Слайдер фотографий',
   slideHistory: 'Зарина Абдрахманова · Лучший учитель истории',
   slideHistoryAlt: 'Учитель года – 2026. Лучший учитель истории Зарина Жаныбековна Абдрахманова из Сокулукского района.',
@@ -70,41 +68,21 @@ const russian = {
   trainingRank: 'Место в рейтинге',
   trainingPlanScope: 'Места рассчитаны сложением строк по курсам. Чуйский район и город Токмок указаны в плане вместе. Сумма по курсам для этой группы — 318 мест, в итоговой строке плана указано 297.',
   trainingChuiNote: 'Места в плане указаны вместе для Чуйского района и города Токмока.',
-  trainingSource: 'Официальный план-график',
   trainingSubject: 'Предметы и направления',
   quick: 'Полезные ссылки',
-  quickSchedule: 'Курсы в Чуйской области',
   onlineCourses: 'Онлайн-курсы',
   quickOnline: 'Курсы института',
   textbooks: 'Электронные учебники',
   quickBooks: 'Учебники и пособия',
-  certificate: 'Подтверждение сертификата',
-  quickCertificate: 'Сервис РИПКиППР',
-  courseTitle: 'Повышение квалификации',
-  courseLead: 'Посмотрите расписание курсов в Чуйской области или выберите обучение онлайн.',
   teacherCoursesTitle: 'Онлайн-курсы для учителей',
   teacherCoursesLead: 'Запишитесь на предметный курс: в нём есть модули, уроки методики, тесты и практические работы. Обучение открывается после подтверждения регистрации администратором, а по окончании курса выдаётся сертификат.',
   teacherCoursesMore: 'Раздел будет обновляться по мере открытия новых курсов.',
   courseSoon: 'Скоро',
-  officialCoursesTitle: 'План-график и платформа «Устат»',
   openCourse: 'Открыть курс',
-  regional: 'Курсы Чуйской области',
-  regionalBody: 'План-график повышения квалификации в Чуйской области на 2026–2027 учебный год.',
-  viewSchedule: 'Посмотреть план-график',
-  onlineTitle: 'Обучение на платформе «Устат»',
-  onlineBody: 'Выберите онлайн-курсы для педагогов и учитесь в удобное время.',
-  viewOnline: 'Посмотреть онлайн-курсы',
   resourceTitle: 'Ресурсы для работы учителя',
   resourceLead: 'Открытые источники для подготовки к урокам и работы с новыми учебными программами.',
-  methods: 'Методические материалы',
-  methodsBody: 'Разработки уроков и практические пособия',
   textbooksBody: 'Цифровая библиотека по школьным предметам',
-  twelve: '12-летнее образование',
-  twelveBody: 'Программы перехода и руководства для учителей',
   news: 'Новости',
-  scheduleDate: '20 ноября 2026',
-  announcementTitle: 'План-график Чуйской области на 2026–2027 год',
-  announcementBody: 'Расписание повышения квалификации педагогов опубликовано в разделе документов Республиканского института.',
   trainingDate: '16 ноября 2026',
   trainingTitle: 'В Алексеевской школе прошёл тренинг для учителей',
   trainingBody: '11 ноября школа провела для педагогов тренинг «Каждый ученик — отдельный мир».',
@@ -120,7 +98,7 @@ const russian = {
   newsTitle: 'Реорганизация областных институтов образования',
   newsBody: 'Министерство просвещения сообщило о преобразовании методических центров Чуйской и других областей в институты образования.',
   ministryShort: 'Министерство просвещения',
-  aboutBody: 'Работа института направлена на профессиональное развитие и методическую поддержку педагогов Чуйской области. На портале собраны план-график курсов Чуйской области и открытые ресурсы для учителей.',
+  aboutBody: 'Работа института направлена на профессиональное развитие и методическую поддержку педагогов Чуйской области. На портале собраны собственные курсы института и открытые ресурсы для учителей.',
   aboutSource: 'Информация Министерства просвещения',
   forTeachers: 'Педагогам',
   address: 'Адрес',
@@ -130,7 +108,7 @@ const russian = {
   twoGisRoute: 'Маршрут в 2ГИС',
   addressMapTitle: 'Карта района по адресу Широкая 1Б',
   contactSource: 'Контакты Министерства просвещения',
-  footerName: '© 2026 Чүй билим берүү институту',
+  footerName: '© 2026 Чуйский областной институт образования',
   backTop: 'К началу страницы',
   close: 'Закрыть',
   searchInput: 'Ключевое слово',
@@ -221,33 +199,18 @@ for (const { element, attribute, key } of attributeNodes) {
   kyrgyz[key] = element.getAttribute(attribute);
 }
 
-const sourcePaths = {
-  online: '/plan?source=ustat',
-  methods: '/materials/methods',
-  twelve: '/materials/12-year',
-};
-const languageLinks = [...document.querySelectorAll('[data-source]')]
-  .filter((element) => Object.hasOwn(sourcePaths, element.dataset.source));
 const searchSections = [
   { key: 'mapTitle', href: '#districts', details: ['districtList', 'mapHelp'] },
   { key: 'trainingOverviewTitle', href: '#training-monitoring', details: ['trainingLink', 'trainingSubject', 'trainingCompleted'] },
   { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
-  { key: 'officialCoursesTitle', href: '#schedule', details: ['courseTitle', 'courseLead'] },
-  { key: 'regional', href: '#schedule', details: ['schedule', 'regionalBody'] },
-  { key: 'onlineTitle', href: '#online', details: ['onlineBody'] },
   { key: 'resourceTitle', href: '#materials', details: ['materials', 'resourceLead'] },
   { key: 'news', href: '#news', details: ['trainingTitle', 'excursionTitle', 'awardsTitle', 'newsTitle'] },
-  { key: 'updates', href: '#updates', details: ['announcementTitle'] },
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
   { key: 'address', href: '#address', details: ['streetAddress', 'googleRoute', 'twoGisRoute'] },
   { key: 'contact', href: '#contact', details: ['contactSource'] },
 ];
 const linkDetails = {
-  certificate: ['quickCertificate'],
-  methods: ['methodsBody'],
   textbooks: ['textbooksBody'],
-  twelve: ['twelveBody'],
-  announcementTitle: ['announcementBody'],
   trainingTitle: ['trainingBody', 'schoolAlekseevka'],
   excursionTitle: ['excursionBody', 'schoolKaraBalta'],
   awardsTitle: ['awardsBody'],
@@ -502,9 +465,6 @@ function applyLanguage(nextLanguage) {
   }
   for (const button of languageButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
-  }
-  for (const link of languageLinks) {
-    link.href = `https://ripk.kg/${language}${sourcePaths[link.dataset.source]}`;
   }
   renderInstituteCourses();
   updateMenu(nav.dataset.open === 'true');
