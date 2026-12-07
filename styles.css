@@ -265,9 +265,31 @@ body:has(:is(#school-dialog, #courses-dialog, #search-dialog, #schedule)[open]) 
 .courses-close { flex-shrink: 0; }
 .courses-dialog-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 1.15rem 1.35rem 1.4rem; background: var(--surface); }
 .course-schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
-.course-schedule-card { min-width: 0; display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--white); }
+.course-schedule-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: .25rem solid var(--month-accent, var(--line));
+  border-radius: .75rem;
+  background: var(--month-tint, var(--white));
+}
+.course-schedule-card[data-month="1"] { --month-tint: #edf6ff; --month-accent: #175e96; }
+.course-schedule-card[data-month="2"] { --month-tint: #f6effd; --month-accent: #69418d; }
+.course-schedule-card[data-month="3"] { --month-tint: #eaf8ef; --month-accent: #226440; }
+.course-schedule-card[data-month="4"] { --month-tint: #fff4e1; --month-accent: #875317; }
+.course-schedule-card[data-month="5"] { --month-tint: #e7f8f5; --month-accent: #12665c; }
+.course-schedule-card[data-month="6"] { --month-tint: #fff0f4; --month-accent: #99425d; }
+.course-schedule-card[data-month="7"] { --month-tint: #e8f8fd; --month-accent: #1b6177; }
+.course-schedule-card[data-month="8"] { --month-tint: #fbf8dd; --month-accent: #6c5c19; }
+.course-schedule-card[data-month="9"] { --month-tint: #fff0e8; --month-accent: #953f25; }
+.course-schedule-card[data-month="10"] { --month-tint: #edf0ff; --month-accent: #4b51a0; }
+.course-schedule-card[data-month="11"] { --month-tint: #f4eee9; --month-accent: #78523e; }
+.course-schedule-card[data-month="12"] { --month-tint: #fceefa; --month-accent: #8c3d81; }
 .course-schedule-card h3 { font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
-.course-schedule-card time { margin-top: auto; color: var(--accent); font-size: .92rem; font-weight: 680; }
+.course-schedule-card time { margin-top: auto; color: var(--month-accent, var(--accent)); font-size: .92rem; font-weight: 680; }
 #courses-dialog .department-list { margin-top: 0; }
 #courses-dialog .department-card { padding: 1.1rem 1.15rem; }
 #courses-dialog .department-card h3 { margin-top: .75rem; font-size: clamp(1.12rem, 1.8vw, 1.42rem); }

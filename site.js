@@ -500,13 +500,14 @@ function renderCourseSchedule() {
   for (const [date, subjectId] of provisionalCourseSchedule) {
     const subject = subjectsById.get(subjectId);
     if (!subject) continue;
+    const [year, month, day] = date.split('-').map(Number);
     const card = document.createElement('li');
     card.className = 'course-schedule-card';
+    card.dataset.month = String(month);
     const heading = document.createElement('h3');
     heading.textContent = subject[language];
     const time = document.createElement('time');
     time.dateTime = date;
-    const [year, month, day] = date.split('-').map(Number);
     time.textContent = language === 'ky'
       ? `${day}-${kyrgyzMonths[month - 1]}, ${year}`
       : russianDate.format(new Date(date));
