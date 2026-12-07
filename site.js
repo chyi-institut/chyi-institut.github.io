@@ -75,13 +75,18 @@ const russian = {
   quick: 'Полезные ссылки',
   quickSchedule: 'Курсы в Чуйской области',
   onlineCourses: 'Онлайн-курсы',
-  quickOnline: 'Платформа «Устат»',
+  quickOnline: 'Курсы института',
   textbooks: 'Электронные учебники',
   quickBooks: 'Учебники и пособия',
   certificate: 'Подтверждение сертификата',
   quickCertificate: 'Сервис РИПКиППР',
   courseTitle: 'Повышение квалификации',
   courseLead: 'Посмотрите расписание курсов в Чуйской области или выберите обучение онлайн.',
+  teacherCoursesTitle: 'Онлайн-курсы для учителей',
+  teacherCoursesLead: 'Запишитесь на предметный курс: в нём есть модули, уроки методики, тесты и практические работы. Обучение открывается после подтверждения регистрации администратором, а по окончании курса выдаётся сертификат.',
+  teacherCoursesMore: 'Другие предметы будут добавлены позже.',
+  officialCoursesTitle: 'План-график и платформа «Устат»',
+  openCourse: 'Открыть курс',
   regional: 'Курсы Чуйской области',
   regionalBody: 'План-график повышения квалификации в Чуйской области на 2026–2027 учебный год.',
   viewSchedule: 'Посмотреть план-график',
@@ -140,6 +145,7 @@ const translatedAttributes = {
   title: 'title',
 };
 const kyrgyz = {
+  openCourse: 'Курсту ачуу',
   menuClose: 'Менюну жабуу',
   trainingDetailTitle: 'Предметтер боюнча мониторинг',
   searchEmpty: 'Издөө боюнча эч нерсе табылган жок.',
@@ -223,9 +229,10 @@ const languageLinks = [...document.querySelectorAll('[data-source]')]
 const searchSections = [
   { key: 'mapTitle', href: '#districts', details: ['districtList', 'mapHelp'] },
   { key: 'trainingOverviewTitle', href: '#training-monitoring', details: ['trainingLink', 'trainingSubject', 'trainingCompleted'] },
-  { key: 'courseTitle', href: '#courses', details: ['courses', 'courseLead'] },
+  { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
+  { key: 'officialCoursesTitle', href: '#schedule', details: ['courseTitle', 'courseLead'] },
   { key: 'regional', href: '#schedule', details: ['schedule', 'regionalBody'] },
-  { key: 'onlineTitle', href: '#online', details: ['onlineCourses', 'onlineBody'] },
+  { key: 'onlineTitle', href: '#online', details: ['onlineBody'] },
   { key: 'resourceTitle', href: '#materials', details: ['materials', 'resourceLead'] },
   { key: 'news', href: '#news', details: ['trainingTitle', 'excursionTitle', 'awardsTitle', 'newsTitle'] },
   { key: 'updates', href: '#updates', details: ['announcementTitle'] },
@@ -249,6 +256,117 @@ const searchLinks = [...document.querySelectorAll('[data-search]')]
   .map((element) => ({ key: element.dataset.search, element, details: linkDetails[element.dataset.search] }));
 const searchIndex = [...searchSections, ...searchLinks];
 let language = 'ky';
+
+// Institute online teacher courses. Add a new subject by appending one object to this list.
+const instituteCourses = [
+  {
+    id: 'taryh',
+    href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/taryh-mugalimderi.html',
+    icon: 'i-scroll',
+    title: { ky: 'Тарых', ru: 'История' },
+    name: {
+      ky: 'Тарыхты окутуунун теориясы жана методикасы',
+      ru: 'Теория и методика преподавания истории',
+    },
+    lead: {
+      ky: 'Тарых сабагын булактар, карта, хронология жана сын ой жүгүртүү менен окутууга багытталган курс. 5–11-класстар үчүн мисалдар бар.',
+      ru: 'Курс о том, как вести урок истории через источники, карту, хронологию и критическое мышление. Примеры даны для 5–11 классов.',
+    },
+    features: {
+      ky: ['6 модуль', 'Методика боюнча 16 сабак', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
+      ru: ['6 модулей', '16 уроков методики', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
+    },
+  },
+  {
+    id: 'informatika',
+    href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/informatika-mugalimderi.html',
+    icon: 'i-code',
+    title: { ky: 'Информатика', ru: 'Информатика' },
+    name: {
+      ky: 'Информатиканы окутуунун теориясы жана методикасы',
+      ru: 'Теория и методика преподавания информатики',
+    },
+    lead: {
+      ky: 'Алгоритм, программалоо жана санариптик сабаттуулукту окутууга багытталган курс. Python практикуму жана компьютерсиз көнүгүүлөр камтылган.',
+      ru: 'Курс о преподавании алгоритмов, программирования и цифровой грамотности. Включён практикум по Python и задания без компьютера.',
+    },
+    features: {
+      ky: ['6 модуль', 'Методика боюнча 14 сабак', 'Python практикуму', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
+      ru: ['6 модулей', '14 уроков методики', 'Практикум по Python', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
+    },
+  },
+];
+
+function registerInstituteCourses() {
+  for (const course of instituteCourses) {
+    const key = `course_${course.id}`;
+    kyrgyz[key] = course.title.ky;
+    russian[key] = course.title.ru;
+    kyrgyz[`${key}Name`] = course.name.ky;
+    russian[`${key}Name`] = course.name.ru;
+    kyrgyz[`${key}Lead`] = course.lead.ky;
+    russian[`${key}Lead`] = course.lead.ru;
+    kyrgyz[`${key}Features`] = course.features.ky.join(' ');
+    russian[`${key}Features`] = course.features.ru.join(' ');
+    const entry = {
+      key,
+      href: `#course-${course.id}`,
+      details: [`${key}Name`, `${key}Lead`, `${key}Features`],
+    };
+    searchSections.push(entry);
+    searchIndex.push(entry);
+  }
+}
+
+function renderInstituteCourses() {
+  const list = document.querySelector('#online-course-list');
+  if (!list) return;
+  const strings = translations[language];
+  list.replaceChildren(...instituteCourses.map((course) => {
+    const article = document.createElement('article');
+    article.className = 'subject-card';
+    article.id = `course-${course.id}`;
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'icon-tile';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#${course.icon}`);
+    svg.append(use);
+    iconWrap.append(svg);
+
+    const kicker = document.createElement('p');
+    kicker.className = 'subject-kicker';
+    kicker.textContent = course.title[language];
+
+    const title = document.createElement('h3');
+    title.textContent = course.name[language];
+
+    const lead = document.createElement('p');
+    lead.textContent = course.lead[language];
+
+    const features = document.createElement('ul');
+    features.className = 'feature-list';
+    for (const item of course.features[language]) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      features.append(li);
+    }
+
+    const button = document.createElement('a');
+    button.className = 'button primary';
+    button.href = course.href;
+    button.textContent = strings.openCourse;
+    button.setAttribute('aria-label', `${strings.openCourse}: ${course.name[language]}`);
+
+    article.append(iconWrap, kicker, title, lead, features, button);
+    return article;
+  }));
+}
+
+registerInstituteCourses();
 
 function updateMenu(open) {
   nav.dataset.open = String(open);
@@ -278,6 +396,7 @@ function applyLanguage(nextLanguage) {
   for (const link of languageLinks) {
     link.href = `https://ripk.kg/${language}${sourcePaths[link.dataset.source]}`;
   }
+  renderInstituteCourses();
   updateMenu(nav.dataset.open === 'true');
   updateDistrictMap();
   schoolDistrict.replaceChildren(...districts.map((district) => new Option(district[language], district.id)));

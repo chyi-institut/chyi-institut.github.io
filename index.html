@@ -23,11 +23,11 @@
     });
   </script>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=abbb8a72">
+  <link rel="stylesheet" href="styles.css?v=c3f8a91d">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=3426a7b1" defer></script>
-  <script src="site.js?v=f9dc7830" defer></script>
+  <script src="site.js?v=c3f8a91d" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -42,6 +42,8 @@
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M6.5 20.5a2 2 0 0 1 0-4h12v-11a2 2 0 0 0-2-2h-10a2 2 0 0 0-2 2v15Z"/><path d="M6.5 16.5h12M9 8.5h7M9 12h5"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
   </svg>
 
   <a class="skip" href="#main" data-t="skip">Негизги мазмунга өтүү</a>
@@ -178,9 +180,9 @@
           <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
           <span><strong data-t="schedule">План-график</strong><small data-t="quickSchedule">Чүй облусундагы курстар</small></span>
         </a>
-        <a class="quick-card" href="#online">
+        <a class="quick-card" href="#online-courses">
           <span class="icon-tile alt"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
-          <span><strong data-t="onlineCourses">Онлайн курстар</strong><small data-t="quickOnline">«Устат» платформасы</small></span>
+          <span><strong data-t="onlineCourses">Онлайн курстар</strong><small data-t="quickOnline">Институттун курстары</small></span>
         </a>
         <a class="quick-card" href="#textbooks">
           <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
@@ -193,26 +195,33 @@
       </div>
     </section>
 
-    <section id="courses" class="courses section" aria-labelledby="courses-title">
+    <section id="courses" class="courses section" aria-labelledby="teacher-courses-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow" data-t="courses">Окутуу</p>
-          <h2 id="courses-title" data-t="courseTitle">Квалификацияны жогорулатуу</h2>
-          <p data-t="courseLead">Чүй облусунун курстарынын графигин караңыз же онлайн окууну тандаңыз.</p>
+        <div id="online-courses" class="teacher-courses">
+          <div class="section-head">
+            <p class="eyebrow" data-t="courses">Окутуу</p>
+            <h2 id="teacher-courses-title" data-t="teacherCoursesTitle">Мугалимдер үчүн онлайн курстар</h2>
+            <p data-t="teacherCoursesLead">Предмет боюнча катталып окуңуз: модулдар, методикалык сабактар, тесттер жана практикалык иштер бар. Администратор каттоону ырастагандан кийин окуу ачылат, курсту аяктаганда сертификат берилет.</p>
+          </div>
+          <div id="online-course-list" class="subject-grid"></div>
+          <p class="teacher-courses-more" data-t="teacherCoursesMore">Башка предметтер кийин кошулат.</p>
         </div>
-        <div class="course-grid">
-          <article class="course-card" id="schedule">
-            <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
-            <h3 data-t="regional">Чүй облусунун курстары</h3>
-            <p data-t="regionalBody">2026–2027-окуу жылына карата квалификацияны жогорулатуу боюнча Чүй облусунун план-графиги.</p>
-            <a class="button secondary" href="https://www.ripk.kg/ky/documents" data-source="documents" data-search="regional" data-t="viewSchedule">План-графикти көрүү</a>
-          </article>
-          <article class="course-card course-online" id="online">
-            <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
-            <h3 data-t="onlineTitle">«Устат» платформасында окуу</h3>
-            <p data-t="onlineBody">Педагогдор үчүн онлайн курстарды тандап, өзүңүзгө ыңгайлуу убакта окуңуз.</p>
-            <a class="button primary" href="https://ripk.kg/ky/plan?source=ustat" data-source="online" data-search="onlineTitle" data-t="viewOnline">Онлайн курстарды көрүү</a>
-          </article>
+        <div class="official-courses">
+          <h3 id="courses-title" data-t="officialCoursesTitle">План-график жана «Устат»</h3>
+          <div class="course-grid">
+            <article class="course-card" id="schedule">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+              <h3 data-t="regional">Чүй облусунун курстары</h3>
+              <p data-t="regionalBody">2026–2027-окуу жылына карата квалификацияны жогорулатуу боюнча Чүй облусунун план-графиги.</p>
+              <a class="button secondary" href="https://www.ripk.kg/ky/documents" data-source="documents" data-search="regional" data-t="viewSchedule">План-графикти көрүү</a>
+            </article>
+            <article class="course-card course-online" id="online">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
+              <h3 data-t="onlineTitle">«Устат» платформасында окуу</h3>
+              <p data-t="onlineBody">Педагогдор үчүн онлайн курстарды тандап, өзүңүзгө ыңгайлуу убакта окуңуз.</p>
+              <a class="button primary" href="https://ripk.kg/ky/plan?source=ustat" data-source="online" data-search="onlineTitle" data-t="viewOnline">Онлайн курстарды көрүү</a>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -327,7 +336,7 @@
         <div>
           <h2 data-t="forTeachers">Педагогдорго</h2>
           <a href="#schedule" data-t="schedule">План-график</a>
-          <a href="#online" data-t="onlineCourses">Онлайн курстар</a>
+          <a href="#online-courses" data-t="onlineCourses">Онлайн курстар</a>
           <a href="#materials" data-t="materials">Материалдар</a>
         </div>
         <div>
