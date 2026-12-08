@@ -371,7 +371,20 @@ const instituteDepartments = [
       ru: 'Курсы по математике, информатике, физике и географии.',
     },
     courses: [
-      { id: 'matematika', icon: 'i-sigma', title: { ky: 'Математика', ru: 'Математика' } },
+      {
+        id: 'matematika',
+        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/matematika-mugalimderi.html',
+        icon: 'i-sigma',
+        title: { ky: 'Математика', ru: 'Математика' },
+        lead: {
+          ky: 'Математика мугалимдеринин квалификациясын жогорулатуу курсу.',
+          ru: 'Курс повышения квалификации для учителей математики.',
+        },
+        features: {
+          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
+          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
+        },
+      },
       {
         id: 'informatika',
         href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/informatika-mugalimderi.html',
