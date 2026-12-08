@@ -471,7 +471,20 @@ const instituteDepartments = [
         },
       },
       { id: 'surot', icon: 'i-palette', title: { ky: 'Сүрөт искусствосу', ru: 'Изобразительное искусство' } },
-      { id: 'muzyka', icon: 'i-music', title: { ky: 'Музыка', ru: 'Музыка' } },
+      {
+        id: 'muzyka',
+        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/muzyka-mugalimderi.html',
+        icon: 'i-music',
+        title: { ky: 'Музыка', ru: 'Музыка' },
+        lead: {
+          ky: 'Музыка мугалимдеринин квалификациясын жогорулатуу курсу.',
+          ru: 'Курс повышения квалификации для учителей музыки.',
+        },
+        features: {
+          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
+          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
+        },
+      },
       { id: 'pre-military', icon: 'i-grad', title: { ky: 'Аскерге чейинки даярдык', ru: 'Допризывная подготовка' } },
     ],
   },
