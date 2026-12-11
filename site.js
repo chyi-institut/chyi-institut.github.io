@@ -115,6 +115,40 @@ const russian = {
   contactSource: 'Контакты Министерства просвещения',
   footerName: '© 2026 Чуйский областной институт образования',
   backTop: 'К началу страницы',
+  metaDescription: 'Чуйский областной институт образования. Курсы повышения квалификации, поддержка по 12-летнему образованию («Алтын Казык») и методические материалы для педагогов.',
+  reformNav: '12 лет',
+  reformFooter: '12-летнее образование',
+  reformEyebrow: 'Помощь учителю',
+  reformTitle: '12-летнее образование — Алтын Казык',
+  reformLead: 'Краткие факты перехода Кыргызстана на 12-летнюю школу и курсы института для классов, которые уже учатся по новой программе.',
+  reformFactYearsTitle: 'Годы перехода',
+  reformFactYearsBody: '1, 2, 5 и 7 классы перешли в 2025–2026 учебном году. 3 и 8 классы подключились в 2026–2027 учебном году.',
+  reformFactParallelTitle: 'Параллельные классы',
+  reformFactParallelBody: 'В 3 и 7 классах 11-летние и 12-летние программы идут параллельно.',
+  reformFactBridgeTitle: 'Мост «5+6»',
+  reformFactBridgeBody: 'Ученик переходит из 5 класса в 7 класс.',
+  reformFactProfileTitle: 'Предпрофиль 8 класса',
+  reformFactProfileBody: 'Предпрофильные курсы: 2 часа в неделю, 68 часов в год.',
+  reformPriorities: 'Приоритеты: новые государственные образовательные стандарты, STEM, формативное оценивание, инклюзивное образование, воспитание ценностей и функциональная грамотность (PISA).',
+  reformNoScript: 'Чтобы увидеть курсы по классам, включите JavaScript в браузере.',
+  gradeCoursesLabel: 'Курсы для этого класса',
+  kutbilim: 'Газета «Кутбилим»',
+  kutbilimBody: 'Официальные новости образования, освещение 12-летней реформы и методика преподавания.',
+  faqEyebrow: 'Вопросы и ответы',
+  faqTitle: 'Как учиться?',
+  faqLead: 'Короткие ответы о регистрации, модулях, бесплатном сертификате и смене устройства.',
+  faqRegisterQ: 'Как зарегистрироваться и начать курс?',
+  faqRegisterA: 'Откройте предмет в разделе «Онлайн-курсы» и перейдите на страницу курса. Нажмите «Катталуу», укажите имя или электронную почту и пароль. После регистрации откроются модули: изучите материал, выполните практическое задание и пройдите тест.',
+  faqPassQ: 'Что нужно, чтобы пройти модуль?',
+  faqPassA: 'Модуль считается пройденным, если тест сдан не ниже чем на 80% и выполнено практическое задание. И тест, и задание находятся внутри модуля на странице курса.',
+  faqCertQ: 'Как получить бесплатный сертификат?',
+  faqCertA: 'Сертификат бесплатный. Когда требования курса выполнены, его можно скачать в PDF или распечатать со страницы курса.',
+  faqDeviceQ: 'Что будет, если сменить телефон или браузер?',
+  faqDeviceA: 'Курс можно открыть с другого телефона или в другом браузере. Облачная синхронизация результатов уже работает на отдельных курсах и постепенно подключается на всех курсах. Пока синхронизация на курсе не включена, прогресс остаётся на устройстве, с которого вы начали.',
+  privacyTitle: 'Политика конфиденциальности',
+  privacyP1: 'Портал публикует открытые сведения для педагогов: курсы, методические материалы, новости, список школ из открытых данных ИСУО и адрес института. Учётной записи на этом портале нет. Выбранный язык хранится только в адресе страницы (?lang=ru).',
+  privacyP2: 'Регистрация на курс, пароль и результаты обучения обрабатываются на страницах курсов. Этот портал не получает и не продаёт пароли. На страницах портала нет рекламных счётчиков.',
+  privacyP3: 'Карта показывается сервисом Google. Ссылки маршрута открывают Google Карты и 2ГИС. Сайт министерства, газета «Кутбилим», электронные учебники и страницы школ открываются по своим правилам. Эти сервисы могут использовать собственные файлы cookie.',
   close: 'Закрыть',
   searchInput: 'Ключевое слово',
   searchPlaceholder: 'Курс, документ или материал…',
@@ -137,6 +171,8 @@ const kyrgyz = {
   trainingDetailTitle: 'Предметтер боюнча мониторинг',
   searchEmpty: 'Издөө боюнча эч нерсе табылган жок.',
   searchOptions: 'Көп колдонулган бөлүмдөр',
+  metaDescription: 'Чүй облустук билим берүү институту. Педагогдор үчүн квалификацияны жогорулатуу курстары, 12 жылдык билим берүү («Алтын Казык») жана усулдук материалдар.',
+  gradeCoursesLabel: 'Ушул класс үчүн курстар',
   schoolAddress: 'Дареги',
   schoolPhone: 'Телефону',
   schoolEmail: 'Электрондук почтасы',
@@ -241,6 +277,8 @@ const searchSections = [
   { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
   { key: 'courseScheduleTitle', href: '#schedule', details: ['courseSchedule'], keywords: trainingPlan.subjects.flatMap(({ ky, ru }) => [ky, ru]) },
   { key: 'resourceTitle', href: '#materials', details: ['materials', 'resourceLead'] },
+  { key: 'faqTitle', href: '#how-to-study', details: ['faqLead', 'faqRegisterQ', 'faqRegisterA', 'faqPassQ', 'faqPassA', 'faqCertQ', 'faqCertA', 'faqDeviceQ', 'faqDeviceA'] },
+  { key: 'privacyTitle', href: '#privacy-dialog', details: ['privacyP1', 'privacyP2', 'privacyP3'] },
   { key: 'news', href: '#news', details: ['trainingTitle', 'excursionTitle', 'awardsTitle', 'newsTitle'] },
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
   { key: 'address', href: '#address', details: ['streetAddress', 'googleRoute', 'twoGisRoute'] },
@@ -248,6 +286,7 @@ const searchSections = [
 ];
 const linkDetails = {
   textbooks: ['textbooksBody'],
+  kutbilim: ['kutbilimBody'],
   trainingTitle: ['trainingBody', 'schoolAlekseevka'],
   excursionTitle: ['excursionBody', 'schoolKaraBalta'],
   awardsTitle: ['awardsBody'],
@@ -367,8 +406,8 @@ const instituteDepartments = [
     icon: 'i-atom',
     title: { ky: 'Так илимдер', ru: 'Точные науки' },
     lead: {
-      ky: 'Математика, информатика, физика, химия жана география боюнча курстар.',
-      ru: 'Курсы по математике, информатике, физике, химии и географии.',
+      ky: 'Математика, информатика, физика, химия, биология жана география боюнча курстар.',
+      ru: 'Курсы по математике, информатике, физике, химии, биологии и географии.',
     },
     courses: [
       {
@@ -431,6 +470,7 @@ const instituteDepartments = [
           ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
         },
       },
+      { id: 'biology', icon: 'i-atom', title: { ky: 'Биология', ru: 'Биология' } },
       {
         id: 'geography',
         href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/geografiya-mugalimderi.html',
@@ -508,10 +548,10 @@ const instituteDepartments = [
   {
     id: 'primary',
     icon: 'i-abc',
-    title: { ky: 'Башталгыч класстар', ru: 'Начальные классы' },
+    title: { ky: 'Башталгыч класстар жана бала бакча', ru: 'Начальные классы и детский сад' },
     lead: {
-      ky: 'Башталгыч класс мугалимдери үчүн курс.',
-      ru: 'Курс для учителей начальных классов.',
+      ky: 'Башталгыч класс мугалимдери жана бала бакча тарбиячылары үчүн курстар.',
+      ru: 'Курсы для учителей начальных классов и воспитателей детских садов.',
     },
     courses: [
       {
@@ -528,9 +568,99 @@ const instituteDepartments = [
           ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
         },
       },
+      { id: 'preschool', icon: 'i-people', title: { ky: 'Бала бакча тарбиячылары', ru: 'Воспитатели детских садов' } },
+    ],
+  },
+  {
+    id: 'support',
+    icon: 'i-people',
+    title: { ky: 'Инклюзия жана китепкана', ru: 'Инклюзия и библиотека' },
+    lead: {
+      ky: 'Инклюзивдик билим берүү жана мектеп китепканалары боюнча курстар.',
+      ru: 'Курсы по инклюзивному образованию и школьным библиотекам.',
+    },
+    courses: [
+      { id: 'inclusion', icon: 'i-people', title: { ky: 'Инклюзивдик билим берүү', ru: 'Инклюзивное образование' } },
+      { id: 'libraries', icon: 'i-book', title: { ky: 'Китепкана башчылары', ru: 'Заведующие библиотеками' } },
     ],
   },
 ];
+
+const coursesById = new Map(instituteDepartments.flatMap((dept) => dept.courses.map((course) => [course.id, course])));
+const reformGrades = [
+  {
+    id: 'g1',
+    label: { ky: '1-класс', ru: '1 класс' },
+    year: { ky: '2025–2026-окуу жылы', ru: '2025–2026 учебный год' },
+    note: {
+      ky: '2025–2026-жылы жаңы стандартка өткөн биринчи класс. Сабаттуулук, калыптандыруучу баалоо жана баалуулуктар ушул баскычтан башталат.',
+      ru: '1 класс перешёл на новый стандарт в 2025–2026 году. Грамотность, формативное оценивание и воспитание ценностей начинаются с этой ступени.',
+    },
+    courses: ['bashtalgyych', 'kyrgyz', 'russian', 'surot', 'muzyka', 'denetarbiya'],
+  },
+  {
+    id: 'g2',
+    label: { ky: '2-класс', ru: '2 класс' },
+    year: { ky: '2025–2026-окуу жылы', ru: '2025–2026 учебный год' },
+    note: {
+      ky: '1-класс менен бирге 2025–2026-жылы өткөн. Окуу, жазуу жана эсептөөнү бекемдеп, функционалдык сабаттуулукка негиз салыңыз.',
+      ru: 'Перешёл вместе с 1 классом в 2025–2026 году. Закрепляйте чтение, письмо и счёт и закладывайте основу функциональной грамотности.',
+    },
+    courses: ['bashtalgyych', 'kyrgyz', 'russian', 'surot', 'muzyka', 'denetarbiya'],
+  },
+  {
+    id: 'g3',
+    label: { ky: '3-класс', ru: '3 класс' },
+    year: { ky: '2026–2027-окуу жылы', ru: '2026–2027 учебный год' },
+    note: {
+      ky: '2026–2027-окуу жылында кошулду. Бул класста 11 жылдык жана 12 жылдык программалар катар жүрөт — сабакка чейин кайсы программа экенин тактаңыз.',
+      ru: 'Подключился в 2026–2027 учебном году. В этом классе 11-летняя и 12-летняя программы идут параллельно — до урока уточните, по какой программе учится класс.',
+    },
+    courses: ['bashtalgyych', 'kyrgyz', 'russian', 'english', 'surot', 'muzyka', 'denetarbiya'],
+  },
+  {
+    id: 'g5',
+    label: { ky: '5-класс', ru: '5 класс' },
+    year: { ky: '2025–2026-окуу жылы', ru: '2025–2026 учебный год' },
+    note: {
+      ky: '2025–2026-жылы өткөн. Предметтик окутуу ушул класстан күчөйт. «5+6» көпүрөсү боюнча окуучу кийинки жылы 6-класска эмес, 7-класска өтөт.',
+      ru: 'Перешёл в 2025–2026 году. Предметное обучение усиливается с этого класса. По мосту «5+6» ученик на следующий год переходит не в 6, а в 7 класс.',
+    },
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'taryh', 'koom', 'geography', 'surot', 'muzyka', 'denetarbiya'],
+    upcoming: ['biology'],
+  },
+  {
+    id: 'g7',
+    label: { ky: '7-класс', ru: '7 класс' },
+    year: { ky: '2025–2026-окуу жылы', ru: '2025–2026 учебный год' },
+    note: {
+      ky: '2025–2026-жылы өткөн. 11 жылдык жана 12 жылдык класстар катар окуйт. «5+6» көпүрөсү менен келген окуучулар да ушул класска кирет.',
+      ru: 'Перешёл в 2025–2026 году. 11-летние и 12-летние классы учатся параллельно. Сюда же приходят ученики по мосту «5+6».',
+    },
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'geography', 'taryh', 'koom', 'surot', 'muzyka', 'denetarbiya'],
+    upcoming: ['biology'],
+  },
+  {
+    id: 'g8',
+    label: { ky: '8-класс', ru: '8 класс' },
+    year: { ky: '2026–2027-окуу жылы', ru: '2026–2027 учебный год' },
+    note: {
+      ky: '2026–2027-окуу жылында кошулду. Предпрофилдик курстар жумасына 2 саат, жылына 68 саат. Алар окуучунун кызыкчылыгы боюнча тандалат.',
+      ru: 'Подключился в 2026–2027 учебном году. Предпрофильные курсы — 2 часа в неделю, 68 часов в год. Их выбирают по интересу ученика.',
+    },
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'geography', 'taryh', 'koom', 'surot', 'muzyka', 'denetarbiya'],
+    upcoming: ['biology'],
+  },
+];
+const reformSearchEntry = {
+  key: 'reformTitle',
+  href: '#altyn-kazyk',
+  details: ['reformNav', 'reformFooter', 'reformLead', 'reformFactYearsBody', 'reformFactParallelBody', 'reformFactBridgeBody', 'reformFactProfileBody', 'reformPriorities', 'gradeCoursesLabel'],
+  keywords: reformGrades.flatMap((grade) => [grade.label.ky, grade.label.ru, grade.note.ky, grade.note.ru, grade.year.ky, grade.year.ru]),
+};
+searchSections.push(reformSearchEntry);
+searchIndex.push(reformSearchEntry);
+let selectedGrade = 'g1';
 
 function isLiveCourse(course) {
   return Boolean(course.href);
@@ -667,6 +797,91 @@ function renderCourseSchedule() {
 
 registerInstituteCourses();
 
+function courseChevron() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#i-chevron');
+  svg.append(use);
+  return svg;
+}
+
+function gradeCourseLink(course) {
+  const item = document.createElement('li');
+  const link = document.createElement('a');
+  const name = document.createElement('span');
+  name.textContent = course.title[language];
+  link.append(name);
+  if (course.href) {
+    link.href = course.href;
+    link.append(courseChevron());
+  } else {
+    link.className = 'is-upcoming';
+    link.href = `#course-${course.id}`;
+    const tag = document.createElement('span');
+    tag.className = 'soon-tag';
+    tag.textContent = translations[language].courseSoon;
+    link.append(tag);
+    link.setAttribute('aria-label', `${course.title[language]}. ${translations[language].courseSoon}`);
+  }
+  item.append(link);
+  return item;
+}
+
+function renderReform() {
+  const tablist = document.querySelector('#grade-tabs');
+  const panel = document.querySelector('#grade-panel');
+  if (!tablist || !panel) return;
+  const strings = translations[language];
+  tablist.replaceChildren(...reformGrades.map((grade) => {
+    const selected = grade.id === selectedGrade;
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.id = `grade-tab-${grade.id}`;
+    tab.role = 'tab';
+    tab.dataset.grade = grade.id;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.setAttribute('aria-controls', 'grade-panel');
+    tab.tabIndex = selected ? 0 : -1;
+    tab.textContent = grade.label[language];
+    return tab;
+  }));
+
+  const grade = reformGrades.find((item) => item.id === selectedGrade) ?? reformGrades[0];
+  panel.setAttribute('aria-labelledby', `grade-tab-${grade.id}`);
+  const heading = document.createElement('h3');
+  heading.textContent = grade.label[language];
+  const year = document.createElement('p');
+  year.className = 'grade-year';
+  year.textContent = grade.year[language];
+  const note = document.createElement('p');
+  note.className = 'grade-note';
+  note.textContent = grade.note[language];
+  const label = document.createElement('p');
+  label.className = 'grade-links-label';
+  label.textContent = strings.gradeCoursesLabel;
+  const links = [];
+  for (const courseId of grade.courses) {
+    const course = coursesById.get(courseId);
+    if (course?.href) links.push(gradeCourseLink(course));
+  }
+  for (const courseId of grade.upcoming ?? []) {
+    const course = coursesById.get(courseId);
+    if (course && !course.href) links.push(gradeCourseLink(course));
+  }
+  const list = document.createElement('ul');
+  list.className = 'grade-links';
+  list.append(...links);
+  panel.replaceChildren(heading, year, note, label, list);
+}
+
+function selectGrade(id, focus = false) {
+  selectedGrade = id;
+  renderReform();
+  if (focus) document.getElementById(`grade-tab-${id}`)?.focus();
+}
+
 function updateMenu(open) {
   nav.dataset.open = String(open);
   menuButton.setAttribute('aria-expanded', String(open));
@@ -679,7 +894,18 @@ function applyLanguage(nextLanguage) {
   const strings = translations[language];
   document.documentElement.lang = language;
   document.title = strings.brandName;
-  document.querySelector('meta[name="description"]').content = `${strings.mapTitle}. ${strings.heroLead}`;
+  const shareUrl = language === 'ru' ? 'https://chyi-institut.github.io/?lang=ru' : 'https://chyi-institut.github.io/';
+  for (const [selector, value] of [
+    ['meta[name="description"]', strings.metaDescription],
+    ['meta[property="og:title"]', strings.brandName],
+    ['meta[property="og:description"]', strings.metaDescription],
+    ['meta[property="og:url"]', shareUrl],
+    ['meta[name="twitter:title"]', strings.brandName],
+    ['meta[name="twitter:description"]', strings.metaDescription],
+  ]) {
+    const meta = document.querySelector(selector);
+    if (meta) meta.content = value;
+  }
 
   for (const element of textNodes) {
     const lines = strings[element.dataset.t].split('\n');
@@ -694,6 +920,7 @@ function applyLanguage(nextLanguage) {
   }
   renderInstituteCourses();
   renderCourseSchedule();
+  renderReform();
   renderPhotoPlaybackLabel();
   updateMenu(nav.dataset.open === 'true');
   updateDistrictMap();
@@ -992,8 +1219,67 @@ searchResults.addEventListener('click', (event) => {
   const link = event.target.closest('a');
   if (!link) return;
   if (link.dataset.district) selectDistrict(link.dataset.district);
+  if (link.hash === '#privacy-dialog') {
+    event.preventDefault();
+    dialog.close();
+    openPrivacy(document.querySelector('.search-open'));
+    return;
+  }
   dialog.close();
 });
+
+const gradeTabs = document.querySelector('#grade-tabs');
+gradeTabs.addEventListener('click', (event) => {
+  const tab = event.target.closest('[data-grade]');
+  if (!tab) return;
+  selectGrade(tab.dataset.grade, true);
+});
+gradeTabs.addEventListener('keydown', (event) => {
+  const tabs = [...gradeTabs.querySelectorAll('[role="tab"]')];
+  const index = tabs.findIndex((tab) => tab.dataset.grade === selectedGrade);
+  if (index < 0) return;
+  let next = index;
+  if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+  else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = tabs.length - 1;
+  else return;
+  event.preventDefault();
+  selectGrade(tabs[next].dataset.grade, true);
+});
+
+const faqButtons = [...document.querySelectorAll('.faq-item button')];
+for (const button of faqButtons) {
+  button.addEventListener('click', () => {
+    const willOpen = button.getAttribute('aria-expanded') !== 'true';
+    for (const other of faqButtons) {
+      const open = other === button && willOpen;
+      other.setAttribute('aria-expanded', String(open));
+      document.getElementById(other.getAttribute('aria-controls')).hidden = !open;
+    }
+  });
+}
+
+const privacyDialog = document.querySelector('#privacy-dialog');
+let privacyDialogOpener;
+
+function openPrivacy(opener) {
+  privacyDialogOpener = opener;
+  if (!privacyDialog.open) privacyDialog.showModal();
+  updateMenu(false);
+}
+
+document.querySelector('[data-open-privacy]').addEventListener('click', (event) => {
+  event.preventDefault();
+  openPrivacy(event.currentTarget);
+});
+privacyDialog.querySelector('.privacy-close').addEventListener('click', () => privacyDialog.close());
+privacyDialog.addEventListener('click', (event) => {
+  const box = privacyDialog.getBoundingClientRect();
+  const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (!inside) privacyDialog.close();
+});
+privacyDialog.addEventListener('close', () => privacyDialogOpener?.focus({ preventScroll: true }));
 
 for (const control of [districtMap, districtOptions, trainingDistricts]) {
   control.addEventListener('click', (event) => {
@@ -1100,6 +1386,8 @@ for (const [modal, getOpener] of [
 const entryHash = window.__entryHash || '';
 if (entryHash === '#schedule') {
   openScheduleDialog();
+} else if (entryHash === '#privacy-dialog') {
+  openPrivacy(document.querySelector('[data-open-privacy]'));
 } else if (isCoursesHash(entryHash)) {
   openCoursesDialog(coursesHeroButton, entryHash === '#online-courses' ? null : entryHash);
 }

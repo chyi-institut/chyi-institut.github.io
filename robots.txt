@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://chyi-institut.github.io/sitemap.xml
