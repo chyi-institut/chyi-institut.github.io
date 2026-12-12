@@ -156,6 +156,8 @@ const russian = {
   searchOptions: 'Популярные разделы',
   myCourses: 'Мои курсы',
   myCoursesLead: 'Профиль, курсы и сертификат',
+  elJournal: 'Электронный журнал',
+  elJournalLead: 'Посещаемость, нагрузка и экзамен',
   verifyCert: 'Проверка сертификата',
   verifyCertLead: 'По номеру или QR-коду',
   portalNav: 'Кабинет и проверка',
@@ -289,6 +291,7 @@ const searchSections = [
   { key: 'address', href: '#address', details: ['streetAddress', 'googleRoute', 'twoGisRoute'] },
   { key: 'contact', href: '#contact', details: ['contactSource'] },
   { key: 'myCourses', href: 'cabinet.html', details: ['myCoursesLead'] },
+  { key: 'elJournal', href: 'journal.html', details: ['elJournalLead'] },
   { key: 'verifyCert', href: 'verify.html', details: ['verifyCertLead'] },
 ];
 const linkDetails = {

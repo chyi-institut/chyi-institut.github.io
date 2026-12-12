@@ -1,0 +1,642 @@
+/* Minimal clean styles for Chui Institute Electronic Journal */
+.journal-main {
+  padding-bottom: 3rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f6faff 100%);
+}
+
+.journal-hero {
+  background: radial-gradient(ellipse at 88% 8%, #cce8ff 0%, transparent 58%), linear-gradient(127deg, #f7fcff 0%, #eaf6ff 48%, #d9edfc 100%);
+  border-bottom: 1px solid var(--line);
+}
+
+.journal-hero-compact .journal-hero-inner {
+  padding-block: clamp(.95rem, 2vw, 1.4rem);
+}
+
+.journal-hero-compact h1 {
+  font-size: clamp(1.4rem, 2.7vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  font-weight: 780;
+}
+
+.j-auth-single {
+  max-width: 30rem;
+  margin: 1.75rem auto 0;
+}
+
+.j-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.35rem;
+  box-shadow: 0 8px 24px #1c5d8d0c;
+}
+
+.j-tabs-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .24rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .68rem;
+  margin-bottom: 1rem;
+}
+
+.j-tabs-pill button {
+  min-height: 2.3rem;
+  padding: .3rem .85rem;
+  border: 0;
+  border-radius: .48rem;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 680;
+  font-size: .9rem;
+}
+
+.j-tabs-pill button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.j-form {
+  display: grid;
+  gap: .8rem;
+}
+
+.j-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.j-field {
+  display: grid;
+  gap: .28rem;
+  font-weight: 670;
+  font-size: .9rem;
+  color: var(--ink);
+}
+
+.j-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.65rem;
+  padding: .42rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .52rem;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 450;
+}
+
+.j-field :is(input, select, textarea):focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.j-status-msg {
+  min-height: 1.25rem;
+  font-size: .88rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.j-status-msg.is-error {
+  color: #a33b3b;
+}
+
+.j-status-msg.is-ok {
+  color: #145c34;
+}
+
+.button.compact {
+  min-height: 2.3rem;
+  padding: .32rem .78rem;
+  font-size: .86rem;
+}
+
+.button.danger {
+  background: #fff5f5;
+  border-color: #e0a8a8;
+  color: #8f2424;
+}
+
+.button.danger:hover {
+  background: #fde8e8;
+  border-color: #a33b3b;
+}
+
+.j-cabinet-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-top: 1.1rem;
+  padding: .85rem 1.1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  box-shadow: 0 6px 18px #1c5d8d0a;
+}
+
+.j-teacher-meta {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+
+.j-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--white);
+  font-weight: 780;
+  font-size: .98rem;
+  flex-shrink: 0;
+}
+
+.j-teacher-meta h2 {
+  font-size: 1.08rem;
+  line-height: 1.2;
+}
+
+.j-teacher-sub {
+  color: var(--muted);
+  font-size: .84rem;
+  margin-top: .1rem;
+}
+
+.j-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .42rem;
+}
+
+.j-file-btn {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.j-file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.j-course-strip {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .8rem;
+  padding: .4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.j-course-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  min-height: 2.25rem;
+  padding: .28rem .72rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 680;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.j-course-tab:hover {
+  background: var(--tint);
+}
+
+.j-course-tab[aria-selected="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.j-course-tab .j-tab-dot {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #1d7a45;
+}
+
+.j-course-tab[aria-selected="true"] .j-tab-dot {
+  background: #a6f4c5;
+}
+
+.j-course-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .65rem;
+  margin-top: .75rem;
+  padding: .75rem 1rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+}
+
+.j-course-meta-bar .j-meta-grow {
+  flex: 1 1 18rem;
+}
+
+.j-course-meta-bar .j-meta-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .45rem;
+}
+
+.j-course-meta-bar .j-field input {
+  min-height: 2.35rem;
+  padding: .3rem .55rem;
+  font-size: .9rem;
+}
+
+.j-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .35rem .72rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 740;
+  border: 1px solid transparent;
+}
+
+.j-status-pill[data-status="active"] {
+  background: #e7f6ec;
+  border-color: #7cc496;
+  color: #145c34;
+}
+
+.j-status-pill[data-status="completed"] {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--muted);
+}
+
+.j-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-top: .75rem;
+  padding: .38rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+}
+
+.j-section-btn {
+  flex: 0 0 auto;
+  min-height: 2.3rem;
+  padding: .32rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .52rem;
+  background: transparent;
+  color: var(--body);
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.j-section-btn:hover {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.j-section-btn[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.j-panel {
+  margin-top: .8rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  box-shadow: 0 8px 24px #1c5d8d0a;
+}
+
+.j-panel + .j-panel {
+  margin-top: 1rem;
+}
+
+.j-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .75rem;
+  margin-bottom: .9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.j-panel-head h3 {
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+
+.j-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.j-empty-state {
+  padding: 1.4rem;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: .7rem;
+  background: var(--surface);
+  color: var(--body);
+  font-size: .94rem;
+}
+
+.j-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: .65rem;
+  background: var(--white);
+}
+
+.j-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .87rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.j-table th,
+.j-table td {
+  border: 1px solid var(--line);
+  padding: .38rem .48rem;
+  vertical-align: middle;
+}
+
+.j-table thead th {
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 740;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.j-table tbody tr:nth-child(even) td {
+  background: #fbfdff;
+}
+
+.j-table tfoot td,
+.j-table tr.is-total td {
+  background: var(--surface) !important;
+  font-weight: 760;
+  color: var(--ink);
+}
+
+.j-table .j-sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--white);
+}
+
+.j-table thead .j-sticky-col {
+  background: var(--tint);
+  z-index: 2;
+}
+
+.j-table .j-sticky-name {
+  position: sticky;
+  left: 2.3rem;
+  z-index: 1;
+  background: var(--white);
+  min-width: 12.5rem;
+}
+
+.j-table thead .j-sticky-name {
+  background: var(--tint);
+  z-index: 2;
+}
+
+.j-cell-input {
+  width: 100%;
+  min-width: 3rem;
+  padding: .28rem .38rem;
+  border: 1px solid transparent;
+  border-radius: .32rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.j-cell-input:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.j-cell-input:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.j-cell-input.is-num {
+  text-align: center;
+  min-width: 3.2rem;
+}
+
+.j-dist-table th,
+.j-dist-table td {
+  padding: .3rem .28rem;
+  font-size: .8rem;
+}
+
+.j-dist-table thead th {
+  white-space: nowrap;
+}
+
+.j-dist-table .j-cell-input.is-num {
+  min-width: 2.15rem;
+  padding: .22rem .18rem;
+  font-size: .8rem;
+}
+
+.j-att-cell {
+  text-align: center;
+  padding: .2rem !important;
+  min-width: 3.3rem;
+}
+
+.j-att-btn {
+  width: 100%;
+  min-width: 2.4rem;
+  height: 1.95rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--white);
+  font-weight: 760;
+  font-size: .86rem;
+}
+
+.j-att-btn[data-mark="+"] {
+  background: #e7f6ec;
+  border-color: #7cc496;
+  color: #145c34;
+}
+
+.j-att-btn[data-mark="ж"],
+.j-att-btn[data-mark="н"] {
+  background: #fdeeee;
+  border-color: #e2a2a2;
+  color: #8f2424;
+}
+
+.j-att-btn[data-mark="с"] {
+  background: #fff6e4;
+  border-color: #d9b061;
+  color: #6d4708;
+}
+
+.j-date-head {
+  display: grid;
+  gap: .2rem;
+  justify-items: center;
+}
+
+.j-date-head input[type="date"] {
+  width: 7.1rem;
+  padding: .14rem .22rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .32rem;
+  font-size: .76rem;
+  background: var(--white);
+}
+
+.j-mini-btn {
+  padding: .12rem .38rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .28rem;
+  background: var(--white);
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.j-mini-btn:hover {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.j-grade-pill {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.j-grade-pill[data-level="excellent"] { background: #e7f6ec; color: #145c34; }
+.j-grade-pill[data-level="good"] { background: #e3f1ff; color: #124c7a; }
+.j-grade-pill[data-level="satisfactory"] { background: #fff6e4; color: #7a4c09; }
+.j-grade-pill[data-level="poor"] { background: #fdeeee; color: #8f2424; }
+.j-grade-pill[data-level="empty"] { background: var(--surface); color: var(--muted); }
+
+.j-signoff-box {
+  margin-top: 1.2rem;
+  padding: .85rem 1rem;
+  border-top: 2px solid var(--line-strong);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: .8rem;
+}
+
+.j-notice-banner {
+  margin-top: .75rem;
+  padding: .55rem .85rem;
+  border-left: 3px solid var(--accent);
+  border-radius: .38rem;
+  background: var(--surface);
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.j-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: .8rem;
+  margin-top: .75rem;
+}
+
+.j-teacher-card {
+  display: grid;
+  gap: .45rem;
+  padding: .95rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--surface);
+}
+
+.j-teacher-card h4 { font-size: 1rem; color: var(--ink); }
+.j-teacher-card p { font-size: .85rem; color: var(--body); }
+
+.j-dialog {
+  width: min(32rem, calc(100% - 1.5rem));
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  color: var(--ink);
+  box-shadow: 0 18px 80px #102f4b45;
+}
+
+.j-dialog[open] { display: flex; flex-direction: column; }
+.j-dialog::backdrop { background: #102b46a8; }
+.j-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .9rem 1.15rem; border-bottom: 1px solid var(--line); }
+.j-dialog-body { padding: 1rem 1.15rem; display: grid; gap: .8rem; }
+
+.j-print-sheet { display: grid; gap: 1.4rem; }
+.j-print-block h4 { margin: 0 0 .45rem; font-size: 1rem; color: var(--ink); text-align: center; }
+.j-print-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.j-print-table th, .j-print-table td { border: 1px solid #355068; padding: .28rem .4rem; }
+.j-print-table th { background: #eef6fc; text-align: center; }
+
+@media (max-width: 45rem) {
+  .j-form-row { grid-template-columns: 1fr; }
+  .j-table .j-sticky-col, .j-table .j-sticky-name { position: static; }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body.journal-page .utility,
+  body.journal-page .site-header,
+  body.journal-page .footer,
+  body.journal-page .journal-hero,
+  body.journal-page .no-print { display: none !important; }
+  body.journal-page .wrap { width: 100%; max-width: none; }
+  body.journal-page .j-panel { border: 0; box-shadow: none; padding: 0; }
+  body.journal-page .j-print-block { break-inside: avoid; page-break-inside: avoid; }
+}

@@ -9,6 +9,7 @@
     mainNav: { ky: 'Башкы меню', ru: 'Главное меню' },
     home: { ky: 'Башкы бет', ru: 'Главная' },
     myCourses: { ky: 'Менин курстарым', ru: 'Мои курсы' },
+    elJournal: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     verifyCert: { ky: 'Сертификатты текшерүү', ru: 'Проверка сертификата' },
     language: { ky: 'Сайттын тили', ru: 'Язык сайта' },
     menuOpen: { ky: 'Менюну ачуу', ru: 'Открыть меню' },
@@ -603,10 +604,12 @@
   for (const button of document.querySelectorAll('[data-language]')) {
     button.addEventListener('click', () => {
       applyLanguage(button.dataset.language);
-      const url = new URL(location.href);
-      if (language === 'ru') url.searchParams.set('lang', 'ru');
-      else url.searchParams.delete('lang');
-      history.replaceState(null, '', url);
+      try {
+        const url = new URL(location.href);
+        if (language === 'ru') url.searchParams.set('lang', 'ru');
+        else url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      } catch {}
     });
   }
 

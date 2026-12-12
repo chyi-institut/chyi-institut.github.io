@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf6ff">
+  <meta name="description" content="Чүй облустук билим берүү институтунун электрондук журналы.">
+  <title>Электрондук журнал · Чүй облустук билим берүү институту</title>
+  <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
+  <link rel="stylesheet" href="styles.css?v=c3portal1">
+  <link rel="stylesheet" href="journal.css?v=20261213">
+  <script src="courses.js?v=20261212" defer></script>
+  <script src="portal.js?v=20261213" defer></script>
+  <script src="xlsx-codec.js?v=20261213" defer></script>
+  <script src="journal-config.js?v=20261213" defer></script>
+  <script src="journal.js?v=20261213" defer></script>
+</head>
+<body class="journal-page" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main" data-t="skip">Негизги мазмунга өтүү</a>
+
+  <div class="utility">
+    <div class="wrap utility-inner">
+      <a class="location-link" href="index.html#address" data-portal="index.html#address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span data-t="address">Дарек</span></a>
+      <nav class="utility-portal" aria-label="Кабинет жана журнал" data-label="portalNav">
+        <a href="cabinet.html" data-portal="cabinet.html" data-t="myCourses">Менин курстарым</a>
+        <a href="journal.html" data-portal="journal.html" aria-current="page" data-j="navJournal">Электрондук журнал</a>
+        <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
+      </nav>
+      <a class="marked-label" href="https://edu.gov.kg/"><img class="source-mark" src="ministry-logo.svg?v=20bc2d0f" width="32" height="30" alt=""><span data-t="ministry">КР Агартуу министрлиги</span></a>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" data-portal="index.html" data-label="brandName">
+        <img src="institute-logo.jpg?v=067db548" alt="" width="47" height="47">
+        <span data-t="brand">Чүй облустук<br>билим берүү институту</span>
+      </a>
+      <nav class="main-nav" id="main-nav" data-label="mainNav">
+        <a href="index.html" data-portal="index.html" data-t="home">Башкы бет</a>
+        <a href="cabinet.html" data-portal="cabinet.html" data-t="myCourses">Менин курстарым</a>
+        <a href="journal.html" data-portal="journal.html" aria-current="page" data-j="navJournal">Электрондук журнал</a>
+        <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
+      </nav>
+      <div class="header-actions">
+        <div class="languages" role="group" data-label="language">
+          <button type="button" data-language="ky" aria-pressed="true" lang="ky">КЫР</button>
+          <button type="button" data-language="ru" aria-pressed="false" lang="ru">РУС</button>
+        </div>
+        <button class="icon-button menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" data-label="menuOpen"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="journal-main">
+    <section class="journal-hero journal-hero-compact">
+      <div class="wrap journal-hero-inner">
+        <h1 data-j="heroTitle">Электрондук журнал</h1>
+      </div>
+    </section>
+
+    <!-- AUTH & LISTENER REGISTRATION -->
+    <section class="wrap" id="auth-view">
+      <div class="j-auth-single">
+        <div class="j-card">
+          <div class="j-tabs-pill" role="tablist">
+            <button type="button" id="tab-login-btn" role="tab" aria-selected="true" data-j="loginTab">Кирүү</button>
+            <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу</button>
+            <button type="button" id="tab-register-btn" role="tab" aria-selected="false" data-j="registerTab">Каттоо</button>
+          </div>
+
+          <!-- Teacher Login -->
+          <form id="login-form" class="j-form">
+            <label class="j-field">
+              <span data-j="loginLabel">Логин</span>
+              <input id="login-username" name="username" autocomplete="username" required>
+            </label>
+            <label class="j-field">
+              <span data-j="pinLabel">Сыр сөз</span>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            </label>
+            <p id="login-status" class="j-status-msg" role="status"></p>
+            <button class="button primary" type="button" data-action="submit" data-j="loginButton">Кирүү</button>
+          </form>
+
+          <!-- Listener Self-Registration -->
+          <form id="enroll-form" class="j-form" hidden>
+            <label class="j-field">
+              <span data-j="courseSelectLabel">Курс</span>
+              <select id="enroll-course" name="course" required></select>
+            </label>
+            <label class="j-field">
+              <span data-j="fullNameLabel">Ф.И.О.</span>
+              <input id="enroll-fullname" name="fullname" autocomplete="name" required>
+            </label>
+            <label class="j-field">
+              <span data-j="districtLabel">Район / Шаар</span>
+              <select id="enroll-district" name="district" required></select>
+            </label>
+            <label class="j-field">
+              <span data-j="schoolLabel">Мектеп</span>
+              <input id="enroll-school" name="school" autocomplete="organization" required>
+            </label>
+            <p id="enroll-status" class="j-status-msg" role="status"></p>
+            <button class="button primary" type="button" data-action="submit" data-j="enrollButton">Катталуу</button>
+          </form>
+
+          <!-- Teacher Account Registration -->
+          <form id="register-form" class="j-form" hidden>
+            <label class="j-field">
+              <span data-j="fullNameLabel">Ф.И.О.</span>
+              <input id="reg-fullname" name="fullname" required>
+            </label>
+            <div class="j-form-row">
+              <label class="j-field">
+                <span data-j="roleTitleLabel">Кызматы</span>
+                <input id="reg-position" name="position">
+              </label>
+              <label class="j-field">
+                <span data-j="accountRoleLabel">Ролу</span>
+                <select id="reg-role" name="role">
+                  <option value="teacher" data-j="roleTeacher">Мугалим</option>
+                  <option value="admin" data-j="roleAdmin">Администратор</option>
+                </select>
+              </label>
+            </div>
+            <div class="j-form-row">
+              <label class="j-field">
+                <span data-j="newUsernameLabel">Логин</span>
+                <input id="reg-username" name="username" required pattern="[A-Za-z0-9_.\-]{3,32}">
+              </label>
+              <label class="j-field">
+                <span data-j="newPinLabel">Сыр сөз</span>
+                <input id="reg-password" name="password" type="password" minlength="4" required>
+              </label>
+            </div>
+            <p id="reg-status" class="j-status-msg" role="status"></p>
+            <button class="button primary" type="button" data-action="submit" data-j="registerButton">Каттоо</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED TEACHER WORKSPACE -->
+    <section class="wrap" id="workspace-view" hidden>
+      <div class="j-cabinet-bar no-print">
+        <div class="j-teacher-meta">
+          <div class="j-avatar" id="teacher-avatar" aria-hidden="true">БЖ</div>
+          <div>
+            <h2 id="teacher-display-name">Бектурганов Ж.</h2>
+            <p class="j-teacher-sub" id="teacher-display-meta"></p>
+          </div>
+        </div>
+        <div class="j-toolbar-actions">
+          <span id="save-indicator" class="j-status-msg" role="status"></span>
+          <button type="button" class="button secondary compact" id="copy-enroll-link-btn" data-j="copyEnrollLink">Угуучу шилтемеси</button>
+          <button type="button" class="button secondary compact" id="export-xlsx-btn">Excel (.xlsx)</button>
+          <button type="button" class="button secondary compact" id="print-journal-btn">PDF</button>
+          <button type="button" class="button secondary compact" id="cloud-settings-btn" hidden data-j="cloudSetupBtn">Сервер</button>
+          <button type="button" class="button secondary compact" id="admin-panel-btn" hidden data-j="adminPanelBtn">Баары</button>
+          <button type="button" class="button danger compact" id="logout-btn" data-j="logoutBtn">Чыгуу</button>
+        </div>
+      </div>
+
+      <!-- Admin Overview -->
+      <div class="j-panel no-print" id="admin-overview-panel" hidden>
+        <div class="j-panel-head">
+          <h3 data-j="adminPanelTitle">Мугалимдердин журналдары</h3>
+          <div class="j-panel-actions">
+            <label class="button secondary compact j-file-btn">
+              <span data-j="importXlsxBtn">Excel жүктөө</span>
+              <input type="file" id="import-xlsx-input" accept=".xlsx">
+            </label>
+            <button type="button" class="button primary compact" id="close-admin-panel-btn" data-j="closeBtn">Жабуу</button>
+          </div>
+        </div>
+        <div id="admin-teacher-cards" class="j-admin-grid"></div>
+      </div>
+
+      <div class="j-notice-banner no-print" id="inspecting-banner" hidden>
+        <span id="inspecting-text"></span>
+        <button type="button" class="j-mini-btn" id="stop-inspecting-btn" data-j="returnOwnCabinet">Кабинетиме кайтуу</button>
+      </div>
+
+      <div class="j-course-strip no-print" id="course-tabs-bar" role="tablist"></div>
+
+      <!-- Compact Course Meta Strip -->
+      <div class="j-course-meta-bar no-print" id="course-meta-bar"></div>
+
+      <!-- 4 Clean Sections -->
+      <nav class="j-section-nav no-print" id="section-nav">
+        <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true" data-j="secAttendance">Жоктоо</button>
+        <button type="button" class="j-section-btn" data-section="workload" aria-selected="false" data-j="secWorkload">Жүктөм</button>
+        <button type="button" class="j-section-btn" data-section="exam" aria-selected="false" data-j="secExam">Экзамен</button>
+        <button type="button" class="j-section-btn" data-section="report" aria-selected="false" data-j="secReport">Отчёт</button>
+      </nav>
+
+      <div id="section-content"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-end"><span data-t="footerName">© 2026 Чүй облустук билим берүү институту</span></div>
+    </div>
+  </footer>
+
+  <!-- Admin Cloud/Server Setup Dialog -->
+  <dialog id="cloud-dialog" class="j-dialog">
+    <div class="j-dialog-head">
+      <h3 data-j="cloudDialogTitle">Google Sheets URL</h3>
+      <button type="button" class="icon-button" data-close-dialog="cloud-dialog" aria-label="Жабуу"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="j-dialog-body">
+      <label class="j-field">
+        <span>Apps Script / Server URL</span>
+        <input id="cloud-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      </label>
+      <p id="cloud-test-status" class="j-status-msg" role="status"></p>
+      <div class="portal-actions">
+        <button type="button" class="button primary compact" id="cloud-save-btn" data-j="saveAndSyncBtn">Сактоо</button>
+        <button type="button" class="button secondary compact" id="cloud-clear-btn" data-j="disableCloudBtn">Өчүрүү</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
