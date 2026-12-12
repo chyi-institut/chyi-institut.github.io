@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg-bbt" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#134a5c"/>
+      <stop offset="1" stop-color="#1c6d85"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg-bbt)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" stroke="#b5efff" stroke-opacity=".65" stroke-width="1.5"/>
+  <g transform="translate(8 8) scale(2)" stroke="#b5efff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20V10"/>
+    <path d="M12 13c0-3.5 3-6 6-6 0 3.5-2.5 6-6 6z"/>
+    <path d="M12 15c0-3.2-2.8-5.5-5.5-5.5 0 3.2 2.3 5.5 5.5 5.5z"/>
+    <circle cx="12" cy="5.5" r="2"/>
+    <path d="M6 20h12"/>
+  </g>
+</svg>

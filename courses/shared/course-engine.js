@@ -1,0 +1,1884 @@
+(function (global) {
+  'use strict';
+
+  var DISTRICTS = [
+    { id: 'alamudun', ky: 'Аламүдүн району', ru: 'Аламудунский район' },
+    { id: 'sokuluk', ky: 'Сокулук району', ru: 'Сокулукский район' },
+    { id: 'panfilov', ky: 'Панфилов району', ru: 'Панфиловский район' },
+    { id: 'ysyk-ata', ky: 'Ысык-Ата району', ru: 'Ысык-Атинский район' },
+    { id: 'moscow', ky: 'Москва району', ru: 'Московский район' },
+    { id: 'jaiyl', ky: 'Жайыл району', ru: 'Жайылский район' },
+    { id: 'kemin', ky: 'Кемин району', ru: 'Кеминский район' },
+    { id: 'chui', ky: 'Чүй району', ru: 'Чуйский район' },
+    { id: 'tokmok', ky: 'Токмок шаары', ru: 'г. Токмок' },
+    { id: 'bishkek', ky: 'Бишкек шаары', ru: 'г. Бишкек' }
+  ];
+
+  var NAV_ICONS = {
+    home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>',
+    path: '<path d="M5 19L19 5M19 5h-6M19 5v6M5 7h4v4H5zM15 13h4v4h-4z"/>',
+    standards: '<path d="M12 3l7 3v5c0 4.5-3 8-7 9.5C8 19 5 15.5 5 11V6l7-3zM9 12l2 2 4-4"/>',
+    methodology: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2.5V5.5z"/>',
+    resources: '<path d="M4 19h16M5 15l4-10 4 10M6.5 12h5M15 9h5M15 13h5M15 17h5"/>',
+    modules: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    python: '<path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13 6l-2 12"/>',
+    assessment: '<path d="M9 11l3 3 6-6M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+    stats: '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',
+    certificate: '<path d="M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9 14.5L7.5 21l4.5-2 4.5 2-1.5-6.5"/>',
+    settings: '<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3h.1a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8v.1a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1z"/>'
+  };
+
+  var UI = {
+    ky: {
+      ministry: 'Кыргыз Республикасынын Агартуу министрлиги',
+      institute: 'Чүй облустук билим берүү институту',
+      eyebrow: 'МУГАЛИМДЕРДИН КЕСИПТИК ӨНҮГҮҮСҮ',
+      backMain: 'Негизги сайтка кайтуу',
+      enrollBtn: 'Курска катталуу',
+      tabLogin: 'Кирүү',
+      tabRegister: 'Катталуу',
+      loginHeading: 'Платформага кирүү',
+      loginIntro: 'Окууңузду улантуу үчүн электрондук почтаңызды жана сыр сөзүңүздү жазыңыз.',
+      regHeading: 'Жаңы аккаунт ачуу',
+      regIntro: 'Маалыматыңызды толтуруңуз — окуу прогрессиңиз ушул браузерде сакталат.',
+      fullName: 'Аты-жөнүңүз',
+      district: 'Район / Шаар',
+      school: 'Мектеп / Билим берүү уюму',
+      email: 'Электрондук почта (Email)',
+      password: 'Сыр сөз',
+      confirmPass: 'Сыр сөздү ырастоо',
+      showPass: 'Көрүү',
+      hidePass: 'Жашыруу',
+      loginBtn: 'Кирүү →',
+      registerBtn: 'Каттоону жиберүү →',
+      demoLink: 'Демо-көрүү (катталбай ачуу)',
+      forgotLink: 'Логинди же сыр сөздү унуттуңузбу?',
+      localNotice: 'Каттоо ушул браузерде (localStorage) сакталат.',
+      passMismatch: 'Сыр сөздөр дал келген жок.',
+      badLogin: 'Email же сыр сөз туура эмес.',
+      recoverTitle: 'Сыр сөздү калыбына келтирүү',
+      recoverDesc: 'Катталган электрондук почтаңызды жана жаңы сыр сөздү киргизиңиз.',
+      newPassword: 'Жаңы сыр сөз',
+      recoverSubmit: 'Жаңыртуу',
+      close: 'Жабуу',
+      logout: 'Чыгуу',
+      menuToggle: 'Меню',
+      profileBtn: 'Менин профилим',
+      sidebarProgTitle: 'Окуу модулдарынын аткарылышы',
+      crumbPrefix: 'КЕСИПТИК ӨНҮГҮҮ',
+      hello: 'Саламатсызбы,',
+      homeHeroSub: 'Курс модулдарын ирээти менен окуп, практикалык тапшырманы сактап, ар бир тесттен кеминде 80% алыңыз.',
+      openModulesBtn: 'Модулдарды ачуу →',
+      activeMethodsBtn: 'Активдүү ыкмалар',
+      programBtn: 'Курстун программасы',
+      nextStepLabel: 'КИЙИНКИ СУНУШТАЛГАН КАДАМ',
+      continueBtn: 'Окууну улантуу',
+      modulesTitle: 'Окуу модулдары',
+      seeAll: 'Баарын көрүү',
+      finalProjTitle: 'Жыйынтык баалоо жана долбоор',
+      finalProjDesc: 'Бардык 6 модулдагы жетишкендиктерди жана жыйынтыктоочу көрсөткүчтөрдү текшериңиз.',
+      finalProjBtn: 'Темаларды көрүү',
+      statsReadCap: 'Окулган лекциялар',
+      statsTestCap: '80%+ өткөн тесттер',
+      statsPracCap: 'Сакталган практика',
+      statsSchCap: 'Толтурулган схемалар',
+      nav: {
+        home: 'Башкы бет',
+        path: 'Курстун программасы',
+        standards: 'Стандарттар',
+        methodology: 'Окутуунун методикасы',
+        resources: 'Билим базасы',
+        modules: 'Окуу модулдары',
+        python: 'Активдүү ыкмалар',
+        assessment: 'Жыйынтыктоочу баалоо',
+        stats: 'Менин жыйынтыктарым',
+        certificate: 'Сертификат',
+        settings: 'Орнотуулар',
+        profile: 'Менин профилим'
+      },
+      modStatusNew: 'Жаңы модуль',
+      modStatusStart: 'Жүрүп жатат',
+      modStatusDone: 'Аяктады',
+      bestScore: 'Эң мыкты тест:',
+      minutes: 'мүн',
+      openBtn: 'Ачуу',
+      backToModules: 'Модулдарга кайтуу',
+      stepLecture: 'Лекция',
+      stepPractice: 'Практикалык иш',
+      stepTest: 'Тест',
+      jumpMaterial: 'Окуу материалы',
+      jumpPractice: 'Практикалык иш',
+      jumpQuiz: 'Модулдун тести',
+      step1Kicker: '1-кадам',
+      step2Kicker: '2-кадам',
+      step3Kicker: '3-кадам',
+      tocTitle: 'Мазмуну',
+      expandAll: 'Баарын ачуу',
+      collapseAll: 'Баарын жабуу',
+      readMeta: 'окуу',
+      wordsMeta: 'сөз',
+      speakBtn: 'Үн менен окуу',
+      moduleParts: 'Модулдун негизги бөлүктөрү',
+      exampleUseTitle: 'Сабакта колдонуу мисалы',
+      takeawayLabel: 'Жыйынтык:',
+      appsTitle: 'Практикалык колдонмо',
+      exampleTitle: 'Сабактын кадам-кадам мисалы',
+      worksheetTitle: 'Окуучулар үчүн жумушчу барак',
+      printWorksheet: 'Баракты басып чыгаруу',
+      mistakesVsTips: 'Типтүү каталар · Кеңештер',
+      mistakesHead: 'Көп кетирилген каталар',
+      tipsHead: 'Практикалык кеңештер',
+      reflectionHead: 'Рефлексия жана өзүн-өзү текшерүү',
+      readingHead: 'Сунушталуучу адабият',
+      sourcesHead: 'Булактар',
+      practiceSteps: 'Аткаруу кадамдары',
+      practiceCriteria: 'Баалоо критерийлери',
+      savePractice: 'Ишти сактоо',
+      applyTemplate: 'Үлгүнү колдонуу',
+      practicePlaceholder: 'Өз иштелмеңизди жазыңыз (кеминде 30 белги)...',
+      charsLabel: 'белги · кеминде 30',
+      practiceRuleError: 'Жооп кеминде 30 белги болуп, даяр үлгүдөн айырмаланышы керек.',
+      practiceSaved: 'Практикалык иш ийгиликтүү сакталды!',
+      quizRule: 'Өтүү чеги: кеминде 80% (10 суроонун 8и туура болушу шарт).',
+      quizQuestionLabel: '-суроо',
+      quizCorrect: 'Туура!',
+      quizWrong: 'Туура эмес.',
+      quizNext: 'Кийинки суроо →',
+      quizFinish: 'Жыйынтыкты көрүү',
+      quizRetry: 'Тестти кайра тапшыруу',
+      quizPassed: 'Куттуктайбыз! 80% чегинен өттүңүз.',
+      quizFailed: 'Өтүү үчүн кеминде 80% (8/10) туура жооп керек.',
+      quizReview: 'Суроолор боюнча талдоо',
+      yourAns: 'Сиздин жообуңуз:',
+      correctAns: 'Туура жооп:',
+      prevMod: 'Мурунку модул',
+      nextMod: 'Кийинки модул',
+      stdTab1: 'Предметтик стандарт',
+      stdTab2: 'Өзгөчөлүктөр таблицасы',
+      methodIntro: 'Предметтик методика боюнча тереңдетилген кошумча сабактар',
+      methodAllBack: '← Бардык методика сабактары',
+      methodQuizHint: '5 суроолук мини-тест (80% өтүү чеги).',
+      libSearchPlaceholder: 'Модул же термин боюнча издөө...',
+      tplHead: 'Даяр шаблондор (көчүрүү жана TXT жүктөө)',
+      copyBtn: 'Үлгүнү көчүрүү',
+      downloadTxt: 'TXT жүктөө',
+      glossaryTitle: 'Эки тилдүү глоссарий (КЫР / РУС)',
+      schemeSave: 'Схеманы сактоо',
+      schemeSaved: 'Сабак схемасы сакталды!',
+      schemeMinErr: 'Ар бир талаага кеминде 8 белги жазыңыз.',
+      printResults: 'Басып чыгаруу',
+      certLockedTitle: 'Сертификатка жол',
+      certLockedDesc: 'Сертификатты ачуу үчүн бардык 6 модулда ≥80% тест тапшырып, 6 практикалык ишти сактоо керек.',
+      certPreviewBtn: 'Сертификат макетин алдын ала көрүү (Үлгү)',
+      certSampleMark: 'ҮЛГҮ · ТЕКШЕРҮҮ ҮЧҮН',
+      certTitle: 'СЕРТИФИКАТ',
+      certCompleted: 'программасы боюнча 72 саат көлөмдөгү квалификацияны жогорулатуу курсунан өткөндүгү ырасталат.',
+      certModulesLabel: 'Өздөштүрүлгөн модулдар:',
+      certSignerRole: 'Директор',
+      certIdLabel: 'Каттоо №',
+      certCabinetNote: 'Онлайн текшерүү: verify.html',
+      certPrint: 'Басып чыгаруу / PDF',
+      copyId: 'ID көчүрүү',
+      copied: 'Көчүрүлдү!',
+      saveProfile: 'Профилди сактоо',
+      profileSaved: 'Профиль жаңыртылды!',
+      settingsTitle: 'Орнотуулар жана резервдик көчүрмө',
+      langLabel: 'Интерфейс тили',
+      themeLabel: 'Түс режими',
+      darkCheckbox: 'Караңгы режимди (Dark mode) колдонуу',
+      fontLabel: 'Арип өлчөмү',
+      ttsSpeedLabel: 'Үн менен окуу ылдамдыгы',
+      backupExport: 'Прогрессти жүктөп алуу (JSON)',
+      backupImport: 'JSON файлдан калыбына келтирүү',
+      csvExport: 'Отчетту жүктөө (Excel / CSV)',
+      resetBtn: 'Прогрессти тазалоо'
+    },
+    ru: {
+      ministry: 'Министерство просвещения Кыргызской Республики',
+      institute: 'Чуйский областной институт образования',
+      eyebrow: 'ПОВЫШЕНИЕ КВАЛИФИКАЦИИ ПЕДАГОГОВ',
+      backMain: 'Вернуться на главный сайт',
+      enrollBtn: 'Записаться на курс',
+      tabLogin: 'Вход',
+      tabRegister: 'Регистрация',
+      loginHeading: 'Вход на платформу',
+      loginIntro: 'Введите ваш email и пароль, чтобы продолжить обучение.',
+      regHeading: 'Создание аккаунта',
+      regIntro: 'Заполните данные — ваш прогресс сохраняется в этом браузере.',
+      fullName: 'ФИО (полностью)',
+      district: 'Район / Город',
+      school: 'Школа / Образовательная организация',
+      email: 'Электронная почта (Email)',
+      password: 'Пароль',
+      confirmPass: 'Подтвердите пароль',
+      showPass: 'Показать',
+      hidePass: 'Скрыть',
+      loginBtn: 'Войти →',
+      registerBtn: 'Отправить регистрацию →',
+      demoLink: 'Демо-просмотр (без регистрации)',
+      forgotLink: 'Забыли логин или пароль?',
+      localNotice: 'Регистрация сохраняется локально в этом браузере (localStorage).',
+      passMismatch: 'Пароли не совпадают.',
+      badLogin: 'Неверный email или пароль.',
+      recoverTitle: 'Восстановление пароля',
+      recoverDesc: 'Введите указанный при регистрации email и новый пароль.',
+      newPassword: 'Новый пароль',
+      recoverSubmit: 'Обновить',
+      close: 'Закрыть',
+      logout: 'Выйти',
+      menuToggle: 'Меню',
+      profileBtn: 'Мой профиль',
+      sidebarProgTitle: 'Выполнение учебных модулей',
+      crumbPrefix: 'ПОВЫШЕНИЕ КВАЛИФИКАЦИИ',
+      hello: 'Здравствуйте,',
+      homeHeroSub: 'Изучайте модули по порядку, сохраняйте практические разработки и набирайте минимум 80% в тестах.',
+      openModulesBtn: 'Открыть модули →',
+      activeMethodsBtn: 'Активные приёмы',
+      programBtn: 'Программа курса',
+      nextStepLabel: 'СЛЕДУЮЩИЙ РЕКОМЕНДУЕМЫЙ ШАГ',
+      continueBtn: 'Продолжить обучение',
+      modulesTitle: 'Учебные модули',
+      seeAll: 'Показать все',
+      finalProjTitle: 'Итоговое оценивание и проект',
+      finalProjDesc: 'Проверьте достижения по всем 6 модулям и готовность к сертификату.',
+      finalProjBtn: 'Смотреть разделы',
+      statsReadCap: 'Изучено лекций',
+      statsTestCap: 'Тестов на ≥80%',
+      statsPracCap: 'Сохранено практик',
+      statsSchCap: 'Схем заполнено',
+      nav: {
+        home: 'Главная',
+        path: 'Программа курса',
+        standards: 'Стандарты',
+        methodology: 'Методика преподавания',
+        resources: 'База знаний',
+        modules: 'Учебные модули',
+        python: 'Активные приёмы',
+        assessment: 'Итоговое оценивание',
+        stats: 'Мои результаты',
+        certificate: 'Сертификат',
+        settings: 'Настройки',
+        profile: 'Мой профиль'
+      },
+      modStatusNew: 'Новый модуль',
+      modStatusStart: 'В процессе',
+      modStatusDone: 'Завершён',
+      bestScore: 'Лучший тест:',
+      minutes: 'мин',
+      openBtn: 'Открыть',
+      backToModules: 'К списку модулей',
+      stepLecture: 'Лекция',
+      stepPractice: 'Практика',
+      stepTest: 'Тест',
+      jumpMaterial: 'Учебный материал',
+      jumpPractice: 'Практическая работа',
+      jumpQuiz: 'Тест модуля',
+      step1Kicker: 'Шаг 1',
+      step2Kicker: 'Шаг 2',
+      step3Kicker: 'Шаг 3',
+      tocTitle: 'Содержание',
+      expandAll: 'Раскрыть все',
+      collapseAll: 'Свернуть все',
+      readMeta: 'чтения',
+      wordsMeta: 'слов',
+      speakBtn: 'Озвучить',
+      moduleParts: 'Основные блоки модуля',
+      exampleUseTitle: 'Пример применения',
+      takeawayLabel: 'Вывод:',
+      appsTitle: 'Практическое приложение',
+      exampleTitle: 'Пошаговый пример занятия',
+      worksheetTitle: 'Рабочий лист',
+      printWorksheet: 'Распечатать лист',
+      mistakesVsTips: 'Типичные ошибки · Советы',
+      mistakesHead: 'Частые ошибки',
+      tipsHead: 'Практические советы',
+      reflectionHead: 'Рефлексия и самопроверка',
+      readingHead: 'Рекомендуемая литература',
+      sourcesHead: 'Источники',
+      practiceSteps: 'Шаги выполнения',
+      practiceCriteria: 'Критерии оценивания',
+      savePractice: 'Сохранить работу',
+      applyTemplate: 'Применить шаблон',
+      practicePlaceholder: 'Напишите собственную разработку (минимум 30 символов)...',
+      charsLabel: 'символов · минимум 30',
+      practiceRuleError: 'Ответ должен содержать не менее 30 символов и отличаться от исходного шаблона.',
+      practiceSaved: 'Практическая работа сохранена!',
+      quizRule: 'Проходной порог: не менее 80% (минимум 8 верных ответов из 10).',
+      quizQuestionLabel: '-й вопрос',
+      quizCorrect: 'Верно!',
+      quizWrong: 'Неверно.',
+      quizNext: 'Следующий вопрос →',
+      quizFinish: 'Показать результат',
+      quizRetry: 'Пройти тест заново',
+      quizPassed: 'Поздравляем! Порог 80% пройден.',
+      quizFailed: 'Для зачёта необходимо минимум 80% (8/10). Попробуйте снова.',
+      quizReview: 'Разбор вопросов',
+      yourAns: 'Ваш ответ:',
+      correctAns: 'Правильный ответ:',
+      prevMod: 'Предыдущий модуль',
+      nextMod: 'Следующий модуль',
+      stdTab1: 'Предметный стандарт',
+      stdTab2: 'Таблица компетенций',
+      methodIntro: 'Углублённые методические уроки по предмету',
+      methodAllBack: '← Все уроки методики',
+      methodQuizHint: 'Мини-тест из 5 вопросов (порог 80%).',
+      libSearchPlaceholder: 'Поиск по модулям и терминам...',
+      tplHead: 'Готовые шаблоны (копирование и загрузка TXT)',
+      copyBtn: 'Копировать шаблон',
+      downloadTxt: 'Скачать TXT',
+      glossaryTitle: 'Двуязычный глоссарий (КЫР / РУС)',
+      schemeSave: 'Сохранить схему',
+      schemeSaved: 'Схема занятия сохранена!',
+      schemeMinErr: 'Заполните каждое поле (минимум 8 символов).',
+      printResults: 'Распечатать результаты',
+      certLockedTitle: 'Путь к сертификату',
+      certLockedDesc: 'Для открытия сертификата нужно сдать все 6 тестов на ≥80% и сохранить 6 практических работ.',
+      certPreviewBtn: 'Предпросмотр макета сертификата (Образец)',
+      certSampleMark: 'ОБРАЗЕЦ · ПРЕДПРОСМОТР',
+      certTitle: 'СЕРТИФИКАТ',
+      certCompleted: 'подтверждается успешное прохождение курса повышения квалификации объёмом 72 часа.',
+      certModulesLabel: 'Освоенные модули:',
+      certSignerRole: 'Директор',
+      certIdLabel: 'Рег. №',
+      certCabinetNote: 'Онлайн-проверка: verify.html',
+      certPrint: 'Печать / Сохранить PDF',
+      copyId: 'Копировать ID',
+      copied: 'Скопировано!',
+      saveProfile: 'Сохранить профиль',
+      profileSaved: 'Профиль обновлён!',
+      settingsTitle: 'Настройки и резервное копирование',
+      langLabel: 'Язык интерфейса',
+      themeLabel: 'Цветовая тема',
+      darkCheckbox: 'Использовать тёмную тему (Dark mode)',
+      fontLabel: 'Размер шрифта',
+      ttsSpeedLabel: 'Скорость озвучивания',
+      backupExport: 'Скачать прогресс (JSON)',
+      backupImport: 'Восстановить из JSON',
+      csvExport: 'Скачать отчёт (Excel / CSV)',
+      resetBtn: 'Сбросить прогресс'
+    }
+  };
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function meetsTestThreshold(score, total) {
+    if (!total || total <= 0) return false;
+    if (total <= 3) return score * 3 >= total * 2;
+    return score * 5 >= total * 4;
+  }
+
+  function fnv1aHash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    var val = (h >>> 0).toString(36).toUpperCase();
+    while (val.length < 7) val = '0' + val;
+    return val.slice(0, 7);
+  }
+
+  function makeCertId(prefix, userEmail, courseId) {
+    var yr = new Date().getFullYear();
+    var seed = String(prefix) + '|' + String(userEmail || 'demo') + '|' + String(courseId) + '|' + yr;
+    return 'ЧОББИ-' + prefix + '-' + yr + '-' + fnv1aHash(seed);
+  }
+
+  function validatePractice(text, template) {
+    var clean = String(text || '').trim();
+    var tpl = String(template || '').trim();
+    return clean.length >= 30 && clean !== tpl;
+  }
+
+  function renderCertQrSvg(payload) {
+    var size = 21;
+    var cells = [];
+    var hash = 2166136261;
+    function inFinder(r, c) {
+      return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+    }
+    function finderFilled(r, c) {
+      var lr = r >= size - 7 ? r - (size - 7) : r;
+      var lc = c >= size - 7 ? c - (size - 7) : c;
+      if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+      return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
+    }
+    for (var r = 0; r < size; r++) {
+      for (var c = 0; c < size; c++) {
+        var fill = false;
+        if (inFinder(r, c)) {
+          fill = finderFilled(r, c);
+        } else {
+          var ch = payload.charCodeAt((r * size + c) % payload.length) || 65;
+          hash = Math.imul(hash ^ ch ^ (r * 31 + c * 17), 16777619);
+          fill = ((hash >>> 0) % 2) === 0;
+        }
+        if (fill) cells.push('<rect x="' + (c * 3) + '" y="' + (r * 3) + '" width="3" height="3" fill="#0e2547"/>');
+      }
+    }
+    return '<svg width="70" height="70" viewBox="0 0 ' + (size * 3) + ' ' + (size * 3) + '" aria-label="QR">' + cells.join('') + '</svg>';
+  }
+
+  var engineApi = {
+    meetsTestThreshold: meetsTestThreshold,
+    fnv1aHash: fnv1aHash,
+    makeCertId: makeCertId,
+    validatePractice: validatePractice
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = engineApi;
+  }
+  global.CHYI_ENGINE_UTILS = engineApi;
+
+  if (typeof document === 'undefined') return;
+
+  function boot() {
+    var course = global.CHYI_COURSE_DATA;
+    if (!course) return;
+
+    var PREFIX = course.storagePrefix || course.brand;
+    var KEYS = {
+      users: PREFIX + '_users_v1',
+      session: PREFIX + '_session_v1',
+      dataPrefix: PREFIX + '_data_v1_',
+      lang: 'chyi_course_lang_v1',
+      dark: 'chyi_course_dark_v1',
+      font: 'chyi_course_font_v1'
+    };
+
+    var urlParams = new URLSearchParams(global.location.search);
+    var urlLang = urlParams.get('lang');
+    var lang = (urlLang === 'ru' || urlLang === 'ky')
+      ? urlLang
+      : (localStorage.getItem(KEYS.lang) === 'ru' ? 'ru' : 'ky');
+
+    var state = {
+      view: 'home',
+      activeModuleId: course.modules[0].id,
+      methodId: null,
+      stdTab: 0,
+      authTab: 'login',
+      quiz: null,
+      methodQuiz: null,
+      searchQuery: '',
+      ttsSpeed: 1
+    };
+
+    function applyPrefs() {
+      if (localStorage.getItem(KEYS.dark) === '1') document.body.classList.add('dark');
+      else document.body.classList.remove('dark');
+      var savedFont = Number(localStorage.getItem(KEYS.font) || '0');
+      if (!isNaN(savedFont)) document.documentElement.style.setProperty('--fontPlus', savedFont + 'px');
+      document.documentElement.lang = lang;
+    }
+
+    function readJSON(store, key, fallback) {
+      try {
+        var raw = store.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function getUsers() { return readJSON(localStorage, KEYS.users, {}); }
+    function saveUsers(u) { localStorage.setItem(KEYS.users, JSON.stringify(u)); }
+    function getSession() { return readJSON(sessionStorage, KEYS.session, null); }
+    function setSession(user) {
+      if (!user) sessionStorage.removeItem(KEYS.session);
+      else sessionStorage.setItem(KEYS.session, JSON.stringify(user));
+    }
+
+    function getProgress(email) {
+      var def = { read: {}, scores: {}, portfolio: {}, schemes: {}, methodScores: {}, certDate: null };
+      var loaded = readJSON(localStorage, KEYS.dataPrefix + (email || 'demo'), def);
+      return Object.assign(def, loaded);
+    }
+
+    function saveProgress(email, prog) {
+      localStorage.setItem(KEYS.dataPrefix + (email || 'demo'), JSON.stringify(prog));
+    }
+
+    function getDistrictLabel(id) {
+      for (var i = 0; i < DISTRICTS.length; i++) {
+        if (DISTRICTS[i].id === id) return DISTRICTS[i][lang];
+      }
+      return id || '';
+    }
+
+    function modulePassedTest(prog, mod) {
+      var rec = prog.scores[mod.id];
+      return !!(rec && meetsTestThreshold(rec.score, rec.total));
+    }
+
+    function moduleHasPractice(prog, mod) {
+      var val = prog.portfolio['course-practice-' + mod.id];
+      return validatePractice(val, mod[lang].practice.template);
+    }
+
+    function moduleComplete(prog, mod) {
+      return modulePassedTest(prog, mod) && moduleHasPractice(prog, mod);
+    }
+
+    function completeCount(prog) {
+      var count = 0;
+      for (var i = 0; i < course.modules.length; i++) {
+        if (moduleComplete(prog, course.modules[i])) count++;
+      }
+      return count;
+    }
+
+    function setLang(newLang) {
+      lang = newLang === 'ru' ? 'ru' : 'ky';
+      localStorage.setItem(KEYS.lang, lang);
+      document.documentElement.lang = lang;
+      try {
+        var url = new URL(global.location.href);
+        url.searchParams.set('lang', lang);
+        global.history.replaceState(null, '', url.toString());
+      } catch (e) {}
+      renderAll();
+    }
+
+    function buildHeaderHtml(session) {
+      var u = UI[lang];
+      var m = course.meta[lang];
+      return '<header class="site-header">' +
+        '<div class="header-inner">' +
+          '<div class="brand">' +
+            '<span class="brand-ic" aria-hidden="true"><img class="course-brand-logo" src="' + esc(course.logo) + '" width="44" height="44" alt=""></span>' +
+            '<div class="brand-text">' +
+              '<span class="brand-ministry">' + esc(u.ministry) + '</span>' +
+              '<strong class="brand-label">' + esc(u.institute) + '</strong>' +
+              '<span class="brand-sub">' + esc(m.headerSubtitle) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="' + (session ? 'app-actions' : 'header-tools') + '">' +
+            (session ? '<span id="headerName" class="header-user-name">' + esc(session.name) + '</span>' : '') +
+            '<div class="language-segment" role="group" aria-label="Language">' +
+              '<button type="button" class="language-choice" data-lang="ky" aria-pressed="' + (lang === 'ky') + '">КЫР</button>' +
+              '<button type="button" class="language-choice" data-lang="ru" aria-pressed="' + (lang === 'ru') + '">РУС</button>' +
+            '</div>' +
+            '<button type="button" class="icon-btn" id="' + (session ? 'appTheme' : 'authTheme') + '" title="Theme">' +
+              (document.body.classList.contains('dark') ? '☀' : '☾') +
+            '</button>' +
+            (session ? '<button type="button" class="btn secondary smallbtn" id="headerLogout" style="border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#f3faf8">' + esc(u.logout) + '</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</header>' +
+      '<div class="course-home-bar">' +
+        '<a class="course-home-link" href="https://chyi-institut.github.io/?lang=' + lang + '">' + esc(u.backMain) + '</a>' +
+      '</div>';
+    }
+
+    function bindHeaderEvents(root) {
+      root.querySelectorAll('[data-lang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLang(btn.getAttribute('data-lang'));
+        });
+      });
+      var tb = root.querySelector('#authTheme, #appTheme');
+      if (tb) {
+        tb.addEventListener('click', function () {
+          document.body.classList.toggle('dark');
+          localStorage.setItem(KEYS.dark, document.body.classList.contains('dark') ? '1' : '0');
+          renderAll();
+        });
+      }
+      var lb = root.querySelector('#headerLogout');
+      if (lb) {
+        lb.addEventListener('click', function () {
+          if (global.speechSynthesis) global.speechSynthesis.cancel();
+          setSession(null);
+          renderAll();
+        });
+      }
+    }
+
+    function renderAuthGate() {
+      var gate = document.getElementById('authGate');
+      var app = document.getElementById('app');
+      var session = getSession();
+      if (session) {
+        gate.style.display = 'none';
+        app.style.display = 'flex';
+        return;
+      }
+      gate.style.display = 'flex';
+      app.style.display = 'none';
+
+      var u = UI[lang];
+      var m = course.meta[lang];
+      document.title = m.pageTitle;
+      var distOpts = DISTRICTS.map(function (d) {
+        return '<option value="' + esc(d.id) + '">' + esc(d[lang]) + '</option>';
+      }).join('');
+
+      var formHtml = state.authTab === 'login'
+        ? '<h2 id="authTitle">' + esc(u.loginHeading) + '</h2>' +
+          '<p class="auth-intro" id="authIntro">' + esc(u.loginIntro) + '</p>' +
+          '<div id="authMsg"></div>' +
+          '<form class="auth-form" id="loginForm">' +
+            '<div class="field"><label for="loginEmail">' + esc(u.email) + '</label>' +
+            '<input id="loginEmail" required type="text" placeholder="teacher@mektep.kg"></div>' +
+            '<div class="field"><label for="loginPass">' + esc(u.password) + '</label>' +
+            '<div class="pass-wrap"><input id="loginPass" required type="password" placeholder="••••••">' +
+            '<button type="button" class="toggle-pass" data-toggle-pass="loginPass">' + esc(u.showPass) + '</button></div></div>' +
+            '<button class="btn btn-block" type="submit">' + esc(u.loginBtn) + '</button>' +
+          '</form>'
+        : '<h2 id="authTitle">' + esc(u.regHeading) + '</h2>' +
+          '<p class="auth-intro" id="authIntro">' + esc(u.regIntro) + '</p>' +
+          '<div id="authMsg"></div>' +
+          '<form class="auth-form" id="registerForm">' +
+            '<div class="field"><label for="regName">' + esc(u.fullName) + '</label>' +
+            '<input id="regName" required type="text" placeholder="' + (lang === 'ky' ? 'Асанова Айгүл Сабыровна' : 'Асанова Айгуль Сабыровна') + '"></div>' +
+            '<div class="field"><label for="regDistrict">' + esc(u.district) + '</label>' +
+            '<select id="regDistrict">' + distOpts + '</select></div>' +
+            '<div class="field"><label for="regSchool">' + esc(u.school) + '</label>' +
+            '<input id="regSchool" required type="text" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
+            '<div class="field"><label for="regEmail">' + esc(u.email) + '</label>' +
+            '<input id="regEmail" required type="text" placeholder="teacher@mektep.kg"></div>' +
+            '<div class="field"><label for="regPass">' + esc(u.password) + '</label>' +
+            '<div class="pass-wrap"><input id="regPass" required type="password" minlength="4" placeholder="••••••">' +
+            '<button type="button" class="toggle-pass" data-toggle-pass="regPass">' + esc(u.showPass) + '</button></div></div>' +
+            '<div class="field"><label for="regConfirm">' + esc(u.confirmPass) + '</label>' +
+            '<input id="regConfirm" required type="password" minlength="4" placeholder="••••••"></div>' +
+            '<button class="btn btn-block" type="submit">' + esc(u.registerBtn) + '</button>' +
+          '</form>';
+
+      gate.innerHTML =
+        buildHeaderHtml(null) +
+        '<main class="auth-content">' +
+          '<div class="auth-copy course-entry">' +
+            '<div class="course-entry-copy">' +
+              '<span class="entry-eyebrow">' + esc(u.eyebrow) + '</span>' +
+              '<h1>' + esc(m.heroTitle) + '</h1>' +
+              '<button type="button" id="courseRegister" class="btn course-register">' + esc(u.enrollBtn) + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<article class="auth-card card">' +
+            '<div class="auth-tabs" role="tablist">' +
+              '<button type="button" id="loginTab" class="auth-tab" role="tab" aria-selected="' + (state.authTab === 'login') + '" data-auth-tab="login">' + esc(u.tabLogin) + '</button>' +
+              '<button type="button" id="registerTab" class="auth-tab" role="tab" aria-selected="' + (state.authTab === 'register') + '" data-auth-tab="register">' + esc(u.tabRegister) + '</button>' +
+            '</div>' +
+            formHtml +
+            '<div class="auth-sub-links">' +
+              '<button type="button" class="link-btn" id="recoveryOpen">' + esc(u.forgotLink) + '</button>' +
+              '<button type="button" class="link-btn" id="heroDemoBtn">' + esc(u.demoLink) + '</button>' +
+            '</div>' +
+            '<div class="notice">' + esc(u.localNotice) + '</div>' +
+          '</article>' +
+        '</main>' +
+        '<footer class="footer"><div class="footer-inner"><span>' + esc(m.footerText) + '</span><span>© ' + new Date().getFullYear() + '</span></div></footer>' +
+        '<dialog id="recoverDialog" class="modal-dialog">' +
+          '<h3 style="margin-top:0">' + esc(u.recoverTitle) + '</h3>' +
+          '<p style="color:var(--muted);font-size:14px">' + esc(u.recoverDesc) + '</p>' +
+          '<form id="recoverForm" class="auth-form">' +
+            '<div class="field"><label for="recEmail">' + esc(u.email) + '</label><input id="recEmail" required type="text"></div>' +
+            '<div class="field"><label for="recPass">' + esc(u.newPassword) + '</label><input id="recPass" required minlength="4" type="password"></div>' +
+            '<div id="recMsg"></div>' +
+            '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+              '<button type="button" class="btn secondary smallbtn" id="closeRecBtn">' + esc(u.close) + '</button>' +
+              '<button type="submit" class="btn smallbtn">' + esc(u.recoverSubmit) + '</button>' +
+            '</div>' +
+          '</form>' +
+        '</dialog>';
+
+      bindHeaderEvents(gate);
+
+      gate.querySelectorAll('[data-auth-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.authTab = tab.getAttribute('data-auth-tab');
+          renderAuthGate();
+        });
+      });
+
+      gate.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var inp = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          if (!inp) return;
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          btn.textContent = inp.type === 'password' ? u.showPass : u.hidePass;
+        });
+      });
+
+      document.getElementById('courseRegister').addEventListener('click', function () {
+        state.authTab = 'register';
+        renderAuthGate();
+        var inp = document.getElementById('regName');
+        if (inp) inp.focus();
+      });
+
+      document.getElementById('heroDemoBtn').addEventListener('click', function () {
+        setSession({
+          name: lang === 'ky' ? 'Демо-угуучу (Көрүү)' : 'Демо-слушатель',
+          district: 'alamudun',
+          school: lang === 'ky' ? 'ЧОББИ сыноо аянтчасы' : 'Тестовая площадка ЧОИО',
+          email: 'demo@chyi-institut.local'
+        });
+        renderAll();
+      });
+
+      var regForm = document.getElementById('registerForm');
+      if (regForm) {
+        regForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var name = document.getElementById('regName').value.trim();
+          var district = document.getElementById('regDistrict').value;
+          var school = document.getElementById('regSchool').value.trim();
+          var email = document.getElementById('regEmail').value.trim().toLowerCase();
+          var pass = document.getElementById('regPass').value;
+          var conf = document.getElementById('regConfirm').value;
+          if (pass !== conf) {
+            document.getElementById('authMsg').innerHTML = '<div class="notice bad">' + esc(u.passMismatch) + '</div>';
+            return;
+          }
+          var users = getUsers();
+          users[email] = { name: name, district: district, school: school, email: email, pass: pass };
+          saveUsers(users);
+          setSession({ name: name, district: district, school: school, email: email });
+          renderAll();
+        });
+      }
+
+      var logForm = document.getElementById('loginForm');
+      if (logForm) {
+        logForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+          var pass = document.getElementById('loginPass').value;
+          var users = getUsers();
+          var rec = users[email];
+          if (!rec || rec.pass !== pass) {
+            document.getElementById('authMsg').innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
+            return;
+          }
+          setSession({ name: rec.name, district: rec.district, school: rec.school, email: rec.email });
+          renderAll();
+        });
+      }
+
+      var dlg = document.getElementById('recoverDialog');
+      document.getElementById('recoveryOpen').addEventListener('click', function () {
+        if (dlg && dlg.showModal) dlg.showModal();
+      });
+      document.getElementById('closeRecBtn').addEventListener('click', function () {
+        if (dlg && dlg.close) dlg.close();
+      });
+      document.getElementById('recoverForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var em = document.getElementById('recEmail').value.trim().toLowerCase();
+        var np = document.getElementById('recPass').value;
+        var users = getUsers();
+        var msgEl = document.getElementById('recMsg');
+        if (!users[em]) {
+          msgEl.innerHTML = '<div class="notice bad">' + (lang === 'ky' ? 'Аккаунт табылган жок.' : 'Аккаунт не найден.') + '</div>';
+          return;
+        }
+        users[em].pass = np;
+        saveUsers(users);
+        msgEl.innerHTML = '<div class="notice ok">' + (lang === 'ky' ? 'Сыр сөз жаңыртылды!' : 'Пароль обновлён!') + '</div>';
+      });
+    }
+
+    function renderWorkspace() {
+      var session = getSession();
+      if (!session) return;
+
+      var app = document.getElementById('app');
+      var u = UI[lang];
+      var m = course.meta[lang];
+      document.title = m.pageTitle;
+      var prog = getProgress(session.email);
+      var doneCnt = completeCount(prog);
+      var pct = Math.round((doneCnt / 6) * 100);
+      var initial = (session.name || 'М').trim().charAt(0).toUpperCase();
+
+      var navDefs = [
+        { id: 'home', label: u.nav.home },
+        { id: 'path', label: u.nav.path },
+        { id: 'standards', label: u.nav.standards },
+        { id: 'methodology', label: m.methodologyTitle },
+        { id: 'resources', label: u.nav.resources },
+        { id: 'modules', label: u.nav.modules },
+        { id: 'python', label: u.nav.python },
+        { id: 'assessment', label: u.nav.assessment },
+        { id: 'stats', label: u.nav.stats },
+        { id: 'certificate', label: u.nav.certificate },
+        { id: 'settings', label: u.nav.settings }
+      ];
+
+      var screenHeading = u.nav[state.view] || m.heroTitle;
+      if (state.view === 'methodology') screenHeading = m.methodologyTitle;
+      if (state.view === 'lesson') {
+        var am = course.modules.find(function (x) { return x.id === state.activeModuleId; }) || course.modules[0];
+        screenHeading = am[lang].title;
+      }
+
+      app.innerHTML =
+        buildHeaderHtml(session) +
+        '<div class="mobile-bar">' +
+          '<strong>' + esc(screenHeading) + '</strong>' +
+          '<button type="button" class="btn secondary smallbtn" id="mobileMenuBtn">' + esc(u.menuToggle) + '</button>' +
+        '</div>' +
+        '<div class="app-wrap">' +
+          '<aside class="sidebar" id="courseSidebar">' +
+            '<div class="side-user">' +
+              '<div class="avatar" id="avatar">' + esc(initial) + '</div>' +
+              '<div>' +
+                '<div class="side-user-name" id="sideName">' + esc(session.name) + '</div>' +
+                '<div class="side-user-school" id="sideSchool">' + esc(getDistrictLabel(session.district) + ' · ' + session.school) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<nav class="side-nav" id="desktopNav">' +
+              navDefs.map(function (item) {
+                var isCur = state.view === item.id || (state.view === 'lesson' && item.id === 'modules');
+                return '<button type="button" class="nav-item" data-view="' + item.id + '" ' + (isCur ? 'aria-current="page"' : '') + '>' +
+                  '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[item.id] || '') + '</svg>' +
+                  '<span>' + esc(item.label) + '</span>' +
+                '</button>';
+              }).join('') +
+            '</nav>' +
+            '<div class="sidebar-bottom">' +
+              '<div class="side-prog-row">' +
+                '<div class="ring side-ring" id="sideRing" style="--pct:' + pct + '"><span id="sidebarPercent">' + pct + '%</span></div>' +
+                '<div><div style="font-size:12.5px;color:var(--muted)">' + esc(u.sidebarProgTitle) + '</div><strong id="sidebarDone">' + doneCnt + ' / 6</strong></div>' +
+              '</div>' +
+              '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
+            '</div>' +
+          '</aside>' +
+          '<main class="app-main">' +
+            '<div class="app-top">' +
+              '<div>' +
+                '<div class="breadcrumbs">' + esc(m.heroTitle.toUpperCase() + ' / ' + screenHeading.toUpperCase()) + '</div>' +
+                (state.view === 'lesson' ? '' : '<h1 id="screenTitle">' + esc(screenHeading) + '</h1>') +
+              '</div>' +
+              '<button type="button" class="btn secondary smallbtn no-print" id="topProfile">' + esc(u.profileBtn) + '</button>' +
+            '</div>' +
+            '<div id="mainPanel"></div>' +
+          '</main>' +
+        '</div>' +
+        '<footer class="footer"><div class="footer-inner"><span>' + esc(m.footerText) + '</span><span>© ' + new Date().getFullYear() + '</span></div></footer>';
+
+      bindHeaderEvents(app);
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', function () {
+        document.getElementById('courseSidebar').classList.toggle('open');
+      });
+
+      document.getElementById('topProfile').addEventListener('click', function () {
+        state.view = 'profile';
+        renderWorkspace();
+      });
+
+      app.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (global.speechSynthesis) global.speechSynthesis.cancel();
+          state.view = btn.getAttribute('data-view');
+          state.quiz = null;
+          state.methodQuiz = null;
+          if (state.view === 'methodology') state.methodId = null;
+          renderWorkspace();
+        });
+      });
+
+      renderActiveView(document.getElementById('mainPanel'), session, prog);
+    }
+
+    function renderActiveView(main, session, prog) {
+      var u = UI[lang];
+      var m = course.meta[lang];
+      var doneCnt = completeCount(prog);
+      var pct = Math.round((doneCnt / 6) * 100);
+      var readCnt = Object.keys(prog.read).length;
+      var passedCnt = course.modules.filter(function (mod) { return modulePassedTest(prog, mod); }).length;
+      var pracCnt = course.modules.filter(function (mod) { return moduleHasPractice(prog, mod); }).length;
+      var schemeCnt = Object.keys(prog.schemes).length;
+
+      if (state.view === 'home') {
+        var nextMod = course.modules.find(function (mod) { return !moduleComplete(prog, mod); }) || course.modules[0];
+        main.innerHTML =
+          '<section class="hero">' +
+            '<div class="hero-copy">' +
+              '<span class="hero-pill">' + esc(u.eyebrow + ' · ' + m.heroTitle.toUpperCase()) + '</span>' +
+              '<h2>' + esc(u.hello + ' ' + session.name) + '!</h2>' +
+              '<p>' + esc(u.homeHeroSub) + '</p>' +
+              '<div class="course-actions">' +
+                '<button type="button" class="btn gold" id="homeOpenMods">' + esc(u.openModulesBtn) + '</button>' +
+                '<button type="button" class="btn glass" id="homeActiveBtn">' + esc(u.activeMethodsBtn) + '</button>' +
+                '<button type="button" class="btn glass" id="homePathBtn">' + esc(u.programBtn) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ring hero-ring" id="homeRing" style="--pct:' + pct + '"><span id="homeRingValue">' + pct + '%</span></div>' +
+          '</section>' +
+          '<section class="metrics">' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepLecture) + '</div><div class="metric-val">' + readCnt + '/6</div><div class="metric-cap">' + esc(u.statsReadCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepTest) + '</div><div class="metric-val">' + passedCnt + '/6</div><div class="metric-cap">' + esc(u.statsTestCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepPractice) + '</div><div class="metric-val">' + pracCnt + '/6</div><div class="metric-cap">' + esc(u.statsPracCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.nav.python) + '</div><div class="metric-val">' + schemeCnt + '/4</div><div class="metric-cap">' + esc(u.statsSchCap) + '</div></div>' +
+          '</section>' +
+          '<section class="card ext-next-step">' +
+            '<div class="ext-next-icon">&lt;/&gt;</div>' +
+            '<div><div class="card-kicker">' + esc(u.nextStepLabel) + '</div><h3 style="margin:4px 0 4px">' + esc(nextMod.roman + '. ' + nextMod[lang].title) + '</h3><p class="description">' + esc(nextMod[lang].summary) + '</p></div>' +
+            '<button type="button" class="btn earth" id="extContinue">' + esc(u.continueBtn) + '</button>' +
+          '</section>' +
+          '<div class="section-title"><h3>' + esc(u.modulesTitle) + '</h3><button type="button" class="link-btn" id="homeSeeAll">' + esc(u.seeAll) + '</button></div>' +
+          '<section class="modules" id="homeModules">' +
+            course.modules.slice(0, 4).map(function (mod) { return renderModuleCardHtml(prog, mod); }).join('') +
+          '</section>' +
+          '<section class="card course-project-callout">' +
+            '<div class="ext-next-icon" style="background:var(--surface-2);color:var(--primary)">★</div>' +
+            '<div><h3 style="margin:0 0 4px">' + esc(u.finalProjTitle) + '</h3><p class="description">' + esc(u.finalProjDesc) + '</p></div>' +
+            '<button type="button" class="btn secondary" id="homeAssessBtn">' + esc(u.finalProjBtn) + '</button>' +
+          '</section>';
+
+        document.getElementById('homeOpenMods').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
+        document.getElementById('homeActiveBtn').addEventListener('click', function () { state.view = 'python'; renderWorkspace(); });
+        document.getElementById('homePathBtn').addEventListener('click', function () { state.view = 'path'; renderWorkspace(); });
+        document.getElementById('homeSeeAll').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
+        document.getElementById('homeAssessBtn').addEventListener('click', function () { state.view = 'assessment'; renderWorkspace(); });
+        document.getElementById('extContinue').addEventListener('click', function () { openModule(nextMod.id, prog, session.email); });
+        bindModuleCardButtons(main, prog, session.email);
+        return;
+      }
+
+      if (state.view === 'modules') {
+        main.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">' +
+            '<p style="margin:0;color:var(--muted)">' + esc(u.certLockedDesc) + '</p>' +
+            '<span class="pill" id="modulesSummary">' + doneCnt + ' / 6</span>' +
+          '</div>' +
+          '<section class="modules" id="moduleGrid">' +
+            course.modules.map(function (mod) { return renderModuleCardHtml(prog, mod); }).join('') +
+          '</section>';
+        bindModuleCardButtons(main, prog, session.email);
+        return;
+      }
+
+      if (state.view === 'lesson') {
+        renderLessonView(main, session, prog);
+        return;
+      }
+
+      if (state.view === 'path') {
+        main.innerHTML =
+          '<section class="ext-hero">' +
+            '<div><h2>' + esc(m.heroTitle) + '</h2><p style="margin:0;color:rgba(255,255,255,.88)">' + esc(m.heroLead) + '</p>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+                '<span class="step-chip">6 ' + (lang === 'ky' ? 'модул' : 'модулей') + '</span>' +
+                '<span class="step-chip">72 ' + (lang === 'ky' ? 'саат' : 'часа') + '</span>' +
+                '<span class="step-chip">' + (lang === 'ky' ? 'Жекече темп' : 'Свободный темп') + '</span>' +
+              '</div></div>' +
+            '<div class="ring hero-ring" style="--pct:' + pct + ';width:130px;height:130px"><span>' + pct + '%</span></div>' +
+          '</section>' +
+          '<div class="ext-path-list">' +
+            course.modules.map(function (mod) {
+              var ok = moduleComplete(prog, mod);
+              return '<article class="card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">' +
+                '<div><span class="module-num">' + esc(mod.roman) + '</span> <strong style="margin-left:8px">' + esc(mod[lang].title) + '</strong>' +
+                '<p class="description" style="margin-top:6px">' + esc(mod[lang].summary) + '</p></div>' +
+                '<div style="display:flex;gap:8px;align-items:center">' +
+                  (ok ? '<span class="pill ok">✓</span>' : '') +
+                  '<button type="button" class="btn secondary smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>' +
+                '</div></article>';
+            }).join('') +
+          '</div>';
+        bindModuleCardButtons(main, prog, session.email);
+        return;
+      }
+
+      if (state.view === 'standards') {
+        var st = course.standards[lang];
+        main.innerHTML =
+          '<section class="card">' +
+            '<div class="course-actions" style="margin-bottom:14px">' +
+              '<button type="button" class="btn ' + (state.stdTab === 0 ? '' : 'secondary') + ' smallbtn" data-std="0">' + esc(u.stdTab1) + '</button>' +
+              '<button type="button" class="btn ' + (state.stdTab === 1 ? '' : 'secondary') + ' smallbtn" data-std="1">' + esc(u.stdTab2) + '</button>' +
+            '</div>' +
+            '<p style="margin-top:0;color:var(--muted)">' + esc(st.intro) + '</p>' +
+            (state.stdTab === 0
+              ? '<div class="modules">' + st.cards.map(function (c) {
+                  return '<div class="card" style="background:var(--surface-2)"><h3 style="margin:0 0 6px">' + esc(c.title) + '</h3><p class="description">' + esc(c.desc) + '</p></div>';
+                }).join('') + '</div>'
+              : (st.table ? renderTableHtml(st.table.headers, st.table.rows) : '')) +
+          '</section>';
+        main.querySelectorAll('[data-std]').forEach(function (b) {
+          b.addEventListener('click', function () { state.stdTab = Number(b.getAttribute('data-std')); renderActiveView(main, session, prog); });
+        });
+        return;
+      }
+
+      if (state.view === 'methodology') {
+        renderMethodologyView(main, session, prog);
+        return;
+      }
+
+      if (state.view === 'resources') {
+        renderResourcesView(main);
+        return;
+      }
+
+      if (state.view === 'python') {
+        renderSchemeView(main, session, prog);
+        return;
+      }
+
+      if (state.view === 'assessment') {
+        renderAssessmentView(main, prog);
+        return;
+      }
+
+      if (state.view === 'stats') {
+        renderStatsView(main, session, prog);
+        return;
+      }
+
+      if (state.view === 'certificate') {
+        renderCertificateView(main, session, prog);
+        return;
+      }
+
+      if (state.view === 'profile') {
+        renderProfileView(main, session);
+        return;
+      }
+
+      if (state.view === 'settings') {
+        renderSettingsView(main, session, prog);
+      }
+    }
+
+    function renderModuleCardHtml(prog, mod) {
+      var u = UI[lang];
+      var mData = mod[lang];
+      var done = moduleComplete(prog, mod);
+      var started = !!(prog.read[mod.id] || prog.scores[mod.id] || prog.portfolio['course-practice-' + mod.id]);
+      var sc = prog.scores[mod.id];
+      var pct = sc ? Math.round((sc.score / sc.total) * 100) : 0;
+      var cls = 'module card' + (done ? ' is-done' : (started ? ' is-started' : ''));
+      var pill = done ? u.modStatusDone : (started ? u.modStatusStart : u.modStatusNew);
+
+      return '<article class="' + cls + '">' +
+        '<div>' +
+          '<div class="module-head">' +
+            '<span class="module-num">' + esc(mod.roman) + '</span>' +
+            '<span class="pill ' + (done ? 'ok' : '') + '">' + esc(pill) + '</span>' +
+          '</div>' +
+          '<h3>' + esc(mData.title) + '</h3>' +
+          '<p class="description">' + esc(mData.summary) + '</p>' +
+        '</div>' +
+        '<div>' +
+          '<div class="between"><span>' + esc(u.bestScore) + '</span><strong>' + (sc ? pct + '%' : '—') + '</strong></div>' +
+          '<div class="progress"><span style="width:' + (done ? 100 : pct) + '%"></span></div>' +
+          '<div class="module-footer">' +
+            '<span>◷ ' + esc(mod.minutes + ' ' + u.minutes) + '</span>' +
+            '<button type="button" class="btn smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function bindModuleCardButtons(container, prog, email) {
+      container.querySelectorAll('[data-open-mod]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openModule(btn.getAttribute('data-open-mod'), prog, email);
+        });
+      });
+    }
+
+    function openModule(modId, prog, email) {
+      state.activeModuleId = modId;
+      state.view = 'lesson';
+      state.quiz = null;
+      prog.read[modId] = true;
+      saveProgress(email, prog);
+      renderWorkspace();
+      global.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderLinesHtml(lines) {
+      var html = '';
+      var inList = false;
+      for (var i = 0; i < lines.length; i++) {
+        var line = String(lines[i] || '');
+        if (line.indexOf('• ') === 0) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += '<li>' + esc(line.slice(2)) + '</li>';
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (line.indexOf('> ') === 0) html += '<p class="callout">' + esc(line.slice(2)) + '</p>';
+          else html += '<p>' + esc(line) + '</p>';
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function renderTableHtml(headers, rows) {
+      return '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+        headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr>' + r.map(function (c, i) { return i === 0 ? '<th>' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    function renderVisualHtml(vis) {
+      if (!vis) return '';
+      var body = '';
+      if (vis.kind === 'table' && vis.headers && vis.rows) body = renderTableHtml(vis.headers, vis.rows);
+      else if (vis.kind === 'bars' && vis.items) {
+        var maxV = Math.max.apply(null, vis.items.map(function (x) { return x.value; }).concat([1]));
+        body = vis.items.map(function (it) {
+          var w = Math.round((it.value / maxV) * 100);
+          return '<div class="bar-row"><div class="between"><strong>' + esc(it.label) + '</strong><span>' + esc(it.display || it.value) + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
+        }).join('');
+      } else if (vis.steps) {
+        body = '<ol>' + vis.steps.map(function (s) { return '<li><strong>' + esc(s[0]) + ':</strong> ' + esc(s[1]) + '</li>'; }).join('') + '</ol>';
+      }
+      return '<div class="study-figure"><h3 style="margin-top:0">' + esc(vis.title) + '</h3>' + body +
+        (vis.note ? '<p class="description" style="margin-top:10px">' + esc(vis.note) + '</p>' : '') + '</div>';
+    }
+
+    function renderLessonView(main, session, prog) {
+      var u = UI[lang];
+      var modIdx = course.modules.findIndex(function (x) { return x.id === state.activeModuleId; });
+      if (modIdx < 0) modIdx = 0;
+      var mod = course.modules[modIdx];
+      var d = mod[lang];
+      var wordCount = d.lecture.map(function (s) { return s[0] + ' ' + s[1].join(' '); }).join(' ').split(/\s+/).length;
+      var estMin = Math.max(2, Math.round(wordCount / 140));
+      var pracDone = moduleHasPractice(prog, mod);
+      var testDone = modulePassedTest(prog, mod);
+      var savedPractice = prog.portfolio['course-practice-' + mod.id] || '';
+
+      main.innerHTML =
+        '<div class="course-lesson-top">' +
+          '<button type="button" class="btn secondary smallbtn" id="lessonBack">← ' + esc(u.backToModules) + '</button>' +
+          '<span class="pill" id="lessonBadge">' + esc((modIdx + 1) + '-модуль · ' + mod.minutes + ' ' + u.minutes) + '</span>' +
+        '</div>' +
+        '<section class="lesson-hero">' +
+          '<h2>' + esc(d.title) + '</h2>' +
+          '<p>' + esc(d.summary) + '</p>' +
+          '<ol class="lesson-stepper" id="lessonStepper">' +
+            '<li class="step-chip done" data-jump="stepLectureSec">✓ ' + esc(u.stepLecture) + '</li>' +
+            '<li class="step-chip ' + (pracDone ? 'done' : '') + '" data-jump="stepPracticeSec">' + (pracDone ? '✓ ' : '2 ') + esc(u.stepPractice) + '</li>' +
+            '<li class="step-chip ' + (testDone ? 'done' : '') + '" data-jump="stepQuizSec">' + (testDone ? '✓ ' : '3 ') + esc(u.stepTest) + '</li>' +
+          '</ol>' +
+        '</section>' +
+        '<div class="course-jump" id="courseJump">' +
+          '<button type="button" class="jump-btn" data-jump="stepLectureSec">' + esc(u.jumpMaterial) + '</button>' +
+          '<button type="button" class="jump-btn" data-jump="stepPracticeSec">' + esc(u.jumpPractice) + '</button>' +
+          '<button type="button" class="jump-btn" data-jump="stepQuizSec">' + esc(u.jumpQuiz) + '</button>' +
+        '</div>' +
+        '<article class="card course-lesson-content" id="stepLectureSec">' +
+          '<div class="card-kicker">' + esc(u.step1Kicker) + '</div>' +
+          '<h2 style="margin:4px 0 14px">' + esc(u.jumpMaterial) + '</h2>' +
+          '<div class="lecture" id="lessonLecture">' +
+            '<div class="lec-head">' +
+              '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+                '<strong>' + esc(u.stepLecture) + '</strong>' +
+                '<span class="pill">≈ ' + estMin + ' ' + esc(u.minutes + ' ' + u.readMeta) + ' · ' + wordCount + ' ' + esc(u.wordsMeta) + '</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                '<button type="button" class="btn secondary smallbtn" id="speakLecBtn">🔊 ' + esc(u.speakBtn) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" id="expandAllBtn">' + esc(u.expandAll) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" id="collapseAllBtn">' + esc(u.collapseAll) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="lec-toc"><strong>' + esc(u.tocTitle) + '</strong><div class="lec-toc-grid">' +
+              d.lecture.map(function (s, i) {
+                return '<button type="button" class="lec-toc-btn" data-sec="lecSec' + i + '">' + esc((i < 9 ? '0' : '') + (i + 1) + ' · ' + s[0]) + '</button>';
+              }).join('') +
+            '</div></div>' +
+            d.lecture.map(function (s, i) {
+              return '<details class="lec-sec" id="lecSec' + i + '" ' + (i === 0 ? 'open' : '') + '>' +
+                '<summary>' + esc((i < 9 ? '0' : '') + (i + 1) + '. ' + s[0]) + '</summary>' +
+                '<div class="sec-body">' + renderLinesHtml(s[1]) + '</div>' +
+              '</details>';
+            }).join('') +
+            '<h3 style="margin:18px 0 10px">' + esc(u.appsTitle) + '</h3>' +
+            '<details class="lec-sec"><summary>' + esc(u.exampleTitle + ': ' + d.example.title) + '</summary>' +
+              '<div class="sec-body"><p><strong>' + esc(d.example.group) + '</strong></p>' +
+                '<div class="lesson-timeline">' + d.example.steps.map(function (st) {
+                  return '<div class="timeline-row"><strong style="color:var(--primary)">' + esc(st[0]) + '</strong><span>' + esc(st[1]) + '</span></div>';
+                }).join('') + '</div><p class="callout">' + esc(d.example.note) + '</p></div></details>' +
+            '<details class="lec-sec"><summary>' + esc(u.worksheetTitle + ': ' + d.worksheet.title) + '</summary>' +
+              '<div class="sec-body"><ol>' + d.worksheet.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ol>' +
+                '<button type="button" class="btn secondary smallbtn no-print" id="printSheetBtn">' + esc(u.printWorksheet) + '</button></div></details>' +
+            '<details class="lec-sec"><summary>' + esc(u.mistakesVsTips) + '</summary>' +
+              '<div class="sec-body"><div class="two-col">' +
+                '<div class="col-bad"><strong>' + esc(u.mistakesHead) + '</strong><ul>' + d.mistakes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+                '<div class="col-good"><strong>' + esc(u.tipsHead) + '</strong><ul>' + d.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+              '</div></div></details>' +
+            '<details class="lec-sec"><summary>' + esc(u.reflectionHead) + '</summary>' +
+              '<div class="sec-body"><ol>' + d.reflection.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div></details>' +
+            '<details class="lec-sec"><summary>' + esc(u.readingHead) + '</summary>' +
+              '<div class="sec-body"><ul>' + d.reading.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></details>' +
+          '</div>' +
+          '<h3 style="margin:20px 0 8px">' + esc(u.moduleParts) + '</h3>' +
+          '<div class="lesson-prose">' +
+            d.objectives.slice(0, 3).map(function (o, i) {
+              return '<div class="prose-card"><strong>' + (i + 1) + '.</strong> ' + esc(o) + '</div>';
+            }).join('') +
+          '</div>' +
+          renderVisualHtml(d.visual) +
+          '<div class="callout"><strong>' + esc(u.exampleUseTitle + ': ' + d.case.title) + '</strong><p style="margin:6px 0">' + esc(d.case.scenario) + '</p><p style="margin:0"><strong>' + esc(u.takeawayLabel) + '</strong> ' + esc(d.case.takeaway) + '</p></div>' +
+          '<div style="margin-top:14px"><strong>' + esc(u.sourcesHead) + ':</strong> ' +
+            course.sources.slice(0, 3).map(function (s) {
+              return s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" style="margin-right:12px">' + esc(s[lang]) + ' ↗</a>' : '';
+            }).join('') +
+          '</div>' +
+        '</article>' +
+        '<article class="card course-lesson-practice" id="stepPracticeSec">' +
+          '<div class="card-kicker">' + esc(u.step2Kicker) + '</div>' +
+          '<h2 style="margin:4px 0 8px">' + esc(d.practice.title) + '</h2>' +
+          '<p>' + esc(d.practice.prompt) + '</p>' +
+          '<div class="two-col" style="margin-bottom:14px">' +
+            '<div class="callout" style="margin:0"><strong>' + esc(u.practiceSteps) + '</strong><ol style="margin-bottom:0">' + d.practice.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+            '<div class="callout" style="margin:0"><strong>' + esc(u.practiceCriteria) + '</strong><ul class="check-list">' + d.practice.criteria.map(function (c) { return '<li><span style="color:var(--green);font-weight:800">✓</span><span>' + esc(c) + '</span></li>'; }).join('') + '</ul></div>' +
+          '</div>' +
+          '<div class="field"><textarea id="coursePracticeText" rows="7" maxlength="3500" placeholder="' + esc(u.practicePlaceholder) + '">' + esc(savedPractice) + '</textarea></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px">' +
+            '<span id="practiceCounter" style="font-size:13px;color:var(--muted)">' + savedPractice.length + ' / 3500 ' + esc(u.charsLabel) + '</span>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<button type="button" class="btn secondary smallbtn" id="applyTplBtn">' + esc(u.applyTemplate) + '</button>' +
+              '<button type="button" class="btn earth smallbtn" id="savePracticeBtn">' + esc(u.savePractice) + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="coursePracticeStatus">' + (pracDone ? '<div class="notice ok">' + esc(u.practiceSaved) + '</div>' : '') + '</div>' +
+        '</article>' +
+        '<article class="card course-lesson-quiz" id="stepQuizSec">' +
+          '<div class="card-kicker">' + esc(u.step3Kicker) + '</div>' +
+          '<h2 style="margin:4px 0 6px">' + esc(u.jumpQuiz) + '</h2>' +
+          '<p style="margin:0 0 12px;color:var(--muted)">' + esc(u.quizRule) + '</p>' +
+          '<div id="lessonQuizMount"></div>' +
+        '</article>' +
+        '<div class="lesson-pager">' +
+          (modIdx > 0 ? '<button type="button" class="card" id="prevModBtn" style="text-align:left;cursor:pointer"><span class="card-kicker">← ' + esc(u.prevMod) + '</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx - 1][lang].title) + '</div></button>' : '<div></div>') +
+          (modIdx < course.modules.length - 1 ? '<button type="button" class="card" id="nextModBtn" style="text-align:right;cursor:pointer"><span class="card-kicker">' + esc(u.nextMod) + ' →</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx + 1][lang].title) + '</div></button>' : '<div></div>') +
+        '</div>';
+
+      document.getElementById('lessonBack').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
+      main.querySelectorAll('[data-jump]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var el = document.getElementById(b.getAttribute('data-jump'));
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+      main.querySelectorAll('[data-sec]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var el = document.getElementById(b.getAttribute('data-sec'));
+          if (el) { el.open = true; if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth' }); }
+        });
+      });
+      document.getElementById('expandAllBtn').addEventListener('click', function () {
+        main.querySelectorAll('#lessonLecture details.lec-sec').forEach(function (el) { el.open = true; });
+      });
+      document.getElementById('collapseAllBtn').addEventListener('click', function () {
+        main.querySelectorAll('#lessonLecture details.lec-sec').forEach(function (el) { el.open = false; });
+      });
+      document.getElementById('printSheetBtn').addEventListener('click', function () { global.print(); });
+      document.getElementById('speakLecBtn').addEventListener('click', function () {
+        if (!global.speechSynthesis) return;
+        if (global.speechSynthesis.speaking) { global.speechSynthesis.cancel(); return; }
+        var txt = d.title + '. ' + d.lecture.map(function (s) { return s[0] + '. ' + s[1].join(' '); }).join(' ');
+        var utt = new SpeechSynthesisUtterance(txt.slice(0, 3500));
+        utt.lang = lang === 'ru' ? 'ru-RU' : 'ky-KG';
+        utt.rate = state.ttsSpeed;
+        global.speechSynthesis.speak(utt);
+      });
+
+      var pArea = document.getElementById('coursePracticeText');
+      var pCounter = document.getElementById('practiceCounter');
+      pArea.addEventListener('input', function () {
+        pCounter.textContent = pArea.value.length + ' / 3500 ' + u.charsLabel;
+      });
+      document.getElementById('applyTplBtn').addEventListener('click', function () {
+        pArea.value = d.practice.template;
+        pCounter.textContent = pArea.value.length + ' / 3500 ' + u.charsLabel;
+      });
+      document.getElementById('savePracticeBtn').addEventListener('click', function () {
+        if (!validatePractice(pArea.value, d.practice.template)) {
+          document.getElementById('coursePracticeStatus').innerHTML = '<div class="notice bad">' + esc(u.practiceRuleError) + '</div>';
+          return;
+        }
+        prog.portfolio['course-practice-' + mod.id] = pArea.value.trim();
+        saveProgress(session.email, prog);
+        renderWorkspace();
+      });
+
+      var prevB = document.getElementById('prevModBtn');
+      if (prevB) prevB.addEventListener('click', function () { openModule(course.modules[modIdx - 1].id, prog, session.email); });
+      var nextB = document.getElementById('nextModBtn');
+      if (nextB) nextB.addEventListener('click', function () { openModule(course.modules[modIdx + 1].id, prog, session.email); });
+
+      renderModuleQuiz(document.getElementById('lessonQuizMount'), mod, d.questions, prog, session.email);
+    }
+
+    function renderModuleQuiz(container, mod, questions, prog, email) {
+      var u = UI[lang];
+      if (!state.quiz || state.quiz.modId !== mod.id) {
+        state.quiz = { modId: mod.id, index: 0, answers: [], revealed: false, finished: false };
+      }
+      var qz = state.quiz;
+
+      if (qz.finished) {
+        var score = 0;
+        for (var i = 0; i < questions.length; i++) if (qz.answers[i] === questions[i].correct) score++;
+        var total = questions.length;
+        var pct = Math.round((score / total) * 100);
+        var passed = meetsTestThreshold(score, total);
+        prog.scores[mod.id] = { score: score, total: total, date: new Date().toISOString().slice(0, 10) };
+        saveProgress(email, prog);
+
+        container.innerHTML =
+          '<div class="notice ' + (passed ? 'ok' : 'bad') + '" style="margin-top:0"><strong>' + score + ' / ' + total + ' (' + pct + '%)</strong> — ' + esc(passed ? u.quizPassed : u.quizFailed) + '</div>' +
+          '<div style="margin:12px 0"><button type="button" class="btn smallbtn" id="retryQuizBtn">' + esc(u.quizRetry) + '</button></div>' +
+          '<h3>' + esc(u.quizReview) + '</h3>' +
+          questions.map(function (item, idx) {
+            var ans = qz.answers[idx];
+            var ok = ans === item.correct;
+            return '<div class="card" style="margin-bottom:10px;padding:14px;border-color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' +
+              '<strong>' + esc((idx + 1) + '. ' + item.q) + '</strong>' +
+              '<p style="margin:4px 0">' + esc(u.yourAns) + ' <strong>' + esc(item.choices[ans] || '—') + '</strong></p>' +
+              (!ok ? '<p style="margin:4px 0;color:var(--green)">' + esc(u.correctAns) + ' <strong>' + esc(item.choices[item.correct]) + '</strong></p>' : '') +
+              '<p class="description">' + esc(item.exp) + '</p></div>';
+          }).join('');
+        document.getElementById('retryQuizBtn').addEventListener('click', function () {
+          state.quiz = { modId: mod.id, index: 0, answers: [], revealed: false, finished: false };
+          renderModuleQuiz(container, mod, questions, prog, email);
+        });
+        return;
+      }
+
+      var cur = questions[qz.index];
+      var chosen = qz.answers[qz.index];
+      var letters = ['A', 'B', 'C', 'D'];
+      var pctDone = Math.round(((qz.index + 1) / questions.length) * 100);
+
+      container.innerHTML =
+        '<div class="between"><span>' + esc((qz.index + 1) + u.quizQuestionLabel + ' / ' + questions.length) + '</span><span>' + pctDone + '%</span></div>' +
+        '<div class="progress" style="margin-bottom:14px"><span style="width:' + pctDone + '%"></span></div>' +
+        '<p style="font-size:1.06rem;font-weight:700;margin:0 0 12px">' + esc(cur.q) + '</p>' +
+        '<div>' + cur.choices.map(function (ch, idx) {
+          var cls = 'quiz-choice';
+          if (qz.revealed) {
+            if (idx === cur.correct) cls += ' correct';
+            else if (idx === chosen) cls += ' wrong';
+          }
+          return '<button type="button" class="' + cls + '" data-choice="' + idx + '" ' + (qz.revealed ? 'disabled' : '') + '><strong>' + letters[idx] + '.</strong><span>' + esc(ch) + '</span></button>';
+        }).join('') + '</div>' +
+        (qz.revealed
+          ? '<div class="notice ' + (chosen === cur.correct ? 'ok' : 'bad') + '"><strong>' + esc(chosen === cur.correct ? u.quizCorrect : u.quizWrong) + '</strong> ' + esc(cur.exp) + '</div>' +
+            '<div style="margin-top:12px;text-align:right"><button type="button" class="btn smallbtn" id="nextQBtn">' + esc(qz.index + 1 < questions.length ? u.quizNext : u.quizFinish) + '</button></div>'
+          : '');
+
+      container.querySelectorAll('[data-choice]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          qz.answers[qz.index] = Number(btn.getAttribute('data-choice'));
+          qz.revealed = true;
+          renderModuleQuiz(container, mod, questions, prog, email);
+        });
+      });
+      var nb = document.getElementById('nextQBtn');
+      if (nb) nb.addEventListener('click', function () {
+        if (qz.index + 1 < questions.length) { qz.index++; qz.revealed = false; }
+        else qz.finished = true;
+        renderModuleQuiz(container, mod, questions, prog, email);
+      });
+    }
+
+    function renderMethodologyView(main, session, prog) {
+      var u = UI[lang];
+      var m = course.meta[lang];
+      var lessons = course.methodology;
+      var totalMin = lessons.reduce(function (a, l) { return a + l.minutes; }, 0);
+      var totalQ = lessons.reduce(function (a, l) { return a + l[lang].quiz.length; }, 0);
+      var passedM = lessons.filter(function (l) {
+        var r = prog.methodScores[l.id];
+        return r && meetsTestThreshold(r.score, r.total);
+      }).length;
+
+      if (!state.methodId) {
+        main.innerHTML =
+          '<div class="mk-root">' +
+            '<section class="mk-hero">' +
+              '<h2>' + esc(m.methodologyTitle) + '</h2>' +
+              '<p style="margin:0 0 14px;color:rgba(255,255,255,.9)">' + esc(u.methodIntro) + '</p>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                '<span class="step-chip">' + lessons.length + ' ' + (lang === 'ky' ? 'сабак' : 'уроков') + '</span>' +
+                '<span class="step-chip">≈' + totalMin + ' ' + esc(u.minutes) + '</span>' +
+                '<span class="step-chip">' + totalQ + ' ' + (lang === 'ky' ? 'тест суроосу' : 'вопросов') + '</span>' +
+                '<span class="step-chip">' + passedM + ' / ' + lessons.length + ' ✓</span>' +
+              '</div>' +
+            '</section>' +
+            '<ol class="mk-grid">' +
+              lessons.map(function (l, idx) {
+                var r = prog.methodScores[l.id];
+                var ok = r && meetsTestThreshold(r.score, r.total);
+                return '<li class="mk-card"><div><div class="module-head"><span class="module-num">' + (idx < 9 ? '0' : '') + (idx + 1) + '</span>' +
+                  (ok ? '<span class="pill ok">✓</span>' : '<span class="pill">◷ ' + l.minutes + ' ' + esc(u.minutes) + '</span>') + '</div>' +
+                  '<h3 style="margin:10px 0 6px">' + esc(l[lang].title) + '</h3>' +
+                  '<p class="description">' + esc(l[lang].outcomes[0]) + '</p></div>' +
+                  '<button type="button" class="btn smallbtn" data-open-ml="' + esc(l.id) + '">' + esc(u.openBtn) + '</button></li>';
+              }).join('') +
+            '</ol>' +
+          '</div>';
+        main.querySelectorAll('[data-open-ml]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            state.methodId = b.getAttribute('data-open-ml');
+            state.methodQuiz = null;
+            renderMethodologyView(main, session, prog);
+          });
+        });
+        return;
+      }
+
+      var active = lessons.find(function (l) { return l.id === state.methodId; }) || lessons[0];
+      var d = active[lang];
+      main.innerHTML =
+        '<div style="margin-bottom:14px"><button type="button" class="btn secondary smallbtn" id="backMethodBtn">' + esc(u.methodAllBack) + '</button></div>' +
+        '<section class="card">' +
+          '<h2 style="margin-top:0">' + esc(d.title) + '</h2>' +
+          '<div class="callout"><strong>' + esc(u.moduleParts) + ':</strong><ul>' + d.outcomes.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>' +
+          renderLinesHtml(d.theory) +
+          (d.table ? renderTableHtml(d.table.headers, d.table.rows) : '') +
+          '<div class="two-col" style="margin:14px 0">' +
+            d.examples.map(function (ex) {
+              return '<div class="card" style="background:var(--surface-2)"><span class="pill">' + esc(ex.tag) + '</span><h4 style="margin:8px 0 4px">' + esc(ex.title) + '</h4><p class="description">' + esc(ex.text) + '</p></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="lesson-timeline">' + d.plan.map(function (p) {
+            return '<div class="timeline-row"><strong style="color:var(--primary)">' + esc(p[0]) + '</strong><span>' + esc(p[1]) + '</span></div>';
+          }).join('') + '</div>' +
+          '<div class="two-col" style="margin:14px 0">' +
+            '<div class="col-bad"><strong>' + esc(u.mistakesHead) + '</strong><ul>' + d.mistakes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+            '<div class="col-good"><strong>' + esc(u.tipsHead) + '</strong><ul>' + d.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+          '</div>' +
+          '<h4>' + esc(u.reflectionHead) + '</h4><ol>' + d.reflection.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol>' +
+        '</section>' +
+        '<section class="card"><h3 style="margin-top:0">' + esc(u.stepTest) + ' (5)</h3><p class="description">' + esc(u.methodQuizHint) + '</p><div id="methodQuizBox"></div></section>';
+
+      document.getElementById('backMethodBtn').addEventListener('click', function () { state.methodId = null; renderMethodologyView(main, session, prog); });
+      renderMethodQuiz(document.getElementById('methodQuizBox'), active, d.quiz, prog, session.email);
+    }
+
+    function renderMethodQuiz(container, lesson, questions, prog, email) {
+      var u = UI[lang];
+      if (!state.methodQuiz || state.methodQuiz.id !== lesson.id) {
+        state.methodQuiz = { id: lesson.id, index: 0, answers: [], revealed: false, finished: false };
+      }
+      var mq = state.methodQuiz;
+      if (mq.finished) {
+        var score = 0;
+        for (var i = 0; i < questions.length; i++) if (mq.answers[i] === questions[i].correct) score++;
+        var passed = meetsTestThreshold(score, questions.length);
+        prog.methodScores[lesson.id] = { score: score, total: questions.length };
+        saveProgress(email, prog);
+        container.innerHTML =
+          '<div class="notice ' + (passed ? 'ok' : 'bad') + '">' + score + ' / ' + questions.length + ' (' + Math.round((score / questions.length) * 100) + '%)</div>' +
+          '<button type="button" class="btn secondary smallbtn" id="retryMethodQ" style="margin-top:10px">' + esc(u.quizRetry) + '</button>';
+        document.getElementById('retryMethodQ').addEventListener('click', function () {
+          state.methodQuiz = { id: lesson.id, index: 0, answers: [], revealed: false, finished: false };
+          renderMethodQuiz(container, lesson, questions, prog, email);
+        });
+        return;
+      }
+      var cur = questions[mq.index];
+      var chosen = mq.answers[mq.index];
+      container.innerHTML =
+        '<p style="font-weight:700">' + esc((mq.index + 1) + ' / ' + questions.length + '. ' + cur.q) + '</p>' +
+        cur.choices.map(function (c, i) {
+          var cls = 'quiz-choice';
+          if (mq.revealed) {
+            if (i === cur.correct) cls += ' correct';
+            else if (i === chosen) cls += ' wrong';
+          }
+          return '<button type="button" class="' + cls + '" data-mc="' + i + '" ' + (mq.revealed ? 'disabled' : '') + '>' + esc(c) + '</button>';
+        }).join('') +
+        (mq.revealed ? '<div class="notice ' + (chosen === cur.correct ? 'ok' : 'bad') + '">' + esc(cur.exp) + '</div>' +
+          '<button type="button" class="btn smallbtn" id="nextMethodQ" style="margin-top:10px">' + esc(mq.index + 1 < questions.length ? u.quizNext : u.quizFinish) + '</button>' : '');
+      container.querySelectorAll('[data-mc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          mq.answers[mq.index] = Number(btn.getAttribute('data-mc'));
+          mq.revealed = true;
+          renderMethodQuiz(container, lesson, questions, prog, email);
+        });
+      });
+      var nb = document.getElementById('nextMethodQ');
+      if (nb) nb.addEventListener('click', function () {
+        if (mq.index + 1 < questions.length) { mq.index++; mq.revealed = false; }
+        else mq.finished = true;
+        renderMethodQuiz(container, lesson, questions, prog, email);
+      });
+    }
+
+    function renderResourcesView(main) {
+      var u = UI[lang];
+      var q = state.searchQuery.trim().toLowerCase();
+      var fGlossary = course.glossary.filter(function (g) {
+        return !q || (g.kyTerm + ' ' + g.ruTerm + ' ' + g.kyDef + ' ' + g.ruDef).toLowerCase().indexOf(q) !== -1;
+      });
+      var fMods = course.modules.filter(function (mod) {
+        return !q || (mod[lang].title + ' ' + mod[lang].summary).toLowerCase().indexOf(q) !== -1;
+      });
+
+      main.innerHTML =
+        '<section class="card" style="margin-bottom:18px">' +
+          '<div class="field"><input type="search" id="courseLibrarySearch" value="' + esc(state.searchQuery) + '" placeholder="' + esc(u.libSearchPlaceholder) + '"></div>' +
+          '<h3 style="margin:14px 0 8px">' + esc(u.modulesTitle) + '</h3>' +
+          '<ul>' + fMods.map(function (mod) { return '<li><strong>' + esc(mod.roman + '. ' + mod[lang].title) + '</strong> — ' + esc(mod[lang].summary) + '</li>'; }).join('') + '</ul>' +
+        '</section>' +
+        '<h3 style="margin:0 0 10px">' + esc(u.tplHead) + '</h3>' +
+        '<section class="modules" style="margin-bottom:18px">' +
+          course.scheme.map(function (sc) {
+            var sd = sc[lang];
+            var txt = sd.title + '\n\n' + sd.fields.map(function (f) { return f.label + ': ' + f.placeholder; }).join('\n');
+            return '<article class="card"><div><h4 style="margin:0 0 6px">' + esc(sd.title) + '</h4><p class="description">' + esc(sd.desc) + '</p></div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+                '<button type="button" class="btn secondary smallbtn" data-copy-tpl="' + esc(txt) + '">' + esc(u.copyBtn) + '</button>' +
+                '<button type="button" class="btn smallbtn" data-dl-tpl="' + esc(sc.id) + '">' + esc(u.downloadTxt) + '</button>' +
+              '</div></article>';
+          }).join('') +
+        '</section>' +
+        '<section class="card">' +
+          '<h3 style="margin-top:0">' + esc(u.glossaryTitle) + '</h3>' +
+          '<div class="two-col">' +
+            fGlossary.map(function (g) {
+              return '<div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)">' +
+                '<strong>' + esc(g.kyTerm) + '</strong> / <span style="color:var(--muted)">' + esc(g.ruTerm) + '</span>' +
+                '<p class="description" style="margin-top:4px">' + esc(lang === 'ky' ? g.kyDef : g.ruDef) + '</p></div>';
+            }).join('') +
+          '</div>' +
+        '</section>';
+
+      document.getElementById('courseLibrarySearch').addEventListener('input', function (ev) {
+        state.searchQuery = ev.target.value;
+        renderResourcesView(main);
+        var inp = document.getElementById('courseLibrarySearch');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+      main.querySelectorAll('[data-copy-tpl]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy-tpl'));
+          b.textContent = u.copied;
+        });
+      });
+      main.querySelectorAll('[data-dl-tpl]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var sc = course.scheme.find(function (x) { return x.id === b.getAttribute('data-dl-tpl'); });
+          if (!sc) return;
+          var txt = sc[lang].title + '\r\n\r\n' + sc[lang].fields.map(function (f) { return f.label + ':\r\n' + f.placeholder; }).join('\r\n\r\n');
+          var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = sc.id + '.txt';
+          a.click();
+        });
+      });
+    }
+
+    function renderSchemeView(main, session, prog) {
+      var u = UI[lang];
+      main.innerHTML = course.scheme.map(function (sc, idx) {
+        var sd = sc[lang];
+        var saved = prog.schemes[sc.id] || [];
+        return '<section class="card" style="margin-bottom:16px" data-scheme-box="' + esc(sc.id) + '">' +
+          '<h3 style="margin-top:0">' + esc((idx + 1) + '. ' + sd.title) + (prog.schemes[sc.id] ? ' ✓' : '') + '</h3>' +
+          '<p class="description" style="margin-bottom:12px">' + esc(sd.desc) + '</p>' +
+          '<div class="two-col">' +
+            sd.fields.map(function (f, fi) {
+              return '<div class="field"><label>' + esc(f.label) + '</label>' +
+                '<textarea rows="2" maxlength="500" data-sf="' + fi + '" placeholder="' + esc(f.placeholder) + '">' + esc(saved[fi] || '') + '</textarea></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="scheme-msg"></div>' +
+          '<button type="button" class="btn smallbtn" data-save-scheme="' + esc(sc.id) + '" style="margin-top:8px">' + esc(u.schemeSave) + '</button>' +
+        '</section>';
+      }).join('');
+
+      main.querySelectorAll('[data-save-scheme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var id = btn.getAttribute('data-save-scheme');
+          var box = main.querySelector('[data-scheme-box="' + id + '"]');
+          var vals = [];
+          var valid = true;
+          box.querySelectorAll('textarea[data-sf]').forEach(function (a) {
+            var v = a.value.trim();
+            if (v.length < 8) valid = false;
+            vals.push(v);
+          });
+          if (!valid) {
+            box.querySelector('.scheme-msg').innerHTML = '<div class="notice bad">' + esc(u.schemeMinErr) + '</div>';
+            return;
+          }
+          prog.schemes[id] = vals;
+          saveProgress(session.email, prog);
+          renderWorkspace();
+        });
+      });
+    }
+
+    function renderAssessmentView(main, prog) {
+      var u = UI[lang];
+      main.innerHTML =
+        '<section class="card" style="margin-bottom:18px">' +
+          '<h3 style="margin-top:0">' + esc(u.nav.assessment) + '</h3>' +
+          renderTableHtml(
+            [lang === 'ky' ? 'Модул' : 'Модуль', u.stepTest, u.stepPractice, lang === 'ky' ? 'Абалы' : 'Статус'],
+            course.modules.map(function (mod) {
+              var sc = prog.scores[mod.id];
+              var okT = modulePassedTest(prog, mod);
+              var okP = moduleHasPractice(prog, mod);
+              return [
+                mod.roman + '. ' + mod[lang].title,
+                (sc ? Math.round((sc.score / sc.total) * 100) + '%' : '—') + (okT ? ' ✓' : ''),
+                okP ? '✓' : '—',
+                okT && okP ? u.modStatusDone : u.modStatusStart
+              ];
+            })
+          ) +
+        '</section>';
+    }
+
+    function renderStatsView(main, session, prog) {
+      var u = UI[lang];
+      main.innerHTML =
+        '<section class="card">' +
+          '<div class="between" style="margin-bottom:14px">' +
+            '<h3 style="margin:0">' + esc(session.name + ' · ' + getDistrictLabel(session.district) + ' · ' + session.school) + '</h3>' +
+            '<button type="button" class="btn secondary smallbtn no-print" id="printStatsBtn">' + esc(u.printResults) + '</button>' +
+          '</div>' +
+          renderTableHtml(
+            ['№', lang === 'ky' ? 'Модул' : 'Модуль', u.stepTest, u.stepPractice, lang === 'ky' ? 'Жыйынтык' : 'Итог'],
+            course.modules.map(function (mod) {
+              var sc = prog.scores[mod.id];
+              return [
+                mod.roman,
+                mod[lang].title,
+                sc ? Math.round((sc.score / sc.total) * 100) + '%' : '0%',
+                moduleHasPractice(prog, mod) ? '✓' : '—',
+                moduleComplete(prog, mod) ? u.modStatusDone : u.modStatusNew
+              ];
+            })
+          ) +
+        '</section>';
+      document.getElementById('printStatsBtn').addEventListener('click', function () { global.print(); });
+    }
+
+    function buildCertSheetHtml(opts) {
+      var u = UI[lang];
+      var progTitle = course.meta[lang].programTitle || ('«' + course.meta[lang].heroTitle + '»');
+      return '<div class="certificate">' +
+        (opts.sample ? '<div class="cert-sample-watermark">' + esc(u.certSampleMark) + '</div>' : '') +
+        '<div class="cert-top-emblems">' +
+          '<div class="cert-emblem-badge" title="' + esc(u.ministry) + '"><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="#173550"/><path d="M10 24c4-3 7-3 10 0 3-3 6-3 10 0v-9c-4-2-7-2-10 1-3-3-6-3-10-1v9z" fill="#fff"/><circle cx="20" cy="11" r="3" fill="#f2c44d"/></svg></div>' +
+          '<div class="cert-emblem-badge" title="' + esc(u.institute) + '"><img src="' + esc(course.logo) + '" alt=""></div>' +
+        '</div>' +
+        '<div style="text-align:center">' +
+          '<div style="font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#102a4c">' + esc(u.ministry) + '</div>' +
+          '<div style="font-size:16.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#102a4c;margin-top:2px">' + esc(u.institute) + '</div>' +
+          '<h2 class="cert-title">' + esc(u.certTitle) + '</h2>' +
+          '<svg class="cert-divider" viewBox="0 0 320 14" aria-hidden="true"><line x1="0" y1="7" x2="132" y2="7" stroke="#c59b3e" stroke-width="1.6"/><path d="M142 7 L160 2 L178 7 L160 12 Z" fill="#d4a84f"/><line x1="188" y1="7" x2="320" y2="7" stroke="#c59b3e" stroke-width="1.6"/></svg>' +
+        '</div>' +
+        '<div class="cert-name">' + esc(opts.name) + '</div>' +
+        '<p style="text-align:center;color:#49637c;margin:0 0 6px;font-size:14px">' + esc(opts.org) + '</p>' +
+        '<div class="cert-program">' + esc(progTitle) + '</div>' +
+        '<p class="cert-body-note">' + esc(u.certCompleted) + '</p>' +
+        (opts.showModules
+          ? '<div class="cert-modules-box"><strong>' + esc(u.certModulesLabel) + '</strong> (' + opts.avgPct + '%)' +
+              '<ol style="margin:6px 0 0;padding-left:20px">' + course.modules.map(function (mod) { return '<li>' + esc(mod[lang].title) + '</li>'; }).join('') + '</ol></div>'
+          : '') +
+        '<div class="cert-footer">' +
+          '<div><div style="font-size:14px;font-weight:700;color:#102a4c">' + esc(u.certSignerRole) + '</div><div style="font-weight:700;color:#102a4c">' + esc(course.meta[lang].signer) + '</div></div>' +
+          '<div style="text-align:center;font-size:14px;color:#102a4c"><div><strong>' + esc(opts.date) + '</strong></div><div style="margin-top:4px">' + esc(u.certIdLabel) + ' <code>' + esc(opts.certId) + '</code></div></div>' +
+          '<div class="cert-qr-box">' + renderCertQrSvg(opts.verifyLink) +
+            (opts.sample ? '<span>' + esc(u.certCabinetNote) + '</span>' : '<a href="' + esc(opts.verifyLink) + '" target="_blank" rel="noopener noreferrer">' + esc(u.certCabinetNote) + '</a>') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderCertificateView(main, session, prog) {
+      var u = UI[lang];
+      var doneCnt = completeCount(prog);
+      var certId = makeCertId(course.certPrefix, session.email, course.id);
+      var verifyLink = 'https://chyi-institut.github.io/verify.html?id=' + encodeURIComponent(certId);
+      var orgText = getDistrictLabel(session.district) + ' · ' + session.school;
+
+      if (doneCnt < 6) {
+        main.innerHTML =
+          '<section class="card" id="certificateGate">' +
+            '<div class="card-kicker">' + esc(u.certTitle) + '</div>' +
+            '<h2 style="margin:4px 0 6px">' + esc(u.certLockedTitle) + '</h2>' +
+            '<p class="description" style="margin-bottom:12px">' + esc(u.certLockedDesc) + ' (' + doneCnt + ' / 6)</p>' +
+            renderTableHtml(
+              [lang === 'ky' ? 'Модул' : 'Модуль', u.stepTest + ' (≥80%)', u.stepPractice, ''],
+              course.modules.map(function (mod) {
+                var sc = prog.scores[mod.id];
+                var okT = modulePassedTest(prog, mod);
+                var okP = moduleHasPractice(prog, mod);
+                return [mod.roman + '. ' + mod[lang].title, (sc ? Math.round((sc.score / sc.total) * 100) + '%' : '—') + (okT ? ' ✓' : ''), okP ? '✓' : '—', ''];
+              })
+            ) +
+            '<div style="margin-top:14px"><button type="button" class="btn secondary smallbtn" id="toggleSampleCertBtn">' + esc(u.certPreviewBtn) + '</button></div>' +
+          '</section>' +
+          '<div id="sampleCertWrap" style="display:none;margin-top:18px">' +
+            buildCertSheetHtml({ sample: true, name: session.name, org: orgText, date: new Date().toISOString().slice(0, 10), certId: certId, verifyLink: verifyLink, showModules: false }) +
+          '</div>';
+        document.getElementById('toggleSampleCertBtn').addEventListener('click', function () {
+          var el = document.getElementById('sampleCertWrap');
+          el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        });
+        return;
+      }
+
+      if (!prog.certDate) {
+        prog.certDate = new Date().toISOString().slice(0, 10);
+        saveProgress(session.email, prog);
+      }
+      var sumPct = 0;
+      course.modules.forEach(function (mod) {
+        var sc = prog.scores[mod.id];
+        sumPct += sc ? (sc.score / sc.total) * 100 : 0;
+      });
+      var avgPct = Math.round(sumPct / course.modules.length);
+
+      main.innerHTML =
+        '<div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
+          '<button type="button" class="btn" id="printCertBtn">' + esc(u.certPrint) + '</button>' +
+          '<button type="button" class="btn secondary" id="copyCertIdBtn">' + esc(u.copyId) + ': ' + esc(certId) + '</button>' +
+        '</div>' +
+        buildCertSheetHtml({ sample: false, name: session.name, org: orgText, date: prog.certDate, certId: certId, verifyLink: verifyLink, showModules: true, avgPct: avgPct });
+
+      document.getElementById('printCertBtn').addEventListener('click', function () { global.print(); });
+      document.getElementById('copyCertIdBtn').addEventListener('click', function (ev) {
+        if (navigator.clipboard) navigator.clipboard.writeText(certId);
+        ev.target.textContent = u.copied;
+      });
+    }
+
+    function renderProfileView(main, session) {
+      var u = UI[lang];
+      var distOpts = DISTRICTS.map(function (d) {
+        return '<option value="' + esc(d.id) + '" ' + (d.id === session.district ? 'selected' : '') + '>' + esc(d[lang]) + '</option>';
+      }).join('');
+      main.innerHTML =
+        '<section class="card" style="max-width:620px">' +
+          '<form id="profileForm" class="auth-form">' +
+            '<div class="field"><label for="profName">' + esc(u.fullName) + '</label><input id="profName" required value="' + esc(session.name) + '"></div>' +
+            '<div class="field"><label for="profDist">' + esc(u.district) + '</label><select id="profDist">' + distOpts + '</select></div>' +
+            '<div class="field"><label for="profSchool">' + esc(u.school) + '</label><input id="profSchool" required value="' + esc(session.school) + '"></div>' +
+            '<div class="field"><label for="profEmail">' + esc(u.email) + '</label><input id="profEmail" readonly value="' + esc(session.email) + '"></div>' +
+            '<div id="profMsg"></div>' +
+            '<button type="submit" class="btn">' + esc(u.saveProfile) + '</button>' +
+          '</form>' +
+        '</section>';
+      document.getElementById('profileForm').addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        session.name = document.getElementById('profName').value.trim();
+        session.district = document.getElementById('profDist').value;
+        session.school = document.getElementById('profSchool').value.trim();
+        setSession(session);
+        var users = getUsers();
+        if (users[session.email]) {
+          users[session.email].name = session.name;
+          users[session.email].district = session.district;
+          users[session.email].school = session.school;
+          saveUsers(users);
+        }
+        renderWorkspace();
+      });
+    }
+
+    function renderSettingsView(main, session, prog) {
+      var u = UI[lang];
+      main.innerHTML =
+        '<section class="card" style="max-width:680px">' +
+          '<h3 style="margin-top:0">' + esc(u.settingsTitle) + '</h3>' +
+          '<div class="auth-form">' +
+            '<div class="field"><label for="settingLanguage">' + esc(u.langLabel) + '</label>' +
+              '<select id="settingLanguage"><option value="ky" ' + (lang === 'ky' ? 'selected' : '') + '>Кыргызча (КЫР)</option><option value="ru" ' + (lang === 'ru' ? 'selected' : '') + '>Русский (РУС)</option></select></div>' +
+            '<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600">' +
+              '<input type="checkbox" id="settingDark" ' + (document.body.classList.contains('dark') ? 'checked' : '') + ' style="width:18px;height:18px"> ' + esc(u.darkCheckbox) +
+            '</label>' +
+            '<div class="field"><label for="settingFont">' + esc(u.fontLabel) + '</label>' +
+              '<input id="settingFont" type="range" min="-2" max="4" step="1" value="' + esc(localStorage.getItem(KEYS.font) || '0') + '"></div>' +
+            '<div class="field"><label for="settingSpeed">' + esc(u.ttsSpeedLabel) + '</label>' +
+              '<select id="settingSpeed"><option value="0.85">0.85x</option><option value="1" selected>1.0x</option><option value="1.15">1.15x</option></select></div>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<button type="button" class="btn smallbtn" id="exportBtn">' + esc(u.backupExport) + '</button>' +
+              '<label class="btn secondary smallbtn" style="cursor:pointer">' + esc(u.backupImport) + '<input type="file" id="importFile" accept=".json" hidden></label>' +
+              '<button type="button" class="btn secondary smallbtn" id="exportCsvBtn">' + esc(u.csvExport) + '</button>' +
+              '<button type="button" class="btn secondary smallbtn" id="clearProgressBtn">' + esc(u.resetBtn) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+
+      document.getElementById('settingLanguage').addEventListener('change', function (ev) { setLang(ev.target.value); });
+      document.getElementById('settingDark').addEventListener('change', function (ev) {
+        document.body.classList.toggle('dark', ev.target.checked);
+        localStorage.setItem(KEYS.dark, ev.target.checked ? '1' : '0');
+      });
+      document.getElementById('settingFont').addEventListener('input', function (ev) {
+        localStorage.setItem(KEYS.font, ev.target.value);
+        document.documentElement.style.setProperty('--fontPlus', ev.target.value + 'px');
+      });
+      document.getElementById('settingSpeed').value = String(state.ttsSpeed);
+      document.getElementById('settingSpeed').addEventListener('change', function (ev) { state.ttsSpeed = Number(ev.target.value); });
+      document.getElementById('exportBtn').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(prog, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = course.brand + '-progress.json';
+        a.click();
+      });
+      document.getElementById('importFile').addEventListener('change', function (ev) {
+        var f = ev.target.files[0];
+        if (!f) return;
+        var rdr = new FileReader();
+        rdr.onload = function () {
+          try { saveProgress(session.email, JSON.parse(rdr.result)); renderWorkspace(); } catch (e) {}
+        };
+        rdr.readAsText(f);
+      });
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        var lines = [['Name', 'District', 'School', 'Course', 'Module', 'TestScore', 'PracticeSaved']];
+        course.modules.forEach(function (mod) {
+          var sc = prog.scores[mod.id];
+          lines.push([session.name, getDistrictLabel(session.district), session.school, course.meta[lang].heroTitle, mod[lang].title, sc ? (sc.score + '/' + sc.total) : '0', moduleHasPractice(prog, mod) ? 'YES' : 'NO']);
+        });
+        var csv = '\uFEFF' + lines.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = course.brand + '-report.csv';
+        a.click();
+      });
+      document.getElementById('clearProgressBtn').addEventListener('click', function () {
+        localStorage.removeItem(KEYS.dataPrefix + session.email);
+        renderWorkspace();
+      });
+    }
+
+    function renderAll() {
+      applyPrefs();
+      renderAuthGate();
+      if (getSession()) renderWorkspace();
+    }
+
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(typeof window !== 'undefined' ? window : globalThis);
