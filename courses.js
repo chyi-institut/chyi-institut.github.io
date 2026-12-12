@@ -183,7 +183,20 @@ window.CHYI_DEPARTMENTS = [
           ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
         },
       },
-      { id: 'biology', icon: 'i-atom', title: { ky: 'Биология', ru: 'Биология' } },
+      {
+        id: 'biology',
+        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/biologiya-mugalimderi.html',
+        icon: 'i-atom',
+        title: { ky: 'Биология', ru: 'Биология' },
+        lead: {
+          ky: 'Биология мугалимдеринин квалификациясын жогорулатуу курсу.',
+          ru: 'Курс повышения квалификации для учителей биологии.',
+        },
+        features: {
+          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
+          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
+        },
+      },
       {
         id: 'geography',
         href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/geografiya-mugalimderi.html',

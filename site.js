@@ -346,8 +346,7 @@ const reformGrades = [
       ky: '2025–2026-жылы өткөн. Предметтик окутуу ушул класстан күчөйт. «5+6» көпүрөсү боюнча окуучу кийинки жылы 6-класска эмес, 7-класска өтөт.',
       ru: 'Перешёл в 2025–2026 году. Предметное обучение усиливается с этого класса. По мосту «5+6» ученик на следующий год переходит не в 6, а в 7 класс.',
     },
-    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'taryh', 'koom', 'geography', 'surot', 'muzyka', 'denetarbiya'],
-    upcoming: ['biology'],
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'taryh', 'koom', 'biology', 'geography', 'surot', 'muzyka', 'denetarbiya'],
   },
   {
     id: 'g7',
@@ -357,8 +356,7 @@ const reformGrades = [
       ky: '2025–2026-жылы өткөн. 11 жылдык жана 12 жылдык класстар катар окуйт. «5+6» көпүрөсү менен келген окуучулар да ушул класска кирет.',
       ru: 'Перешёл в 2025–2026 году. 11-летние и 12-летние классы учатся параллельно. Сюда же приходят ученики по мосту «5+6».',
     },
-    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'geography', 'taryh', 'koom', 'religion', 'surot', 'muzyka', 'denetarbiya'],
-    upcoming: ['biology'],
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'biology', 'geography', 'taryh', 'koom', 'religion', 'surot', 'muzyka', 'denetarbiya'],
   },
   {
     id: 'g8',
@@ -368,8 +366,7 @@ const reformGrades = [
       ky: '2026–2027-окуу жылында кошулду. Предпрофилдик курстар жумасына 2 саат, жылына 68 саат. Алар окуучунун кызыкчылыгы боюнча тандалат.',
       ru: 'Подключился в 2026–2027 учебном году. Предпрофильные курсы — 2 часа в неделю, 68 часов в год. Их выбирают по интересу ученика.',
     },
-    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'geography', 'taryh', 'koom', 'religion', 'surot', 'muzyka', 'denetarbiya'],
-    upcoming: ['biology'],
+    courses: ['kyrgyz', 'russian', 'english', 'matematika', 'informatika', 'fizika', 'chemistry', 'biology', 'geography', 'taryh', 'koom', 'religion', 'surot', 'muzyka', 'denetarbiya'],
   },
 ];
 const reformSearchEntry = {
