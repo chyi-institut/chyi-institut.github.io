@@ -146,7 +146,7 @@ const russian = {
   faqDeviceQ: 'Что будет, если сменить телефон или браузер?',
   faqDeviceA: 'Курс можно открыть с другого телефона или в другом браузере. Облачная синхронизация результатов уже работает на отдельных курсах и постепенно подключается на всех курсах. Пока синхронизация на курсе не включена, прогресс остаётся на устройстве, с которого вы начали.',
   privacyTitle: 'Политика конфиденциальности',
-  privacyP1: 'Портал публикует открытые сведения для педагогов: курсы, методические материалы, новости, список школ из открытых данных ИСУО и адрес института. Учётной записи на этом портале нет. Выбранный язык хранится только в адресе страницы (?lang=ru).',
+  privacyP1: 'Портал публикует открытые сведения для педагогов: курсы, методические материалы, новости, список школ из открытых данных ИСУО и адрес института. Имя, школа и статус курсов на странице «Мои курсы» хранятся только на этом устройстве и не отправляются в центральный сервис. Выбранный язык хранится только в адресе страницы (?lang=ru).',
   privacyP2: 'Регистрация на курс, пароль и результаты обучения обрабатываются на страницах курсов. Этот портал не получает и не продаёт пароли. На страницах портала нет рекламных счётчиков.',
   privacyP3: 'Карта показывается сервисом Google. Ссылки маршрута открывают Google Карты и 2ГИС. Сайт министерства, газета «Кутбилим», электронные учебники и страницы школ открываются по своим правилам. Эти сервисы могут использовать собственные файлы cookie.',
   close: 'Закрыть',
@@ -154,6 +154,11 @@ const russian = {
   searchPlaceholder: 'Курс, документ или материал…',
   searchEmpty: 'По этому запросу ничего не найдено.',
   searchOptions: 'Популярные разделы',
+  myCourses: 'Мои курсы',
+  myCoursesLead: 'Профиль, курсы и сертификат',
+  verifyCert: 'Проверка сертификата',
+  verifyCertLead: 'По номеру или QR-коду',
+  portalNav: 'Кабинет и проверка',
 };
 
 const translatedAttributes = {
@@ -283,6 +288,8 @@ const searchSections = [
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
   { key: 'address', href: '#address', details: ['streetAddress', 'googleRoute', 'twoGisRoute'] },
   { key: 'contact', href: '#contact', details: ['contactSource'] },
+  { key: 'myCourses', href: 'cabinet.html', details: ['myCoursesLead'] },
+  { key: 'verifyCert', href: 'verify.html', details: ['verifyCertLead'] },
 ];
 const linkDetails = {
   textbooks: ['textbooksBody'],
@@ -298,307 +305,7 @@ const searchLinks = [...document.querySelectorAll('[data-search]')]
 const searchIndex = [...searchSections, ...searchLinks];
 let language = 'ky';
 
-// Institute online teacher courses, grouped by department.
-// To add a subject: append an object to the matching department's `courses` list
-// with id, icon, and title (ky/ru). To make it live, add href plus optional name,
-// lead, and features (used in search; the course page shows the full details).
-// A subject without href is shown as «Жакында» / «Скоро» and is not clickable.
-const instituteDepartments = [
-  {
-    id: 'philology',
-    icon: 'i-book',
-    title: { ky: 'Филология', ru: 'Филология' },
-    lead: {
-      ky: 'Англис тили, кыргыз тили жана адабияты, орус тили жана адабияты боюнча курстар.',
-      ru: 'Курсы по английскому языку, кыргызскому языку и литературе, русскому языку и литературе.',
-    },
-    courses: [
-      {
-        id: 'kyrgyz',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/kyrgyz-tili-mugalimderi.html',
-        icon: 'i-pen',
-        title: { ky: 'Кыргыз тили жана адабияты', ru: 'Кыргызский язык и литература' },
-        lead: {
-          ky: 'Кыргыз тили жана адабияты мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей кыргызского языка и литературы.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      {
-        id: 'english',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/angliis-tili-mugalimderi.html',
-        icon: 'i-language',
-        title: { ky: 'Англис тили', ru: 'Английский язык' },
-        lead: {
-          ky: 'Англис тили мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей английского языка.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      {
-        id: 'russian',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/orus-tili-mugalimderi.html',
-        icon: 'i-book',
-        title: { ky: 'Орус тили жана адабияты', ru: 'Русский язык и литература' },
-        lead: {
-          ky: 'Орус тили жана адабияты мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей русского языка и литературы.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-    ],
-  },
-  {
-    id: 'humanities',
-    icon: 'i-people',
-    title: { ky: 'Гуманитардык илимдер', ru: 'Гуманитарные науки' },
-    lead: {
-      ky: 'Тарых, диндердин өнүгүү тарыхы жана «Адам жана коом» боюнча курстар.',
-      ru: 'Курсы по истории, истории развития религий и предмету «Человек и общество».',
-    },
-    courses: [
-      {
-        id: 'taryh',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/taryh-mugalimderi.html',
-        icon: 'i-scroll',
-        title: { ky: 'Тарых', ru: 'История' },
-        name: {
-          ky: 'Тарыхты окутуунун теориясы жана методикасы',
-          ru: 'Теория и методика преподавания истории',
-        },
-        lead: {
-          ky: 'Тарых сабагын булактар, карта, хронология жана сын ой жүгүртүү менен окутууга багытталган курс. 5–11-класстар үчүн мисалдар бар.',
-          ru: 'Курс о том, как вести урок истории через источники, карту, хронологию и критическое мышление. Примеры даны для 5–11 классов.',
-        },
-        features: {
-          ky: ['6 модуль', 'Методика боюнча 16 сабак', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
-          ru: ['6 модулей', '16 уроков методики', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
-        },
-      },
-      {
-        id: 'koom',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/adam-jana-koom-mugalimderi.html',
-        icon: 'i-people',
-        title: { ky: 'Адам жана коом', ru: 'Человек и общество' },
-        lead: {
-          ky: 'Адам жана коом мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей предмета «Человек и общество».',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер', 'Жеке кабинет'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты', 'Личный кабинет'],
-        },
-      },
-      {
-        id: 'religion',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/dinderdin-onuguu-taryhy-mugalimderi.html',
-        icon: 'i-scroll',
-        title: { ky: 'Диндердин өнүгүү тарыхы', ru: 'История развития религий' },
-        lead: {
-          ky: 'Диндердин өнүгүү тарыхы мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей истории развития религий.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-    ],
-  },
-  {
-    id: 'exact',
-    icon: 'i-atom',
-    title: { ky: 'Так илимдер', ru: 'Точные науки' },
-    lead: {
-      ky: 'Математика, информатика, физика, химия, биология жана география боюнча курстар.',
-      ru: 'Курсы по математике, информатике, физике, химии, биологии и географии.',
-    },
-    courses: [
-      {
-        id: 'matematika',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/matematika-mugalimderi.html',
-        icon: 'i-sigma',
-        title: { ky: 'Математика', ru: 'Математика' },
-        lead: {
-          ky: 'Математика мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей математики.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      {
-        id: 'informatika',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/informatika-mugalimderi.html',
-        icon: 'i-code',
-        title: { ky: 'Информатика', ru: 'Информатика' },
-        name: {
-          ky: 'Информатиканы окутуунун теориясы жана методикасы',
-          ru: 'Теория и методика преподавания информатики',
-        },
-        lead: {
-          ky: 'Алгоритм, программалоо жана санариптик сабаттуулукту окутууга багытталган курс. Python практикуму жана компьютерсиз көнүгүүлөр камтылган.',
-          ru: 'Курс о преподавании алгоритмов, программирования и цифровой грамотности. Включён практикум по Python и задания без компьютера.',
-        },
-        features: {
-          ky: ['6 модуль', 'Методика боюнча 14 сабак', 'Python практикуму', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
-          ru: ['6 модулей', '14 уроков методики', 'Практикум по Python', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
-        },
-      },
-      {
-        id: 'fizika',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/fizika-mugalimderi.html',
-        icon: 'i-atom',
-        title: { ky: 'Физика', ru: 'Физика' },
-        lead: {
-          ky: 'Физика мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей физики.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      {
-        id: 'chemistry',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/himiya-mugalimderi.html',
-        icon: 'i-atom',
-        title: { ky: 'Химия', ru: 'Химия' },
-        lead: {
-          ky: 'Химия мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей химии.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      { id: 'biology', icon: 'i-atom', title: { ky: 'Биология', ru: 'Биология' } },
-      {
-        id: 'geography',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/geografiya-mugalimderi.html',
-        icon: 'i-pin',
-        title: { ky: 'География', ru: 'География' },
-        lead: {
-          ky: 'География мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей географии.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-    ],
-  },
-  {
-    id: 'arts',
-    icon: 'i-palette',
-    title: { ky: 'Искусство жана дене тарбия', ru: 'Искусство и физическая культура' },
-    lead: {
-      ky: 'Дене тарбия, сүрөт искусство жана технология, музыка жана аскерге чейинки даярдык боюнча курстар.',
-      ru: 'Курсы по физической культуре, изобразительному искусству и технологии, музыке и допризывной подготовке.',
-    },
-    courses: [
-      {
-        id: 'denetarbiya',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/dene-tarbiya-mugalimderi.html',
-        icon: 'i-ball',
-        title: { ky: 'Дене тарбия', ru: 'Физическая культура' },
-        lead: {
-          ky: 'Дене тарбия мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей физической культуры.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      {
-        id: 'surot',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/surot-iskusstvo-tehnologiya-mugalimderi.html',
-        icon: 'i-palette',
-        title: { ky: 'Сүрөт искусство жана технология', ru: 'Изобразительное искусство и технология' },
-        name: {
-          ky: 'Сүрөт искусство жана технологияны окутуунун теориясы жана методикасы',
-          ru: 'Теория и методика преподавания изобразительного искусства и технологии',
-        },
-        lead: {
-          ky: 'Түстөн оймого, долбоордон баалоого чейин. Мектеп сабагында колдонууга даяр схемаларды карап, тапшырмаларды аткарыңыз.',
-          ru: 'От цвета к орнаменту, от проекта к оцениванию. Смотрите схемы, которые можно применить на уроке, и выполняйте задания.',
-        },
-        features: {
-          ky: ['6 модуль', 'Методика боюнча 6 сабак', 'Түс жана композиция', 'Тесттер жана практикалык иштер', 'Каттоо жана ырастоо', 'Сертификат'],
-          ru: ['6 модулей', '6 уроков методики', 'Цвет и композиция', 'Тесты и практические работы', 'Регистрация и подтверждение', 'Сертификат'],
-        },
-      },
-      {
-        id: 'muzyka',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/muzyka-mugalimderi.html',
-        icon: 'i-music',
-        title: { ky: 'Музыка', ru: 'Музыка' },
-        lead: {
-          ky: 'Музыка мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей музыки.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      { id: 'pre-military', icon: 'i-grad', title: { ky: 'Аскерге чейинки даярдык', ru: 'Допризывная подготовка' } },
-    ],
-  },
-  {
-    id: 'primary',
-    icon: 'i-abc',
-    title: { ky: 'Башталгыч класстар жана бала бакча', ru: 'Начальные классы и детский сад' },
-    lead: {
-      ky: 'Башталгыч класс мугалимдери жана бала бакча тарбиячылары үчүн курстар.',
-      ru: 'Курсы для учителей начальных классов и воспитателей детских садов.',
-    },
-    courses: [
-      {
-        id: 'bashtalgyych',
-        href: 'https://zhyldyzbek.github.io/chuy-bilim-beruu/bashtalgych-klass-mugalimderi.html',
-        icon: 'i-abc',
-        title: { ky: 'Башталгыч класс мугалимдери үчүн курс', ru: 'Курс для учителей начальных классов' },
-        lead: {
-          ky: 'Башталгыч класс мугалимдеринин квалификациясын жогорулатуу курсу.',
-          ru: 'Курс повышения квалификации для учителей начальных классов.',
-        },
-        features: {
-          ky: ['6 модуль', 'Лекциялар', 'Практикалык иштер жана тесттер'],
-          ru: ['6 модулей', 'Лекции', 'Практические работы и тесты'],
-        },
-      },
-      { id: 'preschool', icon: 'i-people', title: { ky: 'Бала бакча тарбиячылары', ru: 'Воспитатели детских садов' } },
-    ],
-  },
-  {
-    id: 'support',
-    icon: 'i-people',
-    title: { ky: 'Инклюзия жана китепкана', ru: 'Инклюзия и библиотека' },
-    lead: {
-      ky: 'Инклюзивдик билим берүү жана мектеп китепканалары боюнча курстар.',
-      ru: 'Курсы по инклюзивному образованию и школьным библиотекам.',
-    },
-    courses: [
-      { id: 'inclusion', icon: 'i-people', title: { ky: 'Инклюзивдик билим берүү', ru: 'Инклюзивное образование' } },
-      { id: 'libraries', icon: 'i-book', title: { ky: 'Китепкана башчылары', ru: 'Заведующие библиотеками' } },
-    ],
-  },
-];
-
+const instituteDepartments = window.CHYI_DEPARTMENTS;
 const coursesById = new Map(instituteDepartments.flatMap((dept) => dept.courses.map((course) => [course.id, course])));
 const reformGrades = [
   {
@@ -942,6 +649,11 @@ function applyLanguage(nextLanguage) {
   renderTrainingOverview();
   if (schoolDialog.open) renderDistrictDialog();
   if (dialog.open) renderSearch();
+  for (const link of document.querySelectorAll('a[href]')) {
+    const raw = link.getAttribute('href');
+    if (!raw || !/^(cabinet|verify)\.html(?:[?#]|$)/.test(raw)) continue;
+    link.setAttribute('href', localizedHref(raw));
+  }
 }
 
 function svgElement(tag, attributes) {
@@ -1161,6 +873,15 @@ function openDistrictDialog(opener, view) {
   schoolDialog.showModal();
 }
 
+function localizedHref(href) {
+  if (typeof href !== 'string' || href.startsWith('#') || /^https?:/i.test(href)) return href;
+  if (!/^(cabinet|verify)\.html(?:[?#]|$)/.test(href)) return href;
+  const url = new URL(href, location.href);
+  if (language === 'ru') url.searchParams.set('lang', 'ru');
+  else url.searchParams.delete('lang');
+  return `${url.pathname.split('/').pop()}${url.search}${url.hash}`;
+}
+
 function renderSearch() {
   const query = normalize(searchInput.value);
   const strings = translations[language];
@@ -1182,7 +903,7 @@ function renderSearch() {
   searchResults.replaceChildren(...results.map(({ text, href, district }) => {
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.href = href;
+    link.href = localizedHref(href);
     link.textContent = text;
     if (district) link.dataset.district = district;
     item.append(link);

@@ -1,0 +1,646 @@
+// Shared language, storage, and certificate payload helpers for cabinet.html and verify.html.
+(function () {
+  const TEXT = {
+    skip: { ky: 'Негизги мазмунга өтүү', ru: 'Перейти к основному содержанию' },
+    address: { ky: 'Дарек', ru: 'Адрес' },
+    ministry: { ky: 'КР Агартуу министрлиги', ru: 'Министерство просвещения КР' },
+    brand: { ky: 'Чүй облустук\nбилим берүү институту', ru: 'Чуйский областной\nинститут образования' },
+    brandName: { ky: 'Чүй облустук билим берүү институту', ru: 'Чуйский областной институт образования' },
+    mainNav: { ky: 'Башкы меню', ru: 'Главное меню' },
+    home: { ky: 'Башкы бет', ru: 'Главная' },
+    myCourses: { ky: 'Менин курстарым', ru: 'Мои курсы' },
+    verifyCert: { ky: 'Сертификатты текшерүү', ru: 'Проверка сертификата' },
+    language: { ky: 'Сайттын тили', ru: 'Язык сайта' },
+    menuOpen: { ky: 'Менюну ачуу', ru: 'Открыть меню' },
+    menuClose: { ky: 'Менюну жабуу', ru: 'Закрыть меню' },
+    footerName: { ky: '© 2026 Чүй облустук билим берүү институту', ru: '© 2026 Чуйский областной институт образования' },
+    forTeachers: { ky: 'Педагогдорго', ru: 'Педагогам' },
+    backHome: { ky: 'Башкы бетке кайтуу', ru: 'На главную' },
+    choose: { ky: 'Тандаңыз', ru: 'Выберите' },
+    pageTitle: { ky: 'Чүй облустук билим берүү институту', ru: 'Чуйский областной институт образования' },
+    pageDescription: { ky: '', ru: '' },
+    cabinetEyebrow: { ky: 'Педагогдор үчүн', ru: 'Для педагогов' },
+    cabinetTitle: { ky: 'Менин курстарым', ru: 'Мои курсы' },
+    cabinetLead: {
+      ky: 'Профилиңизди толтуруп, 15 курстун ичинен сабакка өтүңүз жана аяктаган курсуңуздун сертификатын ушул жерден алыңыз.',
+      ru: 'Заполните профиль, откройте любой из 15 курсов и оформите сертификат завершённого курса здесь.',
+    },
+    profileTitle: { ky: 'АИС «Мугалим» профили', ru: 'Профиль АИС «Мугалим»' },
+    aisNote: {
+      ky: 'Профиль ушул түзмөктө сакталат. Борбордук булут шайкештирүүсү жана АИС «Мугалим» менен байланыш кийинки этапта кошулат.',
+      ru: 'Профиль сохраняется на этом устройстве. Центральная облачная синхронизация и интеграция с АИС «Мугалим» будут подключены на следующем этапе.',
+    },
+    fullName: { ky: 'Ф.И.О. (Толук аты-жөнү)', ru: 'Ф.И.О.' },
+    district: { ky: 'Район / Шаар', ru: 'Район / Город' },
+    school: { ky: 'Мектептин аталышы', ru: 'Название школы' },
+    subject: { ky: 'Предмет', ru: 'Предмет' },
+    email: { ky: 'Email', ru: 'Email' },
+    saveProfile: { ky: 'Сактоо', ru: 'Сохранить' },
+    saved: { ky: 'Профиль ушул түзмөккө сакталды.', ru: 'Профиль сохранён на этом устройстве.' },
+    profileInvalid: {
+      ky: 'Аты-жөнүн, районду, мектепти жана предметти толтуруңуз.',
+      ru: 'Заполните Ф.И.О., район, школу и предмет.',
+    },
+    catalogTitle: { ky: 'Курстар', ru: 'Курсы' },
+    catalogLead: {
+      ky: 'Бардык ачык курстар ушул тизмеде. Ар бирин ачып, абалын белгилеңиз: баштай элек, окуп жатам же аяктадым.',
+      ru: 'Здесь все открытые курсы. Откройте любой и отметьте статус: не начат, изучаю или завершён.',
+    },
+    courseCount: { ky: 'Ачык курстар', ru: 'Открытые курсы' },
+    openCourse: { ky: 'Курсту ачуу', ru: 'Открыть курс' },
+    statusLabel: { ky: 'Абалы', ru: 'Статус' },
+    statusNotStarted: { ky: 'Баштай элек', ru: 'Не начат' },
+    statusInProgress: { ky: 'Окуп жатам', ru: 'Изучаю' },
+    statusCompleted: { ky: 'Аяктадым', ru: 'Завершён' },
+    certIdLabel: { ky: 'Сертификат №', ru: 'Сертификат №' },
+    showCert: { ky: 'Сертификат', ru: 'Сертификат' },
+    certHeading: { ky: 'СЕРТИФИКАТ', ru: 'СЕРТИФИКАТ' },
+    certSubtitle: { ky: 'Квалификацияны жогорулатуу', ru: 'Повышение квалификации' },
+    certAwarded: { ky: 'ыйгарылды', ru: 'выдан' },
+    certPreviewNote: {
+      ky: 'Бул алдын ала көрүнүш. Номер жана QR курс «Аяктадым» деп белгиленгенде чыгат.',
+      ru: 'Это предварительный просмотр. Номер и QR появятся, когда курс отмечен как «Завершён».',
+    },
+    printCert: { ky: 'Басып чыгаруу / PDF', ru: 'Печать / PDF' },
+    exportTitle: { ky: 'Excel / CSV', ru: 'Excel / CSV' },
+    exportLead: {
+      ky: 'Профиль жана белгиленген курстар райондук отчёт үчүн CSV файлына жазылат. Excel кыргыз тамгаларын туура ачсын үчүн файл UTF-8 BOM менен сакталат.',
+      ru: 'Профиль и отмеченные курсы выгружаются в CSV для районного отчёта. Файл сохраняется в UTF-8 с BOM, чтобы Excel открыл кыргызские буквы без ошибок.',
+    },
+    exportButton: { ky: 'Excel / CSV жүктөө', ru: 'Скачать Excel / CSV' },
+    importLabel: { ky: 'Тизмени импорттоо', ru: 'Импорт списка' },
+    importNote: {
+      ky: 'Ошол эле тилкелер менен CSV жүктөсөңүз, саптар кийинки экспортко кошулат. Бул да ушул түзмөктө гана сакталат.',
+      ru: 'Загрузите CSV с теми же столбцами — строки войдут в следующий экспорт. Список тоже хранится только на этом устройстве.',
+    },
+    imported: { ky: 'Импорттолгон саптар', ru: 'Импортировано строк' },
+    importError: {
+      ky: 'Файлдын тилкелери таанылган жок. Башында Ф.И.О., Район, Мектеп, Предмет, Email, Курс, Статус, Сертификат №, Күнү болушу керек.',
+      ru: 'Столбцы файла не распознаны. В первой строке нужны: Ф.И.О., Район, Мектеп, Предмет, Email, Курс, Статус, Сертификат №, Күнү.',
+    },
+    issuedOn: { ky: 'Берилген күнү', ru: 'Дата выдачи' },
+    qrCaption: { ky: 'Текшерүү үчүн QR', ru: 'QR для проверки' },
+    verifyEyebrow: { ky: 'Расмий текшерүү', ru: 'Официальная проверка' },
+    verifyTitle: { ky: 'Сертификатты текшерүү', ru: 'Проверка сертификата' },
+    verifyLead: {
+      ky: 'Сертификаттагы QR-кодду сканерлеңиз же номерди кол менен жазыңыз. Реестр бош болсо, QR маалыматы өзүнчө көрсөтүлөт.',
+      ru: 'Отсканируйте QR-код на сертификате или введите номер вручную. Пока реестр пуст, данные QR показываются отдельно.',
+    },
+    idLabel: { ky: 'Сертификаттын номери', ru: 'Номер сертификата' },
+    idPlaceholder: { ky: 'Мисалы, CHYI-2026-TARYH-AB12', ru: 'Например, CHYI-2026-TARYH-AB12' },
+    checkButton: { ky: 'Текшерүү', ru: 'Проверить' },
+    resultRegistry: { ky: 'Расмий реестрде тастыкталды', ru: 'Подтверждён в реестре' },
+    resultQr: { ky: 'QR-маалымат окулду (реестрге кошула элек)', ru: 'Данные QR прочитаны (ожидает внесения в реестр)' },
+    resultMissing: { ky: 'Табылган жок', ru: 'Сертификат не найден' },
+    resultEnter: { ky: 'Номерди жазыңыз.', ru: 'Введите номер.' },
+    hintRegistry: {
+      ky: 'Бул номер расмий реестрден же текшерүү кызматынан табылды.',
+      ru: 'Этот номер найден в официальном реестре или в службе проверки.',
+    },
+    hintQr: {
+      ky: 'QR ичиндеги маалымат окулду жана түзүлүшү текшерилди. Сертификат борбордук реестрге азырынча киргизиле элек. Google Sheets менен шайкештирүү кийинки этапта кошулат.',
+      ru: 'Данные внутри QR прочитаны и их структура проверена. Сертификат пока не внесён в центральный реестр. Синхронизация с Google Sheets будет подключена на следующем этапе.',
+    },
+    hintMissing: {
+      ky: 'Мындай номер реестрде жок жана QR маалыматы да тастыкталган жок. Номерди кайра текшериңиз.',
+      ru: 'Такого номера нет в реестре, и данные QR тоже не подтверждены. Проверьте номер ещё раз.',
+    },
+    fieldName: { ky: 'Аты-жөнү', ru: 'Ф.И.О.' },
+    fieldCourse: { ky: 'Курс', ru: 'Курс' },
+    fieldDistrict: { ky: 'Район', ru: 'Район' },
+    fieldSchool: { ky: 'Мектеп', ru: 'Школа' },
+    fieldSubject: { ky: 'Предмет', ru: 'Предмет' },
+    fieldEmail: { ky: 'Email', ru: 'Email' },
+    fieldIssued: { ky: 'Күнү', ru: 'Дата' },
+    fieldId: { ky: 'Сертификат №', ru: 'Сертификат №' },
+    toCabinet: { ky: 'Менин курстарым', ru: 'Мои курсы' },
+  };
+
+  const DISTRICTS = [
+    { id: 'alamudun', ky: 'Аламүдүн', ru: 'Аламудунский район' },
+    { id: 'jaiyl', ky: 'Жайыл', ru: 'Жайылский район' },
+    { id: 'kemin', ky: 'Кемин', ru: 'Кеминский район' },
+    { id: 'moscow', ky: 'Москва', ru: 'Московский район' },
+    { id: 'panfilov', ky: 'Панфилов', ru: 'Панфиловский район' },
+    { id: 'sokuluk', ky: 'Сокулук', ru: 'Сокулукский район' },
+    { id: 'chui', ky: 'Чүй', ru: 'Чуйский район' },
+    { id: 'ysyk-ata', ky: 'Ысык-Ата', ru: 'Ысык-Атинский район' },
+    { id: 'tokmok', ky: 'Токмок ш.', ru: 'г. Токмок' },
+    { id: 'bishkek', ky: 'Бишкек ш.', ru: 'г. Бишкек' },
+    { id: 'other', ky: 'Башка аймак', ru: 'Другой регион' },
+  ];
+
+  const MONTHS = {
+    ky: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+    ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+  };
+
+  const PROFILE_KEY = 'chyi_teacher_profile_v1';
+  const PROGRESS_KEY = 'chyi_course_progress_v1';
+  const BATCH_KEY = 'chyi_report_batch_v1';
+  const CSV_HEADERS = ['Ф.И.О.', 'Район', 'Мектеп', 'Предмет', 'Email', 'Курс', 'Статус', 'Сертификат №', 'Күнү'];
+  const SHA_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+
+  let language = 'ky';
+  const nav = document.querySelector('.main-nav');
+  const menuButton = document.querySelector('.menu-toggle');
+
+  function t(key) {
+    const entry = TEXT[key];
+    if (!entry) return '';
+    return entry[language] || entry.ky || '';
+  }
+
+  function withLang(base) {
+    const hashAt = base.indexOf('#');
+    const hash = hashAt >= 0 ? base.slice(hashAt) : '';
+    const path = hashAt >= 0 ? base.slice(0, hashAt) : base;
+    const [file, query = ''] = path.split('?');
+    const params = new URLSearchParams(query);
+    if (language === 'ru') params.set('lang', 'ru');
+    else params.delete('lang');
+    const qs = params.toString();
+    return `${file}${qs ? `?${qs}` : ''}${hash}`;
+  }
+
+  function updateMenu(open) {
+    if (!nav || !menuButton) return;
+    nav.dataset.open = String(open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', t(open ? 'menuClose' : 'menuOpen'));
+    const use = menuButton.querySelector('use');
+    if (use) use.setAttribute('href', open ? '#i-close' : '#i-menu');
+  }
+
+  function applyLanguage(next) {
+    language = next === 'ru' ? 'ru' : 'ky';
+    if (document.body.dataset.pageTitleKy) {
+      TEXT.pageTitle = { ky: document.body.dataset.pageTitleKy, ru: document.body.dataset.pageTitleRu || document.body.dataset.pageTitleKy };
+    }
+    if (document.body.dataset.pageDescriptionKy) {
+      TEXT.pageDescription = {
+        ky: document.body.dataset.pageDescriptionKy,
+        ru: document.body.dataset.pageDescriptionRu || document.body.dataset.pageDescriptionKy,
+      };
+    }
+    document.documentElement.lang = language;
+    for (const element of document.querySelectorAll('[data-t]')) {
+      const value = t(element.dataset.t);
+      if (!value) continue;
+      if (element.tagName === 'META') {
+        element.setAttribute('content', value);
+        continue;
+      }
+      const lines = value.split('\n');
+      element.replaceChildren(lines[0]);
+      for (const line of lines.slice(1)) element.append(document.createElement('br'), line);
+    }
+    for (const element of document.querySelectorAll('[data-label]')) {
+      const value = t(element.dataset.label);
+      if (value) element.setAttribute('aria-label', value);
+    }
+    for (const element of document.querySelectorAll('[data-placeholder]')) {
+      const value = t(element.dataset.placeholder);
+      if (value) element.setAttribute('placeholder', value);
+    }
+    if (TEXT.pageTitle) document.title = t('pageTitle');
+    const description = t('pageDescription');
+    for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+      const meta = document.querySelector(selector);
+      if (meta && description) meta.content = description;
+    }
+    const title = t('pageTitle');
+    for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+      const meta = document.querySelector(selector);
+      if (meta && title) meta.content = title;
+    }
+    const page = location.pathname.split('/').pop() || 'index.html';
+    const share = new URL(`https://chyi-institut.github.io/${page}`);
+    if (language === 'ru') share.searchParams.set('lang', 'ru');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = share.href;
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.href = share.href;
+    const locale = document.querySelector('meta[property="og:locale"]');
+    if (locale) locale.content = language === 'ru' ? 'ru_RU' : 'ky_KG';
+    const alternate = document.querySelector('meta[property="og:locale:alternate"]');
+    if (alternate) alternate.content = language === 'ru' ? 'ky_KG' : 'ru_RU';
+    for (const button of document.querySelectorAll('[data-language]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.language === language));
+    }
+    for (const link of document.querySelectorAll('[data-portal]')) {
+      link.setAttribute('href', withLang(link.dataset.portal));
+    }
+    updateMenu(nav?.dataset.open === 'true');
+    document.dispatchEvent(new CustomEvent('chyi-language'));
+  }
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function loadProfile() {
+    const raw = readJson(PROFILE_KEY, {});
+    return {
+      name: typeof raw.name === 'string' ? raw.name : '',
+      district: typeof raw.district === 'string' ? raw.district : '',
+      school: typeof raw.school === 'string' ? raw.school : '',
+      subject: typeof raw.subject === 'string' ? raw.subject : '',
+      email: typeof raw.email === 'string' ? raw.email : '',
+    };
+  }
+
+  function saveProfile(profile) {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
+      name: profile.name.trim(),
+      district: profile.district,
+      school: profile.school.trim(),
+      subject: profile.subject,
+      email: profile.email.trim(),
+    }));
+  }
+
+  function loadProgress() {
+    const raw = readJson(PROGRESS_KEY, {});
+    return raw && !Array.isArray(raw) ? raw : {};
+  }
+
+  function saveProgress(progress) {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  }
+
+  function loadBatch() {
+    const raw = readJson(BATCH_KEY, []);
+    return Array.isArray(raw) ? raw.filter((row) => Array.isArray(row)) : [];
+  }
+
+  function saveBatch(rows) {
+    localStorage.setItem(BATCH_KEY, JSON.stringify(rows));
+  }
+
+  function departments() {
+    return Array.isArray(window.CHYI_DEPARTMENTS) ? window.CHYI_DEPARTMENTS : [];
+  }
+
+  function liveCourses() {
+    return departments().flatMap((department) => department.courses.filter((course) => course.href));
+  }
+
+  function courseById(id) {
+    for (const department of departments()) {
+      const course = department.courses.find((item) => item.id === id);
+      if (course) return course;
+    }
+    return null;
+  }
+
+  function courseTitle(id) {
+    const course = courseById(id);
+    return course ? course.title[language] : '';
+  }
+
+  function districtLabel(id) {
+    const found = DISTRICTS.find((item) => item.id === id);
+    if (!found) return id || '';
+    return found[language];
+  }
+
+  function formatDate(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!match) return String(iso || '');
+    const month = MONTHS[language][Number(match[2]) - 1];
+    if (!month) return String(iso);
+    const day = Number(match[3]);
+    return language === 'ky' ? `${day}-${month}, ${match[1]}` : `${day} ${month} ${match[1]}`;
+  }
+
+  function todayIso() {
+    const date = new Date();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
+
+  function makeId(courseId) {
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(4);
+    if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(bytes);
+    else bytes.forEach((_, index) => { bytes[index] = Math.floor(Math.random() * 256); });
+    let suffix = '';
+    for (const byte of bytes) suffix += alphabet[byte % alphabet.length];
+    const code = String(courseId || 'COURSE').replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 8) || 'COURSE';
+    return `CHYI-${new Date().getFullYear()}-${code}-${suffix}`;
+  }
+
+  function sha256Hex(message) {
+    const source = typeof message === 'string' ? new TextEncoder().encode(message) : message;
+    const bitLength = source.length * 8;
+    const zeroCount = (64 - ((source.length + 1 + 8) % 64)) % 64;
+    const padded = new Uint8Array(source.length + 1 + zeroCount + 8);
+    padded.set(source);
+    padded[source.length] = 0x80;
+    const view = new DataView(padded.buffer);
+    view.setUint32(padded.length - 8, Math.floor(bitLength / 0x100000000));
+    view.setUint32(padded.length - 4, bitLength >>> 0);
+    const words = new Uint32Array(64);
+    const rotr = (value, bits) => (value >>> bits) | (value << (32 - bits));
+    let a0 = 0x6a09e667;
+    let b0 = 0xbb67ae85;
+    let c0 = 0x3c6ef372;
+    let d0 = 0xa54ff53a;
+    let e0 = 0x510e527f;
+    let f0 = 0x9b05688c;
+    let g0 = 0x1f83d9ab;
+    let h0 = 0x5be0cd19;
+    for (let offset = 0; offset < padded.length; offset += 64) {
+      for (let i = 0; i < 16; i += 1) words[i] = view.getUint32(offset + i * 4);
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = rotr(words[i - 15], 7) ^ rotr(words[i - 15], 18) ^ (words[i - 15] >>> 3);
+        const s1 = rotr(words[i - 2], 17) ^ rotr(words[i - 2], 19) ^ (words[i - 2] >>> 10);
+        words[i] = (words[i - 16] + s0 + words[i - 7] + s1) >>> 0;
+      }
+      let a = a0;
+      let b = b0;
+      let c = c0;
+      let d = d0;
+      let e = e0;
+      let f = f0;
+      let g = g0;
+      let h = h0;
+      for (let i = 0; i < 64; i += 1) {
+        const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = ((e & f) ^ (~e & g)) >>> 0;
+        const temp1 = (h + s1 + ch + SHA_K[i] + words[i]) >>> 0;
+        const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        const temp2 = (s0 + maj) >>> 0;
+        h = g;
+        g = f;
+        f = e;
+        e = (d + temp1) >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = (temp1 + temp2) >>> 0;
+      }
+      a0 = (a0 + a) >>> 0;
+      b0 = (b0 + b) >>> 0;
+      c0 = (c0 + c) >>> 0;
+      d0 = (d0 + d) >>> 0;
+      e0 = (e0 + e) >>> 0;
+      f0 = (f0 + f) >>> 0;
+      g0 = (g0 + g) >>> 0;
+      h0 = (h0 + h) >>> 0;
+    }
+    return [a0, b0, c0, d0, e0, f0, g0, h0].map((value) => value.toString(16).padStart(8, '0')).join('');
+  }
+
+  function canonical(record) {
+    return JSON.stringify({
+      v: 1,
+      id: record.id,
+      n: record.name || '',
+      c: record.courseId || '',
+      y: record.issued || '',
+      r: record.district || '',
+      s: record.school || '',
+      j: record.subject || '',
+      e: record.email || '',
+    });
+  }
+
+  function bytesToBase64Url(bytes) {
+    let binary = '';
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  }
+
+  function base64UrlToBytes(text) {
+    const normalized = String(text).replaceAll('-', '+').replaceAll('_', '/');
+    const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function verifyUrl(record) {
+    const payload = JSON.parse(canonical(record));
+    payload.x = sha256Hex(canonical(record)).slice(0, 16);
+    const data = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+    const params = new URLSearchParams();
+    params.set('id', record.id);
+    params.set('data', data);
+    if (language === 'ru') params.set('lang', 'ru');
+    return `https://chyi-institut.github.io/verify.html?${params.toString()}`;
+  }
+
+  function readPayload(param) {
+    if (!param) return null;
+    try {
+      const json = JSON.parse(new TextDecoder().decode(base64UrlToBytes(param)));
+      if (!json || json.v !== 1 || typeof json.id !== 'string' || typeof json.x !== 'string') return null;
+      const record = {
+        id: json.id.trim(),
+        name: String(json.n || ''),
+        courseId: String(json.c || ''),
+        issued: String(json.y || ''),
+        district: String(json.r || ''),
+        school: String(json.s || ''),
+        subject: String(json.j || ''),
+        email: String(json.e || ''),
+      };
+      if (!/^CHYI-[A-Z0-9-]{4,80}$/i.test(record.id)) return null;
+      const expected = sha256Hex(canonical(record)).slice(0, 16);
+      if (expected !== json.x) return null;
+      return record;
+    } catch {
+      return null;
+    }
+  }
+
+  function sameId(left, right) {
+    return String(left || '').trim().toUpperCase() === String(right || '').trim().toUpperCase();
+  }
+
+  function normalizeRecord(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const id = String(raw.id || raw.certificateId || '').trim();
+    if (!id) return null;
+    return {
+      id,
+      name: String(raw.holder || raw.name || raw.n || ''),
+      courseId: String(raw.courseId || raw.c || ''),
+      issued: String(raw.issued || raw.date || raw.y || ''),
+      district: String(raw.district || raw.r || ''),
+      school: String(raw.school || raw.s || ''),
+      subject: String(raw.subject || raw.j || ''),
+      email: String(raw.email || raw.e || ''),
+    };
+  }
+
+  let registryPromise;
+  function loadRegistry() {
+    if (!registryPromise) {
+      registryPromise = fetch('data/certificates-registry.json', { cache: 'no-store' })
+        .then((response) => {
+          if (!response.ok) throw new Error('registry');
+          return response.json();
+        })
+        .then((body) => {
+          const list = Array.isArray(body) ? body : body.certificates;
+          if (!Array.isArray(list)) return [];
+          return list.map(normalizeRecord).filter(Boolean);
+        });
+    }
+    return registryPromise;
+  }
+
+  async function loadApi(id) {
+    const base = window.CERT_VERIFY_API_URL;
+    if (!base) return null;
+    const endpoint = new URL(base, location.href);
+    endpoint.searchParams.set('id', id);
+    const response = await fetch(endpoint.href, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (body.found === false) return null;
+    return normalizeRecord(body.certificate || body.record || body);
+  }
+
+  function csvCell(value) {
+    const text = String(value ?? '');
+    if (/[",\n\r]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
+    return text;
+  }
+
+  function toCsv(rows) {
+    const lines = [CSV_HEADERS, ...rows].map((row) => row.map(csvCell).join(','));
+    return `\uFEFF${lines.join('\r\n')}\r\n`;
+  }
+
+  function downloadCsv(filename, text) {
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function parseCsv(text) {
+    const source = String(text).replace(/^\uFEFF/, '');
+    const headerLine = source.split(/\r?\n/, 1)[0] || '';
+    const commas = (headerLine.match(/,/g) || []).length;
+    const semis = (headerLine.match(/;/g) || []).length;
+    const delimiter = semis > commas ? ';' : ',';
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let quoted = false;
+    for (let i = 0; i < source.length; i += 1) {
+      const char = source[i];
+      if (quoted) {
+        if (char === '"') {
+          if (source[i + 1] === '"') {
+            cell += '"';
+            i += 1;
+          } else quoted = false;
+        } else cell += char;
+      } else if (char === '"') quoted = true;
+      else if (char === delimiter) {
+        row.push(cell);
+        cell = '';
+      } else if (char === '\n') {
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = '';
+      } else if (char !== '\r') cell += char;
+    }
+    if (cell.length || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows.filter((item) => item.some((value) => String(value).trim() !== ''));
+  }
+
+  if (menuButton && nav) {
+    menuButton.addEventListener('click', () => updateMenu(nav.dataset.open !== 'true'));
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) updateMenu(false);
+    });
+    document.addEventListener('click', (event) => {
+      if (nav.dataset.open === 'true' && !event.target.closest('.main-nav, .menu-toggle')) updateMenu(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && nav.dataset.open === 'true') {
+        updateMenu(false);
+        menuButton.focus();
+      }
+    });
+  }
+
+  for (const button of document.querySelectorAll('[data-language]')) {
+    button.addEventListener('click', () => {
+      applyLanguage(button.dataset.language);
+      const url = new URL(location.href);
+      if (language === 'ru') url.searchParams.set('lang', 'ru');
+      else url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    });
+  }
+
+  const initial = new URL(location.href).searchParams.get('lang');
+  applyLanguage(initial === 'ru' ? 'ru' : 'ky');
+
+  window.CHYI = {
+    t,
+    lang: () => language,
+    districts: DISTRICTS,
+    PROFILE_KEY,
+    CSV_HEADERS,
+    withLang,
+    loadProfile,
+    saveProfile,
+    loadProgress,
+    saveProgress,
+    loadBatch,
+    saveBatch,
+    liveCourses,
+    courseById,
+    courseTitle,
+    districtLabel,
+    formatDate,
+    todayIso,
+    makeId,
+    verifyUrl,
+    readPayload,
+    sameId,
+    loadRegistry,
+    loadApi,
+    toCsv,
+    downloadCsv,
+    parseCsv,
+    sha256Hex,
+  };
+}());
