@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "updated": null,
+  "description": {
+    "ky": "Чүй облустук билим берүү институтунун расмий сертификат реестри. Бул файлга чыныгы берилген сертификаттар гана кошулат. 2-этап туташканда Google Sheets менен шайкештештирилет. Ойлоп чыгарылган мугалимдер жана үлгү сертификаттар жок.",
+    "ru": "Официальный реестр сертификатов Чуйского областного института образования. В файл добавляются только реально выданные сертификаты. После подключения 2-го этапа список синхронизируется с Google Sheets. Выдуманные учителя и образцы сертификатов не включаются."
+  },
+  "apiHook": "Set window.CERT_VERIFY_API_URL before verify.js to look up an id at that endpoint (?id=). A JSON body { \"certificate\": { ...fields } } is treated as a registry confirmation. Leave it unset until the backend exists.",
+  "fields": {
+    "id": "Certificate number, for example CHYI-2026-TARYH-AB12.",
+    "courseId": "Course id from courses.js, for example taryh.",
+    "holder": "Teacher full name.",
+    "district": "District or city.",
+    "school": "School name.",
+    "subject": "Subject.",
+    "email": "Optional email.",
+    "issued": "Issue date, YYYY-MM-DD.",
+    "status": "issued"
+  },
+  "certificates": []
+}

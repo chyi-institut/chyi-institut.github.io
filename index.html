@@ -37,11 +37,12 @@
     });
   </script>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=841a12b3">
+  <link rel="stylesheet" href="styles.css?v=c3portal1">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=df29c246" defer></script>
-  <script src="site.js?v=b74c2a10" defer></script>
+  <script src="courses.js?v=c3portal1" defer></script>
+  <script src="site.js?v=c3portal1" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -78,6 +79,10 @@
     <!-- The previously shared carousel fragment now opens at the page start. -->
     <div class="wrap utility-inner" id="carousel-photos">
       <a class="location-link" href="#address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span data-t="address">Дарек</span></a>
+      <nav class="utility-portal" aria-label="Кабинет жана текшерүү" data-label="portalNav">
+        <a href="cabinet.html" data-t="myCourses">Менин курстарым</a>
+        <a href="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
+      </nav>
       <a class="marked-label" href="https://edu.gov.kg/"><img class="source-mark" src="ministry-logo.svg?v=20bc2d0f" width="32" height="30" alt=""><span data-t="ministry">КР Агартуу министрлиги</span></a>
     </div>
   </div>
@@ -95,6 +100,8 @@
         <a href="#news" data-t="news">Жаңылыктар</a>
         <a href="#about" data-t="about">Институт жөнүндө</a>
         <a href="#contact" data-t="contact">Байланыш</a>
+        <a class="nav-portal" href="cabinet.html" data-t="myCourses">Менин курстарым</a>
+        <a class="nav-portal" href="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button search-open" type="button" aria-label="Сайттан издөө" data-label="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -243,6 +250,14 @@
         <a class="quick-card" href="#textbooks">
           <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
           <span><strong data-t="textbooks">Электрондук китептер</strong><small data-t="quickBooks">Окуу китептери жана колдонмолор</small></span>
+        </a>
+        <a class="quick-card" href="cabinet.html">
+          <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg></span>
+          <span><strong data-t="myCourses">Менин курстарым</strong><small data-t="myCoursesLead">Профиль, курстар жана сертификат</small></span>
+        </a>
+        <a class="quick-card" href="verify.html">
+          <span class="icon-tile alt"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+          <span><strong data-t="verifyCert">Сертификатты текшерүү</strong><small data-t="verifyCertLead">Номер же QR-код боюнча</small></span>
         </a>
       </div>
     </section>
@@ -394,6 +409,8 @@
         </div>
         <div>
           <h2 data-t="forTeachers">Педагогдорго</h2>
+          <a class="marked-label" href="cabinet.html"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg><span data-t="myCourses">Менин курстарым</span></a>
+          <a class="marked-label" href="verify.html"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span data-t="verifyCert">Сертификатты текшерүү</span></a>
           <a class="marked-label" href="#online-courses" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog"><svg class="icon" aria-hidden="true"><use href="#i-grad"/></svg><span data-t="onlineCourses">Онлайн курстар</span></a>
           <a class="marked-label" href="#altyn-kazyk"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-t="reformFooter">12 жылдык билим берүү</span></a>
           <a class="marked-label" href="#how-to-study"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="faqTitle">Кантип окуу керек?</span></a>
@@ -442,7 +459,7 @@
       <button class="icon-button privacy-close" type="button" autofocus aria-label="Жабуу" data-label="close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <div class="privacy-body">
-      <p data-t="privacyP1">Бул портал педагогдор үчүн ачык маалыматты жарыялайт: курстар, усулдук материалдар, жаңылыктар, ИСУОнун ачык маалыматынан алынган мектептердин тизмеси жана институттун дареги. Порталда жеке кабинет жок. Тандалган тил барактын дарегинде гана сакталат (?lang=ru).</p>
+      <p data-t="privacyP1">Бул портал педагогдор үчүн ачык маалыматты жарыялайт: курстар, усулдук материалдар, жаңылыктар, ИСУОнун ачык маалыматынан алынган мектептердин тизмеси жана институттун дареги. «Менин курстарым» барагындагы аты-жөн, мектеп жана курс абалы ушул түзмөктө гана сакталат жана борбордук кызматка жөнөтүлбөйт. Тандалган тил барактын дарегинде гана сакталат (?lang=ru).</p>
       <p data-t="privacyP2">Курска катталуу, сыр сөз жана окуу жыйынтыгы курс барактарында иштетилет. Бул портал сыр сөздөрдү албайт жана сатпайт. Порталдын барактарында жарнама эсептегичтери жок.</p>
       <p data-t="privacyP3">Карта Google кызматы аркылуу көрсөтүлөт. Маршрут шилтемелери Google Карталарды жана 2ГИСти ачат. Министрликтин сайты, «Кутбилим» гезити, электрондук китептер жана мектептердин барактары өз эрежелери менен ачылат. Бул кызматтар өздөрүнүн cookie файлдарын колдонушу мүмкүн.</p>
       <p class="privacy-links">
