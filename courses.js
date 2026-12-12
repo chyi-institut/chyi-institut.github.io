@@ -379,3 +379,14 @@ window.CHYI_DEPARTMENTS = [
     ],
   },
 ];
+
+// Auto-load the free local bilingual FAQ assistant on portal pages in browsers.
+(function (global) {
+  if (typeof document === 'undefined' || !document.createElement) return;
+  if (global.CHYI_FAQ_API || document.getElementById('chyiFaqScript')) return;
+  var s = document.createElement('script');
+  s.id = 'chyiFaqScript';
+  s.src = 'courses/shared/faq-assistant.js';
+  s.async = true;
+  (document.head || document.body || document.documentElement).appendChild(s);
+})(typeof window !== 'undefined' ? window : globalThis);
