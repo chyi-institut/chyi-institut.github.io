@@ -22,11 +22,11 @@
   <link rel="canonical" href="https://chyi-institut.github.io/cabinet.html">
   <title>Менин курстарым · Чүй облустук билим берүү институту</title>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
-  <link rel="stylesheet" href="styles.css?v=c3portal1">
+  <link rel="stylesheet" href="styles.css?v=20261213cert">
   <script src="courses.js?v=20261212" defer></script>
   <script src="qr.js?v=c3portal1" defer></script>
-  <script src="portal.js?v=20261213pin" defer></script>
-  <script src="cabinet.js?v=20261213pin" defer></script>
+  <script src="portal.js?v=20261213cert" defer></script>
+  <script src="cabinet.js?v=20261213cert" defer></script>
 </head>
 <body class="portal-page" data-page-title-ky="Менин курстарым · Чүй облустук билим берүү институту" data-page-title-ru="Мои курсы · Чуйский областной институт образования" data-page-description-ky="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат." data-page-description-ru="Личный кабинет учителя: профиль АИС «Мугалим», 20 курсов и сертификат.">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -101,24 +101,53 @@
     </section>
     <section class="wrap portal-section" id="certificate" hidden aria-labelledby="certificate-title">
       <article class="certificate">
-        <div class="certificate-sheet">
-          <header class="certificate-brand">
-            <img src="institute-logo.jpg?v=067db548" alt="" width="56" height="56">
-            <p data-t="brandName">Чүй облустук билим берүү институту</p>
-          </header>
-          <p class="certificate-kicker" data-t="certSubtitle">Квалификацияны жогорулатуу</p>
-          <h2 id="certificate-title" data-t="certHeading">СЕРТИФИКАТ</h2>
-          <p class="certificate-name" data-cert="name"></p>
-          <p class="certificate-awarded"><span data-t="certAwarded">ыйгарылды</span></p>
-          <p class="certificate-course" data-cert="course"></p>
-          <p class="certificate-meta" data-cert="meta"></p>
-          <div class="certificate-foot">
-            <p><span data-t="issuedOn">Берилген күнү</span> <strong data-cert="date"></strong></p>
-            <p><span data-t="certIdLabel">Сертификат №</span> <strong data-cert="id"></strong></p>
-            <a id="certificate-qr" class="qr-link">
-              <span class="visually-hidden" data-t="qrCaption">Текшерүү үчүн QR</span>
-              <span class="qr-frame"></span>
-            </a>
+        <div class="cert-sheet">
+          <div class="cert-canvas">
+            <img class="cert-frame" src="certificate-frame.svg?v=20261213c" alt="" aria-hidden="true">
+            <div class="cert-logos">
+              <img class="cert-logo cert-logo-institute" src="institute-logo.jpg?v=067db548" alt="" width="140" height="140">
+              <img class="cert-logo cert-logo-emblem" src="kyrgyzstan-emblem.png?v=20261213c" alt="" width="150" height="150">
+              <img class="cert-logo cert-logo-ministry" src="ministry-logo.svg?v=20bc2d0f" alt="" width="148" height="140">
+            </div>
+            <p class="cert-org" data-t="certMinistry">КЫРГЫЗ РЕСПУБЛИКАСЫНЫН АГАРТУУ МИНИСТРЛИГИ</p>
+            <p class="cert-org" data-t="certInstitute">ЧҮЙ ОБЛУСТУК БИЛИМ БЕРҮҮ ИНСТИТУТУ</p>
+            <h2 id="certificate-title" class="cert-title" data-t="certHeading">СЕРТИФИКАТ</h2>
+            <div class="cert-divider" aria-hidden="true">
+              <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><g fill="none" stroke="#c89b3c" stroke-linecap="round"><path d="M0 20H400M600 20H1000" stroke-width="2"/><path d="M0 26H380M620 26H1000" stroke-width=".8"/></g></svg>
+              <svg class="cert-filigree" viewBox="0 0 200 40"><g fill="none" stroke="#b4842c" stroke-width="2" stroke-linecap="round"><path d="M100 6 L112 20 L100 34 L88 20Z" fill="#c89b3c"/><path d="M88 20 C76 4 58 4 54 16 C51 26 62 30 68 23 C72 18 66 13 62 17"/><path d="M112 20 C124 4 142 4 146 16 C149 26 138 30 132 23 C128 18 134 13 138 17"/><path d="M88 20 C76 36 50 36 36 26 C26 19 14 20 4 20"/><path d="M112 20 C124 36 150 36 164 26 C174 19 186 20 196 20"/><circle cx="100" cy="20" r="3" fill="#fdfaf2"/></g></svg>
+            </div>
+            <div class="cert-body">
+              <p class="cert-name" data-cert="name"></p>
+              <p class="cert-lead" data-cert="lead"></p>
+              <p class="cert-course" data-cert="course"></p>
+              <p class="cert-text" data-cert="text"></p>
+            </div>
+            <div class="cert-footer">
+              <div class="cert-director">
+                <p data-t="certDirector">Директор</p>
+                <p data-cert="director">Султанов Р. К.</p>
+              </div>
+              <div class="cert-stamp" aria-hidden="true">
+                <svg class="cert-seal" viewBox="0 0 120 120">
+                  <defs><path id="seal-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>
+                  <g fill="none" stroke="#1e4fa3"><circle cx="60" cy="60" r="56" stroke-width="2.6"/><circle cx="60" cy="60" r="52" stroke-width=".9"/><circle cx="60" cy="60" r="35" stroke-width="1.4"/><circle cx="60" cy="60" r="31.5" stroke-width=".6"/></g>
+                  <text fill="#1e4fa3" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" font-size="7.6" letter-spacing=".2"><textPath href="#seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">ЧҮЙ ОБЛУСТУК БИЛИМ БЕРҮҮ ИНСТИТУТУ ★ КЫРГЫЗ РЕСПУБЛИКАСЫ ★</textPath></text>
+                  <g fill="#1e4fa3" font-family="Arial, 'Liberation Sans', sans-serif" font-weight="700" text-anchor="middle"><path d="M60 33.5 l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.5 -4.5 2.5 1 -5 -3.7 -3.4 5 -.6Z"/><text x="60" y="62" font-size="11" letter-spacing=".6">ЧОББИ</text><text x="60" y="73" font-size="5.8">ЧҮЙ ОБЛУСУ</text><path d="M44 78 H76" stroke="#1e4fa3" stroke-width=".8"/><path d="M48 82 H72" stroke="#1e4fa3" stroke-width=".5"/></g>
+                </svg>
+                <svg class="cert-signature" viewBox="0 0 160 70"><g fill="none" stroke="#1b3f9a" stroke-linecap="round" stroke-linejoin="round"><path d="M12 50 C16 30 26 12 32 18 C38 24 24 48 30 52 C36 55 42 30 48 30 C53 30 48 46 54 46 C60 46 64 26 70 28 C75 30 68 44 74 44 C82 44 86 22 94 24 C100 26 92 42 100 42 C112 42 122 30 134 26" stroke-width="2.3"/><path d="M6 58 C44 48 96 40 156 20" stroke-width="1.6"/><path d="M118 52 C126 50 134 49 142 50" stroke-width="1.2"/></g></svg>
+              </div>
+              <div class="cert-dates">
+                <p data-cert="start"></p>
+                <p data-cert="date"></p>
+              </div>
+              <div class="cert-reg">
+                <p><span data-t="certRegLabel">Каттоо №</span> <strong data-cert="id"></strong></p>
+                <a id="certificate-qr" class="cert-qr">
+                  <span class="visually-hidden" data-t="qrCaption">Текшерүү үчүн QR</span>
+                  <span class="qr-frame"></span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
         <p class="cert-preview-note" data-cert="note" data-t="certPreviewNote">Бул алдын ала көрүнүш. Номер жана QR курс «Аяктадым» деп белгиленгенде чыгат.</p>

@@ -115,6 +115,28 @@
     }));
   }
 
+  const CERT_PROGRAMS = {
+    'pre-military': { ky: 'Аскерге чейинки даярдык предметин окутуунун теориясы жана методикасы', ru: 'Теория и методика преподавания допризывной подготовки молодёжи' },
+    bashtalgyych: { ky: 'Башталгыч класстарда окутуунун теориясы жана методикасы', ru: 'Теория и методика обучения в начальных классах' },
+    preschool: { ky: 'Мектепке чейинки билим берүүнүн жана тарбиялоонун теориясы жана методикасы', ru: 'Теория и методика дошкольного воспитания и развития детей' },
+    inclusion: { ky: 'Инклюзивдик билим берүүнүн теориясы жана методикасы', ru: 'Теория и методика инклюзивного образования' },
+    libraries: { ky: 'Мектеп китепкана ишинин теориясы, эсеби жана методикасы', ru: 'Теория, учёт и методика работы школьной библиотеки' },
+  };
+
+  function certProgram(course, language) {
+    const preset = CERT_PROGRAMS[course.id];
+    if (preset) return preset[language] || preset.ky;
+    const title = course.title[language] || course.title.ky;
+    return language === 'ru'
+      ? `Теория и методика преподавания предмета „${title}“`
+      : `${title} предметин окутуунун теориясы жана методикасы`;
+  }
+
+  function numericDate(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return match ? `${match[3]}.${match[2]}.${match[1]}` : String(iso || '');
+  }
+
   function renderCertificate() {
     const course = window.CHYI.courseById(selectedCourseId);
     if (!course) {
@@ -130,12 +152,18 @@
     certificate.querySelector('[data-cert="name"]').textContent = profile.name || '—';
     certificate.querySelector('[data-cert="course"]').textContent = course.title[language];
     const maskedPin = window.CHYI.maskPin(profile.pin);
-    certificate.querySelector('[data-cert="meta"]').textContent = [
-      window.CHYI.districtLabel(profile.district),
-      profile.school,
-      maskedPin ? `ПИН: ${maskedPin}` : '',
-    ].filter(Boolean).join(' · ');
-    certificate.querySelector('[data-cert="date"]').textContent = completed ? window.CHYI.formatDate(progress.date) : '';
+    const { t } = window.CHYI;
+    const hours = Number(course.hours) || 72;
+    const program = certProgram(course, language);
+    certificate.querySelector('[data-cert="course"]').textContent = `«${program}»`;
+    const lead = certificate.querySelector('[data-cert="lead"]');
+    lead.textContent = t('certLead');
+    lead.hidden = !lead.textContent;
+    certificate.querySelector('[data-cert="text"]').textContent = t('certText').replace('{hours}', String(hours));
+    certificate.querySelector('[data-cert="director"]').textContent = t('certDirectorName');
+    const startIso = progress.started && progress.started !== progress.date ? progress.started : '';
+    certificate.querySelector('[data-cert="start"]').textContent = completed && startIso ? numericDate(startIso) : '';
+    certificate.querySelector('[data-cert="date"]').textContent = completed ? numericDate(progress.date) : '';
     certificate.querySelector('[data-cert="id"]').textContent = completed ? progress.certificateId : '';
     const note = certificate.querySelector('[data-cert="note"]');
     note.hidden = Boolean(completed);
@@ -228,6 +256,7 @@
       const current = progress[courseId] || {};
       const next = statusButton.dataset.status;
       const record = { ...current, status: next };
+      if (next === 'in_progress' && !record.started) record.started = window.CHYI.todayIso();
       if (next === 'completed') {
         if (!record.certificateId) record.certificateId = window.CHYI.makeId(courseId);
         if (!record.date) record.date = window.CHYI.todayIso();

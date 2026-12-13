@@ -479,17 +479,39 @@ body:has(:is(#school-dialog, #courses-dialog, #search-dialog, #schedule, #privac
 .status-switch button { min-height: 2.45rem; padding: .3rem .7rem; border: 1px solid var(--line-strong); border-radius: .5rem; background: var(--white); font-weight: 680; }
 .status-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
 .tracker-id { color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.certificate { width: min(100%, 52rem); }
-.certificate-sheet { padding: clamp(1rem, 2.5vw, 1.6rem); background: var(--white); border: 8px solid #e7f3fb; outline: 2px solid var(--accent); border-radius: .35rem; }
-.certificate-brand { display: flex; align-items: center; gap: .75rem; color: var(--accent); font-weight: 750; }
-.certificate-brand img { width: 3.2rem; height: 3.2rem; border-radius: 50%; }
-.certificate-kicker { margin-top: 1.1rem; color: var(--accent); font-weight: 750; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
-.certificate-sheet h2 { margin-top: .25rem; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: .12em; line-height: 1; }
-.certificate-name { margin-top: 1rem; font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 760; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.certificate-awarded, .certificate-meta, .certificate-foot { color: var(--body); }
-.certificate-course { margin-top: .35rem; font-size: 1.15rem; font-weight: 720; overflow-wrap: anywhere; }
-.certificate-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1rem; align-items: end; margin-top: 1.2rem; }
-.certificate-foot p { overflow-wrap: anywhere; }
+.certificate { width: min(100%, 60rem); }
+.cert-sheet { position: relative; width: 100%; aspect-ratio: 1414 / 1000; container-type: inline-size; background: #fdfaf2; box-shadow: 0 .6rem 1.8rem rgba(23, 53, 80, .16); overflow: hidden; }
+.cert-canvas { --u: calc(100cqw / 1414); position: absolute; inset: 0; color: #1a2332; font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif; text-align: center; }
+.cert-canvas p { margin: 0; }
+.cert-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cert-logos { position: absolute; top: calc(var(--u) * 76); left: calc(var(--u) * 150); right: calc(var(--u) * 150); height: calc(var(--u) * 150); display: flex; align-items: center; justify-content: space-between; }
+.cert-logo { display: block; height: calc(var(--u) * 140); width: auto; }
+.cert-logo-institute { width: calc(var(--u) * 140); object-fit: cover; border-radius: 50%; transform: scale(1); clip-path: circle(49%); }
+.cert-logo-emblem { height: calc(var(--u) * 150); width: calc(var(--u) * 150); }
+.cert-logo-ministry { width: calc(var(--u) * 148); object-fit: contain; mix-blend-mode: multiply; }
+.cert-org { position: absolute; left: calc(var(--u) * 80); right: calc(var(--u) * 80); font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif; font-weight: 700; font-size: calc(var(--u) * 25); letter-spacing: .04em; line-height: 1.2; color: #1a2332; text-transform: uppercase; }
+.cert-org[data-t="certMinistry"] { top: calc(var(--u) * 238); }
+.cert-org[data-t="certInstitute"] { top: calc(var(--u) * 270); }
+.cert-sheet .cert-title { position: absolute; top: calc(var(--u) * 306); left: 0; right: 0; margin: 0; font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif; font-weight: 700; font-size: calc(var(--u) * 82); line-height: 1; letter-spacing: .08em; color: #0b1f4b; text-indent: .08em; }
+.cert-divider { position: absolute; top: calc(var(--u) * 396); left: 12.5%; right: 12.5%; height: calc(var(--u) * 40); }
+.cert-divider svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cert-divider .cert-filigree { left: 50%; width: calc(var(--u) * 200); transform: translateX(-50%); }
+.cert-body { position: absolute; top: calc(var(--u) * 448); bottom: calc(var(--u) * 222); left: calc(var(--u) * 130); right: calc(var(--u) * 130); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); }
+.cert-name { font-style: italic; font-size: calc(var(--u) * 58); line-height: 1.1; color: #1350a8; overflow-wrap: anywhere; }
+.cert-lead, .cert-text { font-style: italic; font-size: calc(var(--u) * 27); line-height: 1.35; color: #1f2937; max-width: calc(var(--u) * 1000); }
+.cert-course { font-style: italic; font-weight: 700; font-size: calc(var(--u) * 38); line-height: 1.2; color: #111827; overflow-wrap: anywhere; max-width: calc(var(--u) * 1080); }
+.cert-footer { position: absolute; left: calc(var(--u) * 100); right: calc(var(--u) * 100); bottom: calc(var(--u) * 78); height: calc(var(--u) * 136); display: grid; grid-template-columns: 1fr 1.25fr 1fr 1.3fr; align-items: center; font-size: calc(var(--u) * 24); line-height: 1.35; color: #1a2332; }
+.cert-director { text-align: left; }
+.cert-director p:first-child { font-weight: 700; }
+.cert-stamp { position: relative; height: 100%; }
+.cert-seal { position: absolute; left: calc(var(--u) * 10); top: 50%; width: calc(var(--u) * 140); height: calc(var(--u) * 140); transform: translateY(-50%) rotate(-8deg); opacity: .85; }
+.cert-signature { position: absolute; left: calc(var(--u) * 92); top: 50%; width: calc(var(--u) * 170); height: calc(var(--u) * 74); transform: translateY(-62%); opacity: .9; }
+.cert-dates { text-align: center; font-variant-numeric: tabular-nums; }
+.cert-reg { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 18); text-align: right; }
+.cert-reg p { white-space: nowrap; }
+.cert-qr { display: block; width: calc(var(--u) * 124); height: calc(var(--u) * 124); flex: none; background: #fff; padding: calc(var(--u) * 5); border: 1px solid #d9c79b; }
+.cert-qr:not([href]) { border-style: dashed; }
+.cert-qr svg { display: block; width: 100%; height: 100%; }
 .qr-link { grid-column: 2; grid-row: 1 / span 2; display: block; width: 9.5rem; background: var(--white); }
 .qr-link svg { display: block; width: 100%; height: auto; }
 .cert-preview-note { margin-top: .8rem; color: var(--muted); }
@@ -519,11 +541,13 @@ body:has(:is(#school-dialog, #courses-dialog, #search-dialog, #schedule, #privac
 }
 
 @media print {
-  @page { size: A4 landscape; margin: 12mm; }
+  @page { size: A4 landscape; margin: 6mm; }
+  html, body { background: #fff !important; }
   .portal-page .utility, .portal-page .site-header, .portal-page .footer, .portal-page .no-print, .portal-page .cert-preview-note { display: none !important; }
   .portal-page .portal-hero { display: none !important; }
-  .portal-page .portal-section { padding: 0; }
-  .portal-page .certificate-sheet { outline-color: #173550; }
+  .portal-page .portal-main, .portal-page .portal-section, .portal-page .wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; }
+  .portal-page .certificate { width: 279mm; margin: 0 auto; }
+  .portal-page .cert-sheet { width: 279mm; box-shadow: none; break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 @media (prefers-reduced-motion: reduce) {
