@@ -1,16 +1,186 @@
 /**
- * Google Apps Script сервер-база (GitHub Pages chyi-institut.github.io үчүн).
- * Мугалимдердин журналдары, угуучулардын өз алдынча катталуусу, жоктоо, жүктөм жана экзамен баалары
- * бир Google Таблицада сакталат.
+ * Google Apps Script сервер-база (https://chyi-institut.github.io/journal.html үчүн).
+ * Мугалимдердин катталуусу, угуучулардын өз алдынча катталуусу, күнүмдүк жоктоо,
+ * темалар, жүктөм, жыйынтык баалары жана бардык кыймыл-аракеттер (Аракеттер журналы)
+ * Google Таблицага синхрондук түрдө жазылып турат.
  */
 
-const SHEET_TEACHERS = 'Teachers_JSON';
+// Журналдын булут базасы: "Электрондук журнал — База" Google Таблицасы (Drive папкасында).
+// Скрипт таблицага байланган (Extensions → Apps Script) болсо да, өзүнчө (script.google.com) болсо да иштейт.
+const SPREADSHEET_ID = '1fdM1bW8iePDcCww3SDG1DEtqEt1vPCDbVZb4R9qGb7s';
+
+function getDb() {
+  if (SPREADSHEET_ID) {
+    try { return SpreadsheetApp.openById(SPREADSHEET_ID); } catch (err) {}
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+const MAX_JSON_CHUNKS = 8;
+const JSON_CHUNK_SIZE = 45000;
+
 const SHEET_SUMMARY = 'Жалпы_отчет';
+const SHEET_LISTENERS = 'Угуучулар';
+const SHEET_ATTENDANCE = 'Катышуу';
+const SHEET_TOPICS = 'Темалар';
+const SHEET_WORKLOAD = 'Жүктөм';
+const SHEET_ACTIVITY = 'Аракеттер';
+const SHEET_SYNC = 'Синхрондоо (тех.)';
+const LEGACY_SHEET_TEACHERS = 'Teachers_JSON';
+
+const HEADERS = {
+  [SHEET_SUMMARY]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Башталышы', 'Аякташы', 'Абалы', 'Угуучулар', 'Орточо катышуу (%)', 'Жүктөм (саат)', 'Жаңыртылды'],
+  [SHEET_LISTENERS]: ['Катталган убакыт', 'Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Ф.И.О.', 'Телефон', 'Район', 'Мектеп', 'Катышты (+)', 'Жок (ж)', 'Себептүү (с)', 'Катышуу (%)', 'Тест', 'Конспект', 'Жалпы балл', 'Деңгээли'],
+  [SHEET_ATTENDANCE]: ['Күнү', 'Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Ф.И.О.', 'Район', 'Мектеп', 'Белги'],
+  [SHEET_TOPICS]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Күнү', 'Тема', 'Лекция (саат)', 'Практика (саат)', 'Окутуучу', 'Колу'],
+  [SHEET_WORKLOAD]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Лекция (план)', 'Лекция (факт)', 'Практ. (план)', 'Практ. (факт)', 'Жетектөө (план)', 'Жетектөө (факт)', 'Консульт. (план)', 'Консульт. (факт)', 'Жалпы (план)', 'Жалпы (факт)'],
+  [SHEET_ACTIVITY]: ['Убактысы (Бишкек)', 'Аракет', 'Колдонуучу / Мугалим', 'Курс', 'Толук маалымат'],
+  [SHEET_SYNC]: ['username', 'fullName', 'role', 'subjectId', 'updatedAt', 'json', 'json_2', 'json_3', 'json_4', 'json_5', 'json_6', 'json_7', 'json_8'],
+};
+
+const DISTRICTS_MAP = {
+  oktyabr: 'Октябрь (Бишкек)',
+  birinchi_may: 'Биринчи май (Бишкек)',
+  sverdlov: 'Свердлов (Бишкек)',
+  lenin: 'Ленин (Бишкек)',
+  alamudun: 'Аламедин',
+  jaiyl: 'Жайыл',
+  kemin: 'Кемин',
+  moscow: 'Москва',
+  sokuluk: 'Сокулук',
+  chui_tokmok: 'Чүй-Токмок',
+  ysyk_ata: 'Ысык-Ата',
+  panfilov: 'Панфилов',
+};
+
+const SUBJECTS_MAP = {
+  history: 'Тарых',
+  kyrgyz: 'Кыргыз тили жана адабияты',
+  russian: 'Орус тили жана адабияты',
+  foreign: 'Чет тили',
+  math: 'Математика',
+  informatics: 'Информатика',
+  physics: 'Физика',
+  chemistry: 'Химия',
+  biology: 'Биология',
+  geography: 'География',
+  primary: 'Башталгыч класстар',
+  preschool: 'Бала бакча тарбиячылары',
+  pe: 'Дене тарбия',
+  art: 'Сүрөт искусство жана технология',
+  music: 'Музыка',
+  military: 'Аскерге чейинки даярдык',
+  inclusive: 'Инклюзивдик билим берүү',
+  library: 'Китепкана башчылары',
+  admin: 'Мектеп жетекчилери / Администрация',
+  other: 'Санариптештирүү / Башка',
+  all: 'Баары (Админ)',
+};
+
+function nowBishkek() {
+  return Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd HH:mm:ss');
+}
+
+function formatBishkekTs(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return Utilities.formatDate(d, 'Asia/Bishkek', 'yyyy-MM-dd HH:mm:ss');
+  } catch (err) {
+    return String(iso || '');
+  }
+}
+
+function numOrEmpty(val) {
+  if (val === null || val === undefined || String(val).trim() === '') return '';
+  const n = Number(String(val).replace(',', '.'));
+  return isNaN(n) ? '' : n;
+}
+
+function numOrZero(val) {
+  const n = numOrEmpty(val);
+  return n === '' ? 0 : n;
+}
+
+function districtLabel(key) {
+  return DISTRICTS_MAP[key] || key || '';
+}
+
+function subjectLabel(id) {
+  return SUBJECTS_MAP[id] || id || SUBJECTS_MAP.other;
+}
+
+function evalGradeInfo(stu) {
+  const ts = numOrEmpty(stu.testScore);
+  const ls = numOrEmpty(stu.lessonScore);
+  let score = numOrEmpty(stu.totalScore);
+  if (score === '') {
+    if (ts !== '' && ls !== '') score = Math.round(((ts + ls) / 2) * 10) / 10;
+    else if (ts !== '') score = ts;
+    else if (ls !== '') score = ls;
+  }
+  if (score === '') return { score: '', level: '' };
+  if (score >= 85) return { score: score, level: 'эң жакшы' };
+  if (score >= 70) return { score: score, level: 'жакшы' };
+  if (score >= 50) return { score: score, level: 'канаат.' };
+  return { score: score, level: 'начар' };
+}
 
 function getOrCreateSheet(ss, name) {
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
+  ensureHeaderRow(sh, name);
   return sh;
+}
+
+function ensureHeaderRow(sh, name) {
+  const hdr = HEADERS[name];
+  if (!hdr || !hdr.length) return;
+  const needInit = sh.getLastRow() === 0;
+  if (needInit) {
+    sh.appendRow(hdr);
+  } else {
+    const first = sh.getRange(1, 1, 1, hdr.length).getValues()[0];
+    if (first.map(String).join('|') !== hdr.join('|')) {
+      sh.getRange(1, 1, 1, hdr.length).setValues([hdr]);
+    }
+  }
+  try {
+    sh.setFrozenRows(1);
+    const rng = sh.getRange(1, 1, 1, hdr.length);
+    rng.setBackground('#175E96');
+    rng.setFontColor('#FFFFFF');
+    rng.setFontWeight('bold');
+  } catch (err) {}
+}
+
+function writeSheetTable(ss, name, rows) {
+  const sh = getOrCreateSheet(ss, name);
+  const hdr = HEADERS[name];
+  sh.clearContents();
+  sh.getRange(1, 1, 1, hdr.length).setValues([hdr]);
+  if (rows.length > 0) {
+    sh.getRange(2, 1, rows.length, hdr.length).setValues(rows);
+  }
+  try {
+    sh.setFrozenRows(1);
+    const rng = sh.getRange(1, 1, 1, hdr.length);
+    rng.setBackground('#175E96');
+    rng.setFontColor('#FFFFFF');
+    rng.setFontWeight('bold');
+  } catch (err) {}
+}
+
+function appendActivityLog(ss, actionName, actor, courseLabel, details) {
+  const sh = getOrCreateSheet(ss, SHEET_ACTIVITY);
+  sh.appendRow([
+    nowBishkek(),
+    actionName || '',
+    actor || '',
+    courseLabel || '',
+    details || '',
+  ]);
 }
 
 function jsonResponse(obj) {
@@ -19,171 +189,509 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function readAllUsers(ss) {
-  const sh = getOrCreateSheet(ss, SHEET_TEACHERS);
+function readJsonRowsFromSheet(sh, jsonCol) {
+  const out = {};
+  if (!sh) return out;
   const lastRow = sh.getLastRow();
-  const users = {};
-  if (lastRow >= 2) {
-    const values = sh.getRange(2, 1, lastRow - 1, 5).getValues();
-    values.forEach(function (row) {
-      const username = String(row[0] || '').trim();
-      const rawJson = String(row[4] || '');
-      if (!username || !rawJson) return;
-      try { users[username] = JSON.parse(rawJson); } catch (err) {}
+  if (lastRow < 2) return out;
+  // Google Sheets уячасы 50 000 белгиден ашпайт, ошондуктан JSON бир нече мамычага бөлүнүп сакталат.
+  const lastCol = Math.max(jsonCol, Math.min(sh.getLastColumn(), jsonCol + MAX_JSON_CHUNKS - 1));
+  const values = sh.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  values.forEach(function (row) {
+    const username = String(row[0] || '').trim().toLowerCase();
+    let rawJson = '';
+    for (let c = jsonCol - 1; c < lastCol; c += 1) rawJson += String(row[c] || '');
+    if (!username || !rawJson) return;
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (parsed && parsed.username) out[username] = parsed;
+    } catch (err) {}
+  });
+  return out;
+}
+
+function readAllUsers(ss) {
+  const sh = getOrCreateSheet(ss, SHEET_SYNC);
+  const users = readJsonRowsFromSheet(sh, 6);
+  // Read & migrate legacy Teachers_JSON rows if present and not yet in SHEET_SYNC
+  const legacySh = ss.getSheetByName(LEGACY_SHEET_TEACHERS);
+  if (legacySh) {
+    const legacyUsers = readJsonRowsFromSheet(legacySh, 5);
+    let migrated = false;
+    Object.keys(legacyUsers).forEach(function (uname) {
+      if (!users[uname]) {
+        users[uname] = legacyUsers[uname];
+        writeUserRowOnly(ss, legacyUsers[uname]);
+        migrated = true;
+      }
     });
+    if (migrated) refreshAllReports(ss, users);
   }
   return users;
 }
 
-function writeUserRow(ss, teacher) {
-  const sh = getOrCreateSheet(ss, SHEET_TEACHERS);
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(['username', 'fullName', 'role', 'updatedAt', 'json']);
-  }
+function writeUserRowOnly(ss, teacher) {
+  const sh = getOrCreateSheet(ss, SHEET_SYNC);
   const username = String(teacher.username).trim().toLowerCase();
   const lastRow = sh.getLastRow();
   let targetRow = -1;
   if (lastRow >= 2) {
     const usernames = sh.getRange(2, 1, lastRow - 1, 1).getValues();
     for (let i = 0; i < usernames.length; i += 1) {
-      if (String(usernames[i][0]).trim().toLowerCase() === username) {
+      if (String(usernames[i][0] || '').trim().toLowerCase() === username) {
         targetRow = i + 2;
         break;
       }
     }
   }
-  const row = [username, teacher.fullName || '', teacher.role || 'teacher', teacher.updatedAt || new Date().toISOString(), JSON.stringify(teacher)];
-  if (targetRow > 0) sh.getRange(targetRow, 1, 1, 5).setValues([row]);
+  const subj = teacher.subjectId || (teacher.role === 'admin' ? 'all' : 'other');
+  const json = JSON.stringify(teacher);
+  if (json.length > JSON_CHUNK_SIZE * MAX_JSON_CHUNKS) throw new Error('Журналдын көлөмү өтө чоң');
+  const row = [
+    username,
+    teacher.fullName || '',
+    teacher.role || 'teacher',
+    subj,
+    teacher.updatedAt || new Date().toISOString(),
+  ];
+  for (let i = 0; i < MAX_JSON_CHUNKS; i += 1) row.push(json.slice(i * JSON_CHUNK_SIZE, (i + 1) * JSON_CHUNK_SIZE));
+  const width = 5 + MAX_JSON_CHUNKS;
+  if (targetRow > 0) sh.getRange(targetRow, 1, 1, width).setValues([row]);
   else sh.appendRow(row);
-  refreshSummarySheet(ss, sh);
+}
+
+function courseSubjectId(user, course) {
+  if (course && course.subjectId) return course.subjectId;
+  if (course && course.subject) return course.subject;
+  if (user && user.subjectId && user.subjectId !== 'all') return user.subjectId;
+  if (user && user.subject && user.subject !== 'all') return user.subject;
+  return 'other';
+}
+
+function refreshAllReports(ss, users) {
+  const summaryRows = [];
+  const listenerRows = [];
+  const attendanceRows = [];
+  const topicRows = [];
+  const workloadRows = [];
+
+  Object.keys(users).sort().forEach(function (uname) {
+    const t = users[uname];
+    (t.courses || []).forEach(function (c) {
+      const subjId = courseSubjectId(t, c);
+      const subjText = subjectLabel(subjId);
+      const curator = c.curator || t.fullName || uname;
+      const tabName = c.tabName || '1 курс';
+      const title = c.courseTitle || '';
+      const statusText = c.status === 'completed' ? 'Аяктады' : 'Ачык';
+      const listeners = c.listeners || [];
+      const dates = c.dates || [];
+
+      let coursePlus = 0;
+      let courseMarked = 0;
+
+      listeners.forEach(function (s) {
+        const marks = s.marks || [];
+        let plus = 0;
+        let absent = 0;
+        let excused = 0;
+        marks.forEach(function (m, di) {
+          if (m === '+') plus += 1;
+          else if (m === 'ж' || m === 'н') absent += 1;
+          else if (m === 'с') excused += 1;
+          if (m) {
+            attendanceRows.push([
+              dates[di] || ('Күн ' + (di + 1)),
+              curator,
+              subjText,
+              tabName,
+              title,
+              s.name || '',
+              districtLabel(s.district),
+              s.school || '',
+              m,
+            ]);
+          }
+        });
+        const marked = plus + absent + excused;
+        coursePlus += plus;
+        courseMarked += marked;
+        const pct = marked > 0 ? Math.round((plus / marked) * 100) : '';
+        const g = evalGradeInfo(s);
+        listenerRows.push([
+          formatBishkekTs(s.registeredAt),
+          curator,
+          subjText,
+          tabName,
+          title,
+          s.name || '',
+          s.phone || '',
+          districtLabel(s.district),
+          s.school || '',
+          plus,
+          absent,
+          excused,
+          pct,
+          numOrEmpty(s.testScore),
+          numOrEmpty(s.lessonScore),
+          g.score,
+          g.level,
+        ]);
+      });
+
+      let distDoneSum = 0;
+      const distDoneObj = c.districtsDone || {};
+      Object.keys(distDoneObj).forEach(function (k) { distDoneSum += numOrZero(distDoneObj[k]); });
+      const effectiveListeners = Math.max(distDoneSum, listeners.length);
+
+      const w = c.workload || {};
+      const lecP = numOrZero(w.lecturePlan);
+      const lecD = numOrZero(w.lectureDone);
+      const prP = numOrZero(w.practicalPlan);
+      const prD = numOrZero(w.practicalDone);
+      const leadP = numOrZero(w.leadershipPlan);
+      const leadD = numOrZero(w.leadershipDone);
+      const consP = numOrZero(w.consultationPlan);
+      const consD = Math.round((effectiveListeners / 2) * 10) / 10;
+      const wlPlanTotal = lecP + prP + leadP + consP;
+      const wlDoneTotal = lecD + prD + leadD + consD;
+
+      let hasTopics = false;
+      (c.disciplines || []).forEach(function (d) {
+        if (d.topic || d.date || numOrEmpty(d.lecHours) !== '' || numOrEmpty(d.prHours) !== '' || d.signed) {
+          hasTopics = true;
+          topicRows.push([
+            curator,
+            subjText,
+            tabName,
+            d.date || '',
+            d.topic || '',
+            numOrEmpty(d.lecHours),
+            numOrEmpty(d.prHours),
+            d.teacher || curator,
+            d.signed || '',
+          ]);
+        }
+      });
+
+      const hasActivity = !!(title || listeners.length > 0 || wlDoneTotal > 0 || hasTopics || c.status === 'completed' || c.updatedAt);
+      if (hasActivity) {
+        const avgPct = courseMarked > 0 ? Math.round((coursePlus / courseMarked) * 100) : '';
+        summaryRows.push([
+          curator,
+          subjText,
+          tabName,
+          title,
+          c.startDate || '',
+          c.endDate || '',
+          statusText,
+          listeners.length,
+          avgPct,
+          wlDoneTotal,
+          formatBishkekTs(c.updatedAt || t.updatedAt),
+        ]);
+        workloadRows.push([
+          curator,
+          subjText,
+          tabName,
+          title,
+          lecP,
+          lecD,
+          prP,
+          prD,
+          leadP,
+          leadD,
+          consP,
+          consD,
+          wlPlanTotal,
+          wlDoneTotal,
+        ]);
+      }
+    });
+  });
+
+  writeSheetTable(ss, SHEET_SUMMARY, summaryRows);
+  writeSheetTable(ss, SHEET_LISTENERS, listenerRows);
+  writeSheetTable(ss, SHEET_ATTENDANCE, attendanceRows);
+  writeSheetTable(ss, SHEET_TOPICS, topicRows);
+  writeSheetTable(ss, SHEET_WORKLOAD, workloadRows);
+}
+
+function summarizeTeacherChanges(ss, existing, incoming) {
+  const actor = incoming.fullName || incoming.username || '';
+  if (!existing) {
+    appendActivityLog(ss, 'Жаңы мугалим катталды', actor, '—', 'Предмет: ' + subjectLabel(incoming.subjectId));
+    return;
+  }
+  const oldMap = {};
+  (existing.courses || []).forEach(function (c) { oldMap[c.id] = c; });
+  let loggedAny = false;
+
+  (incoming.courses || []).forEach(function (nc) {
+    const oc = oldMap[nc.id];
+    const cLabel = (nc.tabName || 'Курс') + (nc.courseTitle ? ' — ' + nc.courseTitle : '');
+    if (!oc) {
+      appendActivityLog(ss, 'Жаңы курс ачылды', actor, cLabel, 'Предмет: ' + subjectLabel(courseSubjectId(incoming, nc)));
+      loggedAny = true;
+      return;
+    }
+    if ((oc.status || 'active') !== (nc.status || 'active')) {
+      appendActivityLog(ss, nc.status === 'completed' ? 'Курс аяктады' : 'Курс кайра ачылды', actor, cLabel, 'Абалы: ' + (nc.status === 'completed' ? 'Аяктады' : 'Ачык'));
+      loggedAny = true;
+    }
+    const oldCount = (oc.listeners || []).length;
+    const newCount = (nc.listeners || []).length;
+    if (oldCount !== newCount) {
+      appendActivityLog(ss, 'Угуучулар жаңыртылды', actor, cLabel, 'Угуучулар саны: ' + oldCount + ' → ' + newCount);
+      loggedAny = true;
+    }
+    const oldMarks = JSON.stringify((oc.listeners || []).map(function (s) { return [s.id, s.marks]; }));
+    const newMarks = JSON.stringify((nc.listeners || []).map(function (s) { return [s.id, s.marks]; }));
+    if (oldMarks !== newMarks) {
+      appendActivityLog(ss, 'Жоктоо жаңыртылды', actor, cLabel, 'Катышуу белгилери жазылды');
+      loggedAny = true;
+    }
+    const oldScores = JSON.stringify((oc.listeners || []).map(function (s) { return [s.id, s.testScore, s.lessonScore, s.totalScore]; }));
+    const newScores = JSON.stringify((nc.listeners || []).map(function (s) { return [s.id, s.testScore, s.lessonScore, s.totalScore]; }));
+    if (oldScores !== newScores) {
+      appendActivityLog(ss, 'Жыйынтык баалары жаңыртылды', actor, cLabel, 'Тест / конспект / балл коюлду');
+      loggedAny = true;
+    }
+    if (JSON.stringify(oc.disciplines || []) !== JSON.stringify(nc.disciplines || [])) {
+      appendActivityLog(ss, 'Темалар жаңыртылды', actor, cLabel, 'Өтүлгөн сабактар жаңыртылды');
+      loggedAny = true;
+    }
+    if (JSON.stringify(oc.workload || {}) !== JSON.stringify(nc.workload || {}) || JSON.stringify(oc.hoursGrid || []) !== JSON.stringify(nc.hoursGrid || [])) {
+      appendActivityLog(ss, 'Жүктөм жаңыртылды', actor, cLabel, 'Окуу жүктөмү / саат сеткасы');
+      loggedAny = true;
+    }
+    if ((oc.courseTitle || '') !== (nc.courseTitle || '') || (oc.startDate || '') !== (nc.startDate || '') || (oc.endDate || '') !== (nc.endDate || '')) {
+      appendActivityLog(ss, 'Курс маалыматы жаңыртылды', actor, cLabel, (nc.startDate || '') + ' – ' + (nc.endDate || ''));
+      loggedAny = true;
+    }
+  });
+
+  if (!loggedAny) {
+    appendActivityLog(ss, 'Журнал сакталды', actor, '—', 'Мугалимдин маалыматы жаңыртылды');
+  }
+}
+
+
+const LOCK_WAIT_MS = 10000;
+
+/** Бир жолу иштетилет: бардык баракчаларды даярдайт (Apps Script редакторунда "setupSheets" функциясын Run кылыңыз). */
+function setupSheets() {
+  const ss = getDb();
+  [SHEET_SUMMARY, SHEET_LISTENERS, SHEET_ATTENDANCE, SHEET_TOPICS, SHEET_WORKLOAD, SHEET_ACTIVITY, SHEET_SYNC].forEach(function (name) {
+    getOrCreateSheet(ss, name);
+  });
+  refreshAllReports(ss, readAllUsers(ss));
+  return { ok: true, sheets: Object.keys(HEADERS) };
+}
+
+function normUsername(v) {
+  return String(v || '').trim().toLowerCase();
+}
+
+function countDistricts(course) {
+  const counts = {};
+  (course.listeners || []).forEach(function (s) {
+    if (s.district) counts[s.district] = (counts[s.district] || 0) + 1;
+  });
+  return counts;
+}
+
+function publicCourseList(users) {
+  const courses = [];
+  Object.keys(users).forEach(function (uname) {
+    const u = users[uname];
+    (u.courses || []).forEach(function (c) {
+      if ((c.status || 'active') !== 'completed') {
+        const subjId = courseSubjectId(u, c);
+        courses.push({
+          teacherUsername: u.username,
+          curatorName: c.curator || u.fullName,
+          courseId: c.id,
+          tabName: c.tabName || '1 курс',
+          courseTitle: c.courseTitle || '',
+          subject: c.subject || u.subject || (subjId === 'other' ? '' : subjId),
+          subjectId: subjId,
+          subjectLabel: subjectLabel(subjId),
+          listenersCount: (c.listeners || []).length,
+        });
+      }
+    });
+  });
+  return courses;
 }
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'listTeachers';
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (action === 'ping' || action === 'health') {
+    return jsonResponse({ ok: true, service: 'chyi-journal', storage: 'google-sheets', updatedAt: new Date().toISOString() });
+  }
+  const ss = getDb();
   const users = readAllUsers(ss);
-
   if (action === 'publicCourses') {
-    const courses = [];
-    Object.keys(users).forEach(function (uname) {
-      const u = users[uname];
-      (u.courses || []).forEach(function (c) {
-        if ((c.status || 'active') !== 'completed') {
-          courses.push({
-            teacherUsername: u.username,
-            curatorName: c.curator || u.fullName,
-            courseId: c.id,
-            tabName: c.tabName || '1 курс',
-            courseTitle: c.courseTitle || '',
-          });
-        }
-      });
-    });
-    return jsonResponse({ ok: true, courses: courses });
+    return jsonResponse({ ok: true, courses: publicCourseList(users) });
+  }
+  return jsonResponse({ ok: true, users: users });
+}
+
+function handleRegisterListener(ss, body) {
+  const users = readAllUsers(ss);
+  const uname = normUsername(body.teacherUsername);
+  const user = users[uname];
+  if (!user) return { ok: false, error: 'Курс табылган жок' };
+  const course = (user.courses || []).filter(function (c) { return c.id === body.courseId; })[0];
+  if (!course) return { ok: false, error: 'Курс табылган жок' };
+  if (course.status === 'completed') return { ok: false, error: 'Бул курс аяктаган' };
+
+  const name = String(body.fullName || '').trim();
+  const phone = String(body.phone || '').trim();
+  const district = String(body.district || '').trim();
+  const school = String(body.school || '').trim();
+  if (!name || !district || !school) return { ok: false, error: 'Толук толтуруңуз' };
+  course.listeners = course.listeners || [];
+
+  const cInfo = {
+    tabName: course.tabName || '1 курс',
+    courseTitle: course.courseTitle || '',
+    curator: course.curator || user.fullName || uname,
+    startDate: course.startDate || '',
+    endDate: course.endDate || '',
+    subjectId: courseSubjectId(user, course),
+  };
+
+  const dup = course.listeners.filter(function (s) {
+    return String(s.name || '').trim().toLowerCase() === name.toLowerCase() &&
+      String(s.school || '').trim().toLowerCase() === school.toLowerCase();
+  })[0];
+  if (dup) {
+    if (phone && !dup.phone) {
+      dup.phone = phone;
+      writeUserRowOnly(ss, user);
+      users[uname] = user;
+      refreshAllReports(ss, users);
+    }
+    return { ok: true, alreadyRegistered: true, listenerId: dup.id, listener: dup, courseId: course.id, courseInfo: cInfo };
   }
 
-  return jsonResponse({ ok: true, users: users });
+  const nowIso = new Date().toISOString();
+  const listenerId = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const listener = {
+    id: listenerId,
+    name: name,
+    phone: phone,
+    district: district,
+    school: school,
+    registeredAt: nowIso,
+    marks: (course.dates || []).map(function () { return ''; }),
+    testScore: '',
+    lessonScore: '',
+    totalScore: '',
+  };
+  const subj = String(body.subject || body.subjectId || '').trim();
+  if (subj) listener.subject = subj;
+  course.listeners.push(listener);
+  course.districtsDone = countDistricts(course);
+  course.updatedAt = nowIso;
+  user.updatedAt = nowIso;
+  writeUserRowOnly(ss, user);
+  users[uname] = user;
+  refreshAllReports(ss, users);
+  const cLabel = (course.tabName || 'Курс') + (course.courseTitle ? ' — ' + course.courseTitle : '');
+  appendActivityLog(ss, 'Угуучу катталды', name + (phone ? ' · ' + phone : '') + ' (' + school + ')', cLabel, 'Мугалим: ' + cInfo.curator + ' · Район: ' + districtLabel(district));
+  return { ok: true, listenerId: listenerId, listener: listener, courseId: course.id, courseInfo: cInfo };
+}
+
+function handleSaveTeacher(ss, body) {
+  const users = readAllUsers(ss);
+  const teacher = JSON.parse(JSON.stringify(body.teacher));
+  const uname = normUsername(teacher.username);
+  teacher.username = uname;
+  const existing = users[uname];
+  const prevSaveAt = (existing && existing.lastTeacherSaveAt) || '';
+
+  if (existing) {
+    // Предмет сакталсын (клиент жибербей калса)
+    if (!teacher.subjectId && existing.subjectId) teacher.subjectId = existing.subjectId;
+    if (!teacher.subject && existing.subject) teacher.subject = existing.subject;
+    const srvMap = {};
+    (existing.courses || []).forEach(function (c) { srvMap[c.id] = c; });
+    (teacher.courses || []).forEach(function (ic) {
+      const sc = srvMap[ic.id];
+      if (!sc) return;
+      if (!ic.subjectId && sc.subjectId) ic.subjectId = sc.subjectId;
+      if (!ic.subject && sc.subject) ic.subject = sc.subject;
+      // Башка түзмөктөн өзү катталган жаңы угуучулар жоголбосун
+      const seen = {};
+      (ic.listeners || []).forEach(function (s) { seen[s.id] = true; });
+      (sc.listeners || []).forEach(function (s) {
+        if (!seen[s.id] && (!prevSaveAt || (s.registeredAt && s.registeredAt > prevSaveAt))) {
+          const marks = (ic.dates || []).map(function (_d, di) { return (s.marks && s.marks[di]) || ''; });
+          ic.listeners = ic.listeners || [];
+          ic.listeners.push(Object.assign({}, s, { marks: marks }));
+        }
+      });
+      const counts = countDistricts(ic);
+      if (Object.keys(counts).length > 0) ic.districtsDone = counts;
+    });
+  }
+
+  const nowIso = new Date().toISOString();
+  teacher.updatedAt = nowIso;
+  teacher.lastTeacherSaveAt = nowIso;
+  summarizeTeacherChanges(ss, existing, teacher);
+  writeUserRowOnly(ss, teacher);
+  users[uname] = teacher;
+  refreshAllReports(ss, users);
+  return { ok: true, teacher: teacher, courses: teacher.courses || [] };
+}
+
+function handleRegisterTeacher(ss, body) {
+  const incoming = body.teacher || body;
+  const uname = normUsername(incoming.username);
+  if (!uname || !incoming.pinHash || !String(incoming.fullName || '').trim()) {
+    return { ok: false, error: 'Толук толтуруңуз' };
+  }
+  const users = readAllUsers(ss);
+  if (users[uname]) return { ok: false, code: 'USER_EXISTS', error: 'Бул логин мурунтан эле бар' };
+  const teacher = JSON.parse(JSON.stringify(incoming));
+  teacher.username = uname;
+  teacher.role = teacher.role === 'admin' ? 'admin' : 'teacher';
+  teacher.courses = Array.isArray(teacher.courses) ? teacher.courses : [];
+  const nowIso = new Date().toISOString();
+  teacher.updatedAt = nowIso;
+  teacher.lastTeacherSaveAt = nowIso;
+  summarizeTeacherChanges(ss, null, teacher);
+  writeUserRowOnly(ss, teacher);
+  users[uname] = teacher;
+  refreshAllReports(ss, users);
+  return { ok: true, teacher: teacher };
 }
 
 function doPost(e) {
   const raw = e && e.postData && e.postData.contents;
   if (!raw) return jsonResponse({ ok: false, error: 'Empty body' });
-  const body = JSON.parse(raw);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let body;
+  try { body = JSON.parse(raw); } catch (err) { return jsonResponse({ ok: false, error: 'Bad JSON' }); }
 
-  if (body.action === 'registerListener') {
-    const users = readAllUsers(ss);
-    const uname = String(body.teacherUsername || '').trim().toLowerCase();
-    const user = users[uname];
-    if (!user) return jsonResponse({ ok: false, error: 'Курс табылган жок' });
-    const course = (user.courses || []).filter(function (c) { return c.id === body.courseId; })[0];
-    if (!course) return jsonResponse({ ok: false, error: 'Курс табылган жок' });
-    if (course.status === 'completed') return jsonResponse({ ok: false, error: 'Курс аяктаган' });
-
-    course.listeners = course.listeners || [];
-    const name = String(body.fullName || '').trim();
-    const district = String(body.district || '').trim();
-    const school = String(body.school || '').trim();
-    if (!name || !district || !school) return jsonResponse({ ok: false, error: 'Толук толтуруңуз' });
-
-    const exists = course.listeners.some(function (s) {
-      return String(s.name || '').trim().toLowerCase() === name.toLowerCase() &&
-        String(s.school || '').trim().toLowerCase() === school.toLowerCase();
-    });
-    if (!exists) {
-      const marks = (course.dates || []).map(function () { return ''; });
-      course.listeners.push({
-        id: 'stu_' + Date.now() + '_' + (course.listeners.length + 1),
-        name: name,
-        district: district,
-        school: school,
-        registeredAt: new Date().toISOString(),
-        marks: marks,
-        testScore: '',
-        lessonScore: '',
-        totalScore: '',
-      });
-      const counts = {};
-      course.listeners.forEach(function (s) {
-        if (s.district) counts[s.district] = (counts[s.district] || 0) + 1;
-      });
-      course.districtsDone = counts;
-      user.updatedAt = new Date().toISOString();
-      writeUserRow(ss, user);
-    }
-    return jsonResponse({ ok: true });
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(LOCK_WAIT_MS);
+  } catch (err) {
+    return jsonResponse({ ok: false, error: 'Сервер бош эмес, бир аздан кийин кайра аракет кылыңыз' });
   }
-
-  if (body.action === 'saveTeacher' && body.teacher && body.teacher.username) {
-    const teacher = body.teacher;
-    const users = readAllUsers(ss);
-    const existing = users[String(teacher.username).trim().toLowerCase()];
-    if (existing) {
-      const srvMap = {};
-      (existing.courses || []).forEach(function (c) { srvMap[c.id] = c; });
-      (teacher.courses || []).forEach(function (ic) {
-        const sc = srvMap[ic.id];
-        if (sc) {
-          const seen = {};
-          (ic.listeners || []).forEach(function (s) { seen[s.id] = true; });
-          (sc.listeners || []).forEach(function (s) {
-            if (!seen[s.id]) {
-              const marks = (ic.dates || []).map(function () { return ''; });
-              ic.listeners = ic.listeners || [];
-              ic.listeners.push(Object.assign({}, s, { marks: marks }));
-            }
-          });
-        }
-      });
-    }
-    teacher.updatedAt = new Date().toISOString();
-    writeUserRow(ss, teacher);
-    return jsonResponse({ ok: true, teacher: teacher });
+  try {
+    const ss = getDb();
+    if (body.action === 'registerListener') return jsonResponse(handleRegisterListener(ss, body));
+    if (body.action === 'registerTeacher') return jsonResponse(handleRegisterTeacher(ss, body));
+    if (body.action === 'saveTeacher' && body.teacher && body.teacher.username) return jsonResponse(handleSaveTeacher(ss, body));
+    return jsonResponse({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    lock.releaseLock();
   }
-
-  return jsonResponse({ ok: false, error: 'Unknown action' });
-}
-
-function refreshSummarySheet(ss, teachersSheet) {
-  const summary = getOrCreateSheet(ss, SHEET_SUMMARY);
-  summary.clearContents();
-  summary.appendRow(['Мугалим', 'Курс барагы', 'Курстун аталышы', 'Абалы', 'Угуучулар', 'Жүктөм (саат)', 'Жаңыртылды']);
-  const lastRow = teachersSheet.getLastRow();
-  if (lastRow < 2) return;
-  const rows = teachersSheet.getRange(2, 1, lastRow - 1, 5).getValues();
-  const out = [];
-  rows.forEach(function (r) {
-    try {
-      const t = JSON.parse(String(r[4] || '{}'));
-      (t.courses || []).forEach(function (c) {
-        const cnt = (c.listeners || []).length;
-        const w = c.workload || {};
-        const hrs = Number(w.lectureDone || 0) + Number(w.practicalDone || 0) + Number(w.leadershipDone || 0) + (cnt / 2);
-        if (c.courseTitle || cnt > 0 || hrs > 0) {
-          out.push([t.fullName || '', c.tabName || '', c.courseTitle || '', c.status || 'active', cnt, hrs, t.updatedAt || '']);
-        }
-      });
-    } catch (err) {}
-  });
-  if (out.length > 0) summary.getRange(2, 1, out.length, 7).setValues(out);
 }

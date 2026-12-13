@@ -11,6 +11,6 @@ window.CHYI_JOURNAL_CONFIG = {
   defaultDeputyName: 'А.Сатинди',
   defaultCityYear: 'Бишкек - 2026',
   // Paste your Google Apps Script Web App URL or custom FastAPI server URL here for multi-device sync:
-  cloudApiUrl: '',
+  cloudApiUrl: 'https://script.google.com/macros/s/AKfycbxoGw-VuiEpVN7QC2VQMqzJ-MRu2u-OX_H9N6GxY_ztY4xFStTKjpnUrAkvvY3OZg3Z/exec',
   serverUrl: '',
 };

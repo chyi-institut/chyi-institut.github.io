@@ -99,6 +99,19 @@
     moreBtn: { ky: 'Дагы', ru: 'Ещё' },
     importConfirm: { ky: 'Excel файлдагы курстар азыркы журналдын ордуна жүктөлөт. Улантасызбы?', ru: 'Курсы из Excel заменят текущий журнал. Продолжить?' },
     importDone: { ky: 'Excel жүктөлдү ✓', ru: 'Excel загружен ✓' },
+    cloudSaving: { ky: 'Булутка сакталууда…', ru: 'Сохранение в облако…' },
+    cloudSaved: { ky: 'Булутта сакталды ✓', ru: 'Облако синхронизировано ✓' },
+    cloudError: { ky: 'Булутка сакталган жок — «Жаңыртуу» басыңыз', ru: 'Не сохранено в облако — нажмите «Обновить»' },
+    cloudNetErr: { ky: 'Булут базасына туташкан жок. Интернетти текшерип, кайра аракет кылыңыз.', ru: 'Нет связи с облачной базой. Проверьте интернет и повторите.' },
+    cloudChecking: { ky: 'Булуттан текшерилүүдө…', ru: 'Проверка в облаке…' },
+    cloudRegistering: { ky: 'Булутка катталууда…', ru: 'Регистрация в облаке…' },
+    cloudCoursesLoading: { ky: 'Курстар булуттан жүктөлүүдө…', ru: 'Курсы загружаются из облака…' },
+    cloudCoursesFailed: { ky: 'Булутка туташкан жок — бул түзмөктөгү тизме көрсөтүлдү', ru: 'Нет связи с облаком — показан список этого устройства' },
+    sending: { ky: 'Жөнөтүлүүдө…', ru: 'Отправка…' },
+    syncNowBtn: { ky: 'Жаңыртуу', ru: 'Обновить' },
+    syncNowDone: { ky: 'Булуттан жаңыртылды ✓', ru: 'Обновлено из облака ✓' },
+    syncNowFail: { ky: 'Булутка туташкан жок', ru: 'Нет связи с облаком' },
+    syncNowLocal: { ky: 'Булут туташкан эмес (журнал ушул түзмөктө гана сакталат)', ru: 'Облако не подключено (журнал хранится только на этом устройстве)' },
   };
 
   const memFallback = new Map();
@@ -202,16 +215,18 @@
   })();
 
   // Subject tagging (backward compatible): every teacher and course belongs to one subject.
-  function migrateSubjects() {
-    for (const u of Object.values(db.users || {})) {
-      if (!u.subjectId) {
-        if (u.role === 'admin') u.subjectId = 'all';
-        else if (u.username === 'bekturganov') u.subjectId = 'history';
-      }
-      for (const c of u.courses || []) {
-        if (!c.subjectId && isRealSubject(u.subjectId)) c.subjectId = u.subjectId;
-      }
+  function migrateUser(u) {
+    if (!u) return;
+    if (!u.subjectId) {
+      if (u.role === 'admin') u.subjectId = 'all';
+      else if (u.username === 'bekturganov') u.subjectId = 'history';
     }
+    for (const c of u.courses || []) {
+      if (!c.subjectId && isRealSubject(u.subjectId)) c.subjectId = u.subjectId;
+    }
+  }
+  function migrateSubjects() {
+    for (const u of Object.values(db.users || {})) migrateUser(u);
   }
   migrateSubjects();
   let adminSubjectFilter = 'all';
@@ -344,45 +359,220 @@
     } catch { hasLocalApi = false; }
   }
 
+  // --- Cloud transport (Google Apps Script Web App) ---
+  // IMPORTANT: Apps Script Web Apps do not answer CORS preflight (OPTIONS). Every POST therefore uses
+  // 'Content-Type: text/plain;charset=utf-8' (a "simple" request, no preflight) and redirect: 'follow'.
+  const DIRTY_KEY = 'chyi_journal_dirty_v1';
+  const CLOUD_TIMEOUT_MS = 25000;
+  const isGasUrl = (u) => Boolean(u && String(u).includes('script.google.com'));
+  const isGasActive = () => !hasLocalApi && isGasUrl(getCloudUrl());
+  const isCloudActive = () => hasLocalApi || isGasUrl(getCloudUrl());
+  let lastServerKeys = null;
+  let editEpoch = 0;
+  let lastInputAt = 0;
+  let pushInFlight = false;
+  let pushAgain = false;
+  let syncErrorState = false;
+  let pollTimer = null;
+  let pollBusy = false;
+  const dirtyVer = {};
+  const serverSig = {}; // signature of the last server copy of each teacher that we applied or pushed
+  const dirtySet = (() => { try { return new Set(JSON.parse(safeGet(DIRTY_KEY) || '[]')); } catch { return new Set(); } })();
+  const persistDirty = () => safeSet(DIRTY_KEY, JSON.stringify([...dirtySet]));
+  const netMsg = () => jt('cloudNetErr');
+
+  async function cloudFetch(url, init) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), CLOUD_TIMEOUT_MS) : null;
+    try {
+      const res = await fetch(url, Object.assign({}, init || {}, ctrl ? { signal: ctrl.signal } : {}));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (err) {
+      const e = new Error(netMsg());
+      e.network = true;
+      throw e;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  function gasGet(action) {
+    const url = getCloudUrl();
+    return cloudFetch(url + (url.includes('?') ? '&' : '?') + 'action=' + encodeURIComponent(action) + '&_=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+  }
+  function gasPost(payload) {
+    return cloudFetch(getCloudUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+    });
+  }
+
+  function userSig(u) {
+    const copy = Object.assign({}, u);
+    delete copy.updatedAt;
+    delete copy.lastTeacherSaveAt;
+    return JSON.stringify(copy);
+  }
+  function normMarks(course, s) {
+    const dates = course.dates || [];
+    return dates.map((_, i) => (s.marks && s.marks[i]) || '');
+  }
+  // Add listeners/courses that exist on the server but not locally, WITHOUT touching anything else (in place).
+  function mergeNewFromServer(local, server, sentIds) {
+    let added = 0;
+    if (!local || !server) return added;
+    local.courses = Array.isArray(local.courses) ? local.courses : [];
+    const byId = new Map(local.courses.map((c) => [c.id, c]));
+    for (const sc of server.courses || []) {
+      const lc = byId.get(sc.id);
+      if (!lc) {
+        if (!sentIds || !sentIds.courses.has(sc.id)) { local.courses.push(sc); added += (sc.listeners || []).length || 1; }
+        continue;
+      }
+      lc.listeners = Array.isArray(lc.listeners) ? lc.listeners : [];
+      const have = new Set(lc.listeners.map((x) => x.id));
+      for (const sl of sc.listeners || []) {
+        if (have.has(sl.id)) continue;
+        if (sentIds && sentIds.listeners.has(sl.id)) continue;
+        lc.listeners.push(Object.assign({}, sl, { marks: normMarks(lc, sl) }));
+        added += 1;
+      }
+      if (added) syncDistrictCounts(lc);
+    }
+    if (added) saveDb();
+    return added;
+  }
+  // Apply a full list of server users. Users with unsynced local edits are only merged, never replaced.
+  function applyServerUsers(serverUsers) {
+    let activeChanged = false;
+    for (const [rawKey, su] of Object.entries(serverUsers || {})) {
+      const k = String(rawKey).toLowerCase();
+      if (!su || !su.username) continue;
+      migrateUser(su);
+      const isActive = k === currentUserKey || k === inspectingUserKey;
+      const lu = db.users[k];
+      const ssig = userSig(su);
+      if (lu && dirtySet.has(k)) {
+        // unsynced local edits: keep them, only take what is new on the server (e.g. self-registered listeners)
+        if (mergeNewFromServer(lu, su) && isActive) activeChanged = true;
+        continue;
+      }
+      if (!lu) { db.users[k] = su; serverSig[k] = ssig; if (isActive) activeChanged = true; continue; }
+      if (serverSig[k] === ssig) continue; // server copy unchanged since we last synced it
+      if (serverSig[k] === undefined && userSig(lu) === ssig) { serverSig[k] = ssig; continue; }
+      db.users[k] = su;
+      serverSig[k] = ssig;
+      if (isActive) activeChanged = true;
+    }
+    saveDb();
+    return activeChanged;
+  }
+
+  // --- Sync status badge (next to the cabinet title) ---
+  function setSyncBadge(state) {
+    const ind = document.querySelector('#save-indicator');
+    if (!ind) return;
+    const t = new Date();
+    const hhmm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+    if (state === 'saving') { ind.dataset.state = 'saving'; ind.textContent = jt('cloudSaving'); }
+    else if (state === 'cloud') { ind.dataset.state = 'saved'; ind.textContent = jt('cloudSaved') + ' ' + hhmm; }
+    else if (state === 'error') { ind.dataset.state = 'error'; ind.textContent = jt('cloudError'); }
+    else { ind.dataset.state = 'saved'; ind.textContent = jt('savedNow') + ' ' + hhmm; }
+  }
+
+  function markDirty(key) {
+    if (!key) return;
+    dirtyVer[key] = (dirtyVer[key] || 0) + 1;
+    dirtySet.add(key);
+    editEpoch += 1;
+    persistDirty();
+  }
+
   async function apiSaveTeacher(user) {
-    if (!user) return;
+    if (!user) return null;
     if (hasLocalApi) {
       const res = await fetch(`${apiBase}/api/save-teacher`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ teacher: user }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.courses) user.courses = data.courses;
-      }
-      return;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (data?.courses) user.courses = data.courses;
+      return null;
     }
-    const url = getCloudUrl();
-    if (url && url.includes('script.google.com')) {
-      await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'saveTeacher', teacher: user }),
-      });
+    if (isGasUrl(getCloudUrl())) {
+      const data = await gasPost({ action: 'saveTeacher', teacher: user });
+      if (!data?.ok) throw new Error(data?.error || 'Ката');
+      return data.teacher || null;
     }
+    return null;
+  }
+
+  // Push every dirty teacher to the cloud, one request at a time; edits made while a request is in flight are re-sent.
+  async function flushPush() {
+    if (!isCloudActive()) return;
+    if (pushInFlight) { pushAgain = true; return; }
+    pushInFlight = true;
+    try {
+      do {
+        pushAgain = false;
+        for (const key of [...dirtySet]) {
+          const u = db.users[key];
+          if (!u) { dirtySet.delete(key); persistDirty(); continue; }
+          const ver = dirtyVer[key] || 0;
+          const sentIds = { listeners: new Set(), courses: new Set() };
+          for (const c of u.courses || []) { sentIds.courses.add(c.id); for (const s of c.listeners || []) sentIds.listeners.add(s.id); }
+          setSyncBadge('saving');
+          const saved = await apiSaveTeacher(u);
+          const stillClean = (dirtyVer[key] || 0) === ver;
+          if (saved) {
+            serverSig[key] = userSig(saved);
+            const added = mergeNewFromServer(u, saved, sentIds);
+            if (stillClean) { u.updatedAt = saved.updatedAt || u.updatedAt; u.lastTeacherSaveAt = saved.lastTeacherSaveAt; }
+            if (added && (key === currentUserKey || key === inspectingUserKey)) softRerender();
+          }
+          if (stillClean) { dirtySet.delete(key); persistDirty(); }
+          else pushAgain = true;
+        }
+      } while (pushAgain);
+      syncErrorState = false;
+      setSyncBadge('cloud');
+    } catch (err) {
+      syncErrorState = true;
+      setSyncBadge('error');
+    } finally {
+      pushInFlight = false;
+    }
+  }
+
+  async function apiRegisterTeacher(teacher) {
+    const data = await gasPost({ action: 'registerTeacher', teacher });
+    if (!data?.ok) {
+      const e = new Error(data?.code === 'USER_EXISTS' ? jt('userExists') : (data?.error || 'Ката'));
+      e.userExists = data?.code === 'USER_EXISTS';
+      throw e;
+    }
+    return data.teacher || teacher;
   }
 
   async function apiFetchPublicCourses() {
     if (hasLocalApi) {
-      const res = await fetch(`${apiBase}/api/public-courses`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.courses) return data.courses;
-      }
+      try {
+        const res = await fetch(`${apiBase}/api/public-courses`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.courses) return data.courses;
+        }
+      } catch {}
     }
-    const url = getCloudUrl();
-    if (url && url.includes('script.google.com')) {
-      const res = await fetch(`${url}?action=publicCourses`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.courses) return data.courses;
-      }
+    if (isGasActive()) {
+      try {
+        const data = await gasGet('publicCourses');
+        if (data?.courses) { lastPublicCoursesFailed = false; return data.courses; }
+      } catch { lastPublicCoursesFailed = true; }
     }
     const localList = [];
     for (const u of Object.values(db.users || {})) {
@@ -401,6 +591,7 @@
     }
     return localList;
   }
+  let lastPublicCoursesFailed = false;
 
   async function apiRegisterListener(payload) {
     if (hasLocalApi) {
@@ -413,18 +604,12 @@
       if (!res.ok) throw new Error(data?.detail || 'Ката');
       return data;
     }
-    const url = getCloudUrl();
-    if (url && url.includes('script.google.com')) {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'registerListener', ...payload }),
-      });
-      const data = await res.json();
+    if (isGasUrl(getCloudUrl())) {
+      const data = await gasPost({ action: 'registerListener', ...payload });
       if (!data?.ok) throw new Error(data?.error || 'Ката');
       return data;
     }
-    // Local fallback
+    // Local fallback (no cloud configured)
     const u = db.users[payload.teacherUsername];
     const c = u?.courses?.find((item) => item.id === payload.courseId);
     if (!c) throw new Error('Курс табылган жок');
@@ -448,27 +633,79 @@
     return { ok: true };
   }
 
+  // Pull all teachers from the backend. Returns true on success, false on failure. Never throws.
   async function apiPullAllTeachers() {
+    let users = null;
     if (hasLocalApi) {
-      const res = await fetch(`${apiBase}/api/teachers`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.users) { db.users = data.users; saveDb(); return true; }
-      }
+      try {
+        const res = await fetch(`${apiBase}/api/teachers`, { cache: 'no-store' });
+        if (res.ok) { const data = await res.json(); if (data?.users) users = data.users; }
+      } catch {}
+    } else if (isGasUrl(getCloudUrl())) {
+      try {
+        const data = await gasGet('listTeachers');
+        if (data?.users) users = data.users;
+      } catch {}
     }
-    const url = getCloudUrl();
-    if (url && url.includes('script.google.com')) {
-      const res = await fetch(`${url}?action=listTeachers`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.users) {
-          for (const [k, u] of Object.entries(data.users)) db.users[k] = u;
-          saveDb();
-          return true;
-        }
-      }
+    if (!users) return false;
+    lastServerKeys = new Set(Object.keys(users).map((k) => k.toLowerCase()));
+    if (applyServerUsers(users)) softRerender(true);
+    return true;
+  }
+
+  // Teachers that exist only on this device (e.g. built-in seeds or registered offline) are uploaded once.
+  function queueLocalOnlyUsers() {
+    if (!lastServerKeys || !isCloudActive()) return;
+    for (const k of Object.keys(db.users)) if (!lastServerKeys.has(k.toLowerCase())) markDirty(k);
+    if (dirtySet.size) flushPush();
+  }
+
+  // --- Idle detection + safe re-render ---
+  // "Typing" = keyboard activity in the last 8s, or an unsent draft in the quick-add / search boxes
+  // (those are the only fields whose text is not stored in the journal until Enter / Add).
+  const isTyping = () => {
+    const a = document.activeElement;
+    const draft = a && a.closest && a.closest('#workspace-view') && (a.id === 'j-qa-title' || a.type === 'search') && String(a.value || '').trim() !== '';
+    return Boolean(draft) || (Date.now() - lastInputAt < 8000);
+  };
+  const dialogOpen = () => Boolean(document.querySelector('dialog[open]'));
+  function softRerender(force) {
+    if (!db.users[currentUserKey]) return;
+    if (!force && (isTyping() || dialogOpen())) return;
+    if (dialogOpen()) return;
+    const hadQuickAdd = document.activeElement && document.activeElement.id === 'j-qa-title';
+    renderWorkspace();
+    if (hadQuickAdd) setTimeout(() => document.querySelector('#j-qa-title')?.focus({ preventScroll: true }), 30);
+  }
+
+  // Periodic background pull (every 25s) while a teacher cabinet is open, online and idle.
+  async function backgroundPull(manual) {
+    if (!isCloudActive() || pollBusy) return false;
+    if (!manual && (document.hidden || !db.users[currentUserKey] || isTyping() || dialogOpen() || pushInFlight || dirtySet.size)) return false;
+    pollBusy = true;
+    const epoch = editEpoch;
+    try {
+      const users = hasLocalApi ? null : await gasGet('listTeachers').then((d) => d?.users || null).catch(() => null);
+      if (hasLocalApi) return await apiPullAllTeachers();
+      if (!users) return false;
+      if (epoch !== editEpoch) return false; // the user edited something meanwhile: skip, next tick will catch up
+      lastServerKeys = new Set(Object.keys(users).map((k) => k.toLowerCase()));
+      if (applyServerUsers(users)) softRerender(Boolean(manual));
+      return true;
+    } finally {
+      pollBusy = false;
     }
-    return false;
+  }
+  function startSyncLoop() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => {
+      if (dirtySet.size && !pushInFlight && !document.hidden) flushPush(); // retry failed pushes
+      backgroundPull(false).catch(() => {});
+    }, 25000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (dirtySet.size) flushPush(); backgroundPull(false).catch(() => {}); } });
+    window.addEventListener('online', () => { if (dirtySet.size) flushPush(); backgroundPull(false).catch(() => {}); });
+    document.addEventListener('input', () => { lastInputAt = Date.now(); }, true);
+    document.addEventListener('keydown', () => { lastInputAt = Date.now(); }, true);
   }
 
   // ======================================================================
@@ -1784,16 +2021,12 @@
     const ac = activeCourse();
     if (ac) ac.updatedAt = new Date().toISOString();
     saveDb();
-    const ind = document.querySelector('#save-indicator');
-    if (ind) {
-      const t = new Date();
-      ind.dataset.state = 'saved';
-      ind.textContent = jt('savedNow') + ' ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-    }
+    if (u) markDirty(u.username);
+    setSyncBadge(isCloudActive() ? 'saving' : 'local');
     updateLiveCalcs();
     clearTimeout(pushTimer);
-    if (immediate) apiSaveTeacher(u).catch(() => {});
-    else pushTimer = setTimeout(() => apiSaveTeacher(u).catch(() => {}), 600);
+    if (immediate) flushPush();
+    else pushTimer = setTimeout(flushPush, 600);
   }
   function renderStats(sum) {
     const host = document.querySelector('#j-stats');
@@ -2038,6 +2271,7 @@
   }
 
   // --- Listener Self-Registration Dropdown Refresh ---
+  let enrollToken = 0;
   async function refreshEnrollmentCourses() {
     const selectCourse = document.querySelector('#enroll-course');
     const selectDist = document.querySelector('#enroll-district');
@@ -2052,7 +2286,17 @@
     if (curDist) selectDist.value = curDist;
 
     fillSubjectSelects();
+    const myToken = (enrollToken += 1);
+    const enrollStatus = document.querySelector('#enroll-status');
+    if (isCloudActive()) {
+      selectCourse.replaceChildren(el('option', { value: '', textContent: jt('cloudCoursesLoading') }));
+    }
     const allCourses = await apiFetchPublicCourses();
+    if (myToken !== enrollToken) return; // a newer refresh (e.g. another subject) superseded this one
+    if (enrollStatus && !enrollStatus.classList.contains('is-ok')) {
+      enrollStatus.className = 'j-status-msg' + (lastPublicCoursesFailed ? ' is-error' : '');
+      enrollStatus.textContent = lastPublicCoursesFailed ? jt('cloudCoursesFailed') : '';
+    }
     const preCourseId = new URLSearchParams(location.search).get('course') || '';
     const subjSel = document.querySelector('#enroll-subject');
     if (preCourseId && subjSel && !subjSel.value) {
@@ -2157,12 +2401,19 @@
         return;
       }
 
-      if (getCloudUrl()) await apiPullAllTeachers().catch(() => {});
       const keyNorm = username.toLowerCase();
-      const matched = Object.values(db.users).find((u) => u.username.toLowerCase() === keyNorm || u.fullName.toLowerCase() === keyNorm);
+      const findMatch = () => Object.values(db.users).find((u) => String(u.username || '').toLowerCase() === keyNorm || String(u.fullName || '').toLowerCase() === keyNorm);
+      let pulled = true;
+      if (isGasActive()) {
+        // Always read the freshest teacher list from the cloud, so a teacher registered on another device can log in here.
+        statusEl.textContent = jt('cloudChecking');
+        pulled = await apiPullAllTeachers();
+        statusEl.textContent = '';
+      }
+      const matched = findMatch();
       if (!matched || matched.pinHash !== pinHash) {
         statusEl.classList.add('is-error');
-        statusEl.textContent = jt('invalidCreds');
+        statusEl.textContent = (!pulled && isGasActive() && !matched) ? netMsg() : jt('invalidCreds');
         return;
       }
       currentUserKey = matched.username;
@@ -2170,8 +2421,11 @@
       activeCourseIdx = 0;
       safeSet(SESSION_KEY, currentUserKey);
       renderWorkspace();
+      startSyncLoop();
+      if (dirtySet.size) flushPush();
     });
 
+    let enrollBusy = false;
     wireForm(enrollForm, async () => {
       const statusEl = document.querySelector('#enroll-status');
       statusEl.className = 'j-status-msg';
@@ -2180,19 +2434,29 @@
       const district = document.querySelector('#enroll-district').value;
       const school = document.querySelector('#enroll-school').value.trim();
       if (!teacherUsername || !courseId || !fullName || !district || !school) return;
+      const subject = document.querySelector('#enroll-subject')?.value || '';
+      const submitBtn = enrollForm.querySelector('[data-action="submit"]');
+      if (enrollBusy) return;
+      enrollBusy = true;
+      if (submitBtn) submitBtn.disabled = true;
+      statusEl.textContent = isCloudActive() ? jt('sending') : '';
 
       try {
-        const res = await apiRegisterListener({ teacherUsername, courseId, fullName, district, school });
-        statusEl.classList.add('is-ok');
+        const res = await apiRegisterListener({ teacherUsername, courseId, fullName, district, school, subject });
+        statusEl.className = 'j-status-msg is-ok';
         statusEl.textContent = res.alreadyRegistered ? jt('enrollDuplicate') : jt('enrollOk');
         document.querySelector('#enroll-fullname').value = '';
         document.querySelector('#enroll-school').value = '';
       } catch (err) {
-        statusEl.classList.add('is-error');
-        statusEl.textContent = err.message;
+        statusEl.className = 'j-status-msg is-error';
+        statusEl.textContent = err.message || netMsg();
+      } finally {
+        enrollBusy = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
+    let regBusy = false;
     wireForm(regForm, async () => {
       const fullName = document.querySelector('#reg-fullname').value.trim();
       const position = document.querySelector('#reg-position').value.trim() || 'Куратор';
@@ -2232,13 +2496,25 @@
         return;
       }
 
-      if (getCloudUrl()) await apiPullAllTeachers().catch(() => {});
+      const regBtn = regForm.querySelector('[data-action="submit"]');
+      if (isGasActive()) {
+        if (regBusy) return;
+        regBusy = true;
+        if (regBtn) regBtn.disabled = true;
+        statusEl.textContent = jt('cloudRegistering');
+      }
+      try {
+      if (isGasActive()) {
+        // Refresh the teacher list first so a login taken on another device is detected before we try to register.
+        const pulled = await apiPullAllTeachers();
+        if (!pulled) { statusEl.classList.add('is-error'); statusEl.textContent = netMsg(); return; }
+      }
       if (db.users[username]) {
         statusEl.classList.add('is-error');
         statusEl.textContent = jt('userExists');
         return;
       }
-      db.users[username] = {
+      const newTeacher = {
         username,
         fullName,
         position,
@@ -2248,13 +2524,33 @@
         updatedAt: new Date().toISOString(),
         courses: Array.from({ length: 3 }, (_, i) => Object.assign(createEmptyCourse(i + 1, fullName), { subjectId: isRealSubject(subjectId) ? subjectId : 'other' })),
       };
+      if (isGasActive()) {
+        // Atomic cloud registration: the server rejects a login that already exists and we only continue once it is stored.
+        try {
+          db.users[username] = await apiRegisterTeacher(newTeacher);
+        } catch (err) {
+          statusEl.classList.add('is-error');
+          statusEl.textContent = err.userExists ? jt('userExists') : (err.message || netMsg());
+          return;
+        }
+        statusEl.textContent = '';
+      } else {
+        db.users[username] = newTeacher;
+        if (isCloudActive()) markDirty(username);
+      }
       saveDb();
       currentUserKey = username;
       inspectingUserKey = '';
       activeCourseIdx = 0;
       safeSet(SESSION_KEY, currentUserKey);
-      apiSaveTeacher(db.users[username]).catch(() => {});
       renderWorkspace();
+      startSyncLoop();
+      if (isGasActive()) setSyncBadge('cloud');
+      else if (dirtySet.size) flushPush();
+      } finally {
+        regBusy = false;
+        if (regBtn) regBtn.disabled = false;
+      }
     });
 
     document.querySelector('#section-nav')?.addEventListener('click', (e) => {
@@ -2326,7 +2622,7 @@
     });
 
     document.querySelector('#admin-panel-btn')?.addEventListener('click', async () => {
-      await apiPullAllTeachers().catch(() => {});
+      await apiPullAllTeachers();
       renderAdminCards();
       const panel = document.querySelector('#admin-overview-panel');
       panel.hidden = !panel.hidden;
@@ -2338,6 +2634,20 @@
       inspectingUserKey = '';
       activeCourseIdx = 0;
       renderWorkspace();
+    });
+    document.querySelector('#sync-now-btn')?.addEventListener('click', async () => {
+      if (!isCloudActive()) { toast(jt('syncNowLocal'), 'warn'); return; }
+      const btn = document.querySelector('#sync-now-btn');
+      if (btn) btn.disabled = true;
+      setSyncBadge('saving');
+      try {
+        if (dirtySet.size) await flushPush();
+        const ok = await backgroundPull(true);
+        if (ok && !syncErrorState) { setSyncBadge('cloud'); toast(jt('syncNowDone')); }
+        else { setSyncBadge('error'); toast(jt('syncNowFail'), 'bad'); }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
     document.querySelector('#logout-btn')?.addEventListener('click', () => {
       currentUserKey = '';
@@ -2355,8 +2665,10 @@
       const url = document.querySelector('#cloud-url-input').value.trim();
       setCloudUrl(url);
       await detectBackend();
-      if (hasLocalApi || url) await apiPullAllTeachers().catch(() => {});
-      document.querySelector('#cloud-test-status').textContent = jt('savedNow');
+      let ok = true;
+      if (hasLocalApi || url) ok = await apiPullAllTeachers();
+      document.querySelector('#cloud-test-status').textContent = ok ? jt('savedNow') : netMsg();
+      if (ok) queueLocalOnlyUsers();
       renderWorkspace();
     });
     document.querySelector('#cloud-clear-btn')?.addEventListener('click', () => {
@@ -2373,10 +2685,18 @@
 
   (async function boot() {
     await detectBackend();
-    if (hasLocalApi || getCloudUrl()) {
-      await apiPullAllTeachers().catch(() => {});
-    }
     initEvents();
-    applyJournalLanguage();
+    applyJournalLanguage(); // render immediately (never wait for the network)
+    startSyncLoop();
+    if (isCloudActive()) {
+      // Load teachers + courses from the cloud in the background so new teachers/courses appear on every device.
+      const ok = await apiPullAllTeachers();
+      if (ok) {
+        queueLocalOnlyUsers();
+        if (db.users[currentUserKey] && dirtySet.size) flushPush();
+      }
+      if (!db.users[currentUserKey]) currentUserKey = '';
+      if (!currentUserKey) refreshEnrollmentCourses();
+    }
   }());
 }());

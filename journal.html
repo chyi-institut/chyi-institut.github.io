@@ -8,12 +8,12 @@
   <title>Электрондук журнал · Чүй облустук билим берүү институту</title>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
   <link rel="stylesheet" href="styles.css?v=c3portal1">
-  <link rel="stylesheet" href="journal.css?v=20261213c">
+  <link rel="stylesheet" href="journal.css?v=20261213d">
   <script src="courses.js?v=20261212" defer></script>
   <script src="portal.js?v=20261213" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
-  <script src="journal-config.js?v=20261213" defer></script>
-  <script src="journal.js?v=20261213c" defer></script>
+  <script src="journal-config.js?v=20261213d" defer></script>
+  <script src="journal.js?v=20261213d" defer></script>
 </head>
 <body class="journal-page" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -194,6 +194,7 @@
         <div class="j-toolbar-actions">
           <select id="admin-subject-filter" class="j-subject-filter" hidden aria-label="Предмет"></select>
           <span id="save-indicator" class="j-save-badge" role="status" aria-live="polite" data-state="idle"></span>
+          <button type="button" class="button secondary compact" id="sync-now-btn" title="Булуттан жаңыртуу / Обновить из облака"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span class="j-hide-xs" data-j="syncNowBtn">Жаңыртуу</span></button>
           <button type="button" class="button secondary compact" id="export-xlsx-btn" title="Excel (.xlsx)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Excel</span></button>
           <button type="button" class="button secondary compact j-hide-xs" id="print-journal-btn"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span data-j="printBtn">Басып чыгаруу</span></button>
           <details class="j-more" id="more-menu">

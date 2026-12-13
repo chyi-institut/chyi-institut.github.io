@@ -158,6 +158,8 @@
 .j-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .j-save-badge { display: inline-flex; align-items: center; gap: .3rem; min-height: 1.9rem; padding: .15rem .65rem; border-radius: 999px; font-size: .8rem; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
 .j-save-badge:empty { display: none; }
+.j-save-badge[data-state="saving"] { color: var(--j-amber, #9a6700); background: #fff8e1; border-color: #f1d98a; }
+.j-save-badge[data-state="error"] { color: #b42318; background: #fef3f2; border-color: #fecdca; }
 .j-save-badge[data-state="saved"] { color: var(--j-green); background: var(--j-green-bg); border-color: var(--j-green-line); }
 .button.compact { min-height: 2.45rem; padding: .35rem .8rem; font-size: .88rem; gap: .4rem; }
 .button.compact .icon { width: 1.05rem; height: 1.05rem; }
