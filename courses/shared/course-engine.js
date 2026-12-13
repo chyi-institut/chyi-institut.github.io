@@ -38,13 +38,18 @@
       tabLogin: 'Кирүү',
       tabRegister: 'Катталуу',
       loginHeading: 'Платформага кирүү',
-      loginIntro: 'Окууңузду улантуу үчүн электрондук почтаңызды жана сыр сөзүңүздү жазыңыз.',
+      loginIntro: 'АИС «Мугалим» ПИН номериңиз (14 цифра) же Email аркылуу кириңиз. Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
       regHeading: 'Жаңы аккаунт ачуу',
-      regIntro: 'Маалыматыңызды толтуруңуз — окуу прогрессиңиз ушул браузерде сакталат.',
+      regIntro: 'Маалыматыңыз «Менин курстарым» (cabinet.html) барагы менен бирдиктүү ушул браузерде сакталат.',
       fullName: 'Аты-жөнүңүз',
+      pinLabel: 'ПИН / ИЖН (АИС «Мугалим», 14 цифра)',
+      pinHint: 'Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
+      loginIdentifier: 'ПИН (14 цифра) же Email',
+      loginIdentifierPlaceholder: '20101199000123 же teacher@mektep.kg',
       district: 'Район / Шаар',
       school: 'Мектеп / Билим берүү уюму',
       email: 'Электрондук почта (Email)',
+      emailOptional: 'Электрондук почта (Email, милдеттүү эмес)',
       password: 'Сыр сөз',
       confirmPass: 'Сыр сөздү ырастоо',
       showPass: 'Көрүү',
@@ -53,11 +58,21 @@
       registerBtn: 'Каттоону жиберүү →',
       demoLink: 'Демо-көрүү (катталбай ачуу)',
       forgotLink: 'Логинди же сыр сөздү унуттуңузбу?',
-      localNotice: 'Каттоо ушул браузерде (localStorage) сакталат.',
+      localNotice: 'Профиль cabinet.html менен бирдиктүү ушул браузерде (localStorage) сакталат.',
       passMismatch: 'Сыр сөздөр дал келген жок.',
-      badLogin: 'Email же сыр сөз туура эмес.',
+      badLogin: 'ПИН/Email же сыр сөз туура эмес.',
+      pinInvalid: 'ПИН (ИЖН) так 14 цифрадан турушу керек.',
+      pinOrEmailNeeded: '14 орундуу ПИН номерин же Email дарегиңизди киргизиңиз.',
+      pinChecking: 'ПИН тизмеси текшерилүүдө...',
+      pinNotAllowed: 'Бул ПИН уруксат берилген АИС «Мугалим» тизмесинде жок.',
+      pinCheckError: 'ПИН текшерүү серверине кошулуу мүмкүн болгон жок.',
+      pinRegisterHint: 'Бул ПИН азырынча каттала элек. Төмөндөгү форманы бир жолу толтуруп сактаңыз — ал cabinet.html менен кошо сакталат.',
+      aisBannerTitle: 'АИС «Мугалим» бирдиктүү профили табылды',
+      aisQuickBtn: 'АИС «Мугалим» профили менен кирүү →',
+      aisPassHint: 'Эгер ПИН cabinet.html аркылуу сакталган болсо же сыр сөз коюлбаса, сыр сөздү бош калтырса болот.',
+      profileSyncNote: 'Бул маалымат «Менин курстарым» (cabinet.html) барагы менен бирдиктүү сакталат.',
       recoverTitle: 'Сыр сөздү калыбына келтирүү',
-      recoverDesc: 'Катталган электрондук почтаңызды жана жаңы сыр сөздү киргизиңиз.',
+      recoverDesc: 'Катталган ПИН номериңизди же email дарегиңизди жана жаңы сыр сөздү киргизиңиз.',
       newPassword: 'Жаңы сыр сөз',
       recoverSubmit: 'Жаңыртуу',
       close: 'Жабуу',
@@ -202,13 +217,18 @@
       tabLogin: 'Вход',
       tabRegister: 'Регистрация',
       loginHeading: 'Вход на платформу',
-      loginIntro: 'Введите ваш email и пароль, чтобы продолжить обучение.',
+      loginIntro: 'Войдите по 14-значному ПИН АИС «Мугалим» или через Email. Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
       regHeading: 'Создание аккаунта',
-      regIntro: 'Заполните данные — ваш прогресс сохраняется в этом браузере.',
+      regIntro: 'Профиль сохраняется локально и синхронизируется со страницей «Мои курсы» (cabinet.html).',
       fullName: 'ФИО (полностью)',
+      pinLabel: 'ПИН / ИНН (АИС «Мугалим», 14 цифр)',
+      pinHint: 'Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
+      loginIdentifier: 'ПИН (14 цифр) или Email',
+      loginIdentifierPlaceholder: '20101199000123 или teacher@mektep.kg',
       district: 'Район / Город',
       school: 'Школа / Образовательная организация',
       email: 'Электронная почта (Email)',
+      emailOptional: 'Электронная почта (Email, необязательно)',
       password: 'Пароль',
       confirmPass: 'Подтвердите пароль',
       showPass: 'Показать',
@@ -217,11 +237,21 @@
       registerBtn: 'Отправить регистрацию →',
       demoLink: 'Демо-просмотр (без регистрации)',
       forgotLink: 'Забыли логин или пароль?',
-      localNotice: 'Регистрация сохраняется локально в этом браузере (localStorage).',
+      localNotice: 'Профиль синхронизируется с cabinet.html и сохраняется в этом браузере (localStorage).',
       passMismatch: 'Пароли не совпадают.',
-      badLogin: 'Неверный email или пароль.',
+      badLogin: 'Неверный ПИН/Email или пароль.',
+      pinInvalid: 'ПИН (ИНН) должен состоять ровно из 14 цифр.',
+      pinOrEmailNeeded: 'Укажите 14-значный ПИН или ваш Email.',
+      pinChecking: 'Проверка ПИН по списку...',
+      pinNotAllowed: 'Этот ПИН не найден в разрешённом списке АИС «Мугалим».',
+      pinCheckError: 'Не удалось связаться с сервером проверки ПИН.',
+      pinRegisterHint: 'Этот ПИН ещё не зарегистрирован. Заполните форму ниже один раз — профиль сохранится совместно с cabinet.html.',
+      aisBannerTitle: 'Найден единый профиль АИС «Мугалим»',
+      aisQuickBtn: 'Войти через профиль АИС «Мугалим» →',
+      aisPassHint: 'Если ПИН сохранён через cabinet.html или пароль не задан, поле пароля можно оставить пустым.',
+      profileSyncNote: 'Эти данные синхронизируются со страницей «Мои курсы» (cabinet.html).',
       recoverTitle: 'Восстановление пароля',
-      recoverDesc: 'Введите указанный при регистрации email и новый пароль.',
+      recoverDesc: 'Введите указанный при регистрации ПИН или email и новый пароль.',
       newPassword: 'Новый пароль',
       recoverSubmit: 'Обновить',
       close: 'Закрыть',
@@ -426,11 +456,34 @@
     return '<svg width="70" height="70" viewBox="0 0 ' + (size * 3) + ' ' + (size * 3) + '" aria-label="QR">' + cells.join('') + '</svg>';
   }
 
+  function normalizePin(value) {
+    return String(value || '').replace(/[\s-]+/g, '').trim();
+  }
+
+  function isValidPin(value) {
+    return /^\d{14}$/.test(normalizePin(value));
+  }
+
+  function maskPin(value) {
+    var clean = normalizePin(value);
+    if (!/^\d{14}$/.test(clean)) return '';
+    return clean.slice(0, 4) + '••••••' + clean.slice(10);
+  }
+
+  function getAccountKey(session) {
+    if (!session) return 'demo';
+    return session.accountKey || session.pin || session.email || 'demo';
+  }
+
   var engineApi = {
     meetsTestThreshold: meetsTestThreshold,
     fnv1aHash: fnv1aHash,
     makeCertId: makeCertId,
-    validatePractice: validatePractice
+    validatePractice: validatePractice,
+    normalizePin: normalizePin,
+    isValidPin: isValidPin,
+    maskPin: maskPin,
+    getAccountKey: getAccountKey
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -449,6 +502,8 @@
       users: PREFIX + '_users_v1',
       session: PREFIX + '_session_v1',
       dataPrefix: PREFIX + '_data_v1_',
+      portalProfile: 'chyi_teacher_profile_v1',
+      portalProgress: 'chyi_course_progress_v1',
       lang: 'chyi_course_lang_v1',
       dark: 'chyi_course_dark_v1',
       font: 'chyi_course_font_v1'
@@ -466,6 +521,8 @@
       methodId: null,
       stdTab: 0,
       authTab: 'login',
+      pendingAuthNotice: '',
+      pendingRegPin: '',
       quiz: null,
       methodQuiz: null,
       searchQuery: '',
@@ -495,14 +552,112 @@
       else sessionStorage.setItem(KEYS.session, JSON.stringify(user));
     }
 
-    function getProgress(email) {
+    function readPortalProfile() {
+      var raw = readJSON(localStorage, KEYS.portalProfile, {});
+      return {
+        name: typeof raw.name === 'string' ? raw.name.trim() : '',
+        pin: typeof raw.pin === 'string' ? normalizePin(raw.pin) : '',
+        district: typeof raw.district === 'string' ? raw.district : '',
+        school: typeof raw.school === 'string' ? raw.school.trim() : '',
+        subject: typeof raw.subject === 'string' ? raw.subject : '',
+        email: typeof raw.email === 'string' ? raw.email.trim() : ''
+      };
+    }
+
+    function writePortalProfile(profile) {
+      var prev = readPortalProfile();
+      var nextPin = normalizePin(profile.pin) || prev.pin;
+      var nextEmail = String(profile.email || '').trim() || prev.email;
+      localStorage.setItem(KEYS.portalProfile, JSON.stringify({
+        name: String(profile.name || prev.name || '').trim(),
+        pin: nextPin,
+        district: String(profile.district || prev.district || ''),
+        school: String(profile.school || prev.school || '').trim(),
+        subject: String(prev.subject || profile.subject || course.id || ''),
+        email: nextEmail
+      }));
+    }
+
+    function findUserEntry(users, identifier) {
+      var raw = String(identifier || '').trim();
+      if (!raw) return null;
+      var pin = isValidPin(raw) ? normalizePin(raw) : '';
+      var lower = raw.toLowerCase();
+      if (pin && users[pin]) return { key: pin, user: users[pin] };
+      if (users[lower]) return { key: lower, user: users[lower] };
+      var keys = Object.keys(users);
+      for (var i = 0; i < keys.length; i++) {
+        var rec = users[keys[i]];
+        if (!rec) continue;
+        if (pin && normalizePin(rec.pin) === pin) return { key: keys[i], user: rec };
+        if (rec.email && String(rec.email).trim().toLowerCase() === lower) return { key: keys[i], user: rec };
+      }
+      return null;
+    }
+
+    function verifyPinRemote(pin, cb) {
+      var clean = normalizePin(pin);
+      var endpointBase = global.CHYI_PIN_CHECK_URL || global.AIS_MUGALIM_VERIFY_URL;
+      if (!clean || !endpointBase || typeof global.fetch !== 'function') {
+        cb(null, { configured: false, allowed: true });
+        return;
+      }
+      try {
+        var url = new URL(endpointBase, global.location.href);
+        url.searchParams.set('pin', clean);
+        global.fetch(url.href, { headers: { Accept: 'application/json' } })
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('pin-http');
+            return resp.json();
+          })
+          .then(function (body) {
+            cb(null, {
+              configured: true,
+              allowed: !!(body && body.allowed !== false && body.found !== false),
+              profile: body && typeof body === 'object' ? (body.teacher || body.profile || body) : null
+            });
+          })
+          .catch(function (err) { cb(err, null); });
+      } catch (err) {
+        cb(err, null);
+      }
+    }
+
+    function syncPortalProgress(accountKey, prog) {
+      if (!accountKey || accountKey === 'demo' || accountKey === 'demo@chyi-institut.local') return;
+      var doneCnt = completeCount(prog);
+      var started = doneCnt > 0 ||
+        Object.keys(prog.read || {}).length > 0 ||
+        Object.keys(prog.scores || {}).length > 0 ||
+        Object.keys(prog.portfolio || {}).length > 0;
+      if (!started) return;
+      var portalProg = readJSON(localStorage, KEYS.portalProgress, {});
+      if (!portalProg || typeof portalProg !== 'object' || Array.isArray(portalProg)) portalProg = {};
+      var current = portalProg[course.id] || {};
+      if (doneCnt >= course.modules.length) {
+        var cDate = prog.certDate || current.date || new Date().toISOString().slice(0, 10);
+        portalProg[course.id] = Object.assign({}, current, {
+          status: 'completed',
+          date: cDate,
+          certificateId: current.certificateId || makeCertId(course.certPrefix, accountKey, course.id)
+        });
+      } else if (current.status !== 'completed') {
+        portalProg[course.id] = Object.assign({}, current, { status: 'in_progress' });
+      } else {
+        return;
+      }
+      localStorage.setItem(KEYS.portalProgress, JSON.stringify(portalProg));
+    }
+
+    function getProgress(accountKey) {
       var def = { read: {}, scores: {}, portfolio: {}, schemes: {}, methodScores: {}, certDate: null };
-      var loaded = readJSON(localStorage, KEYS.dataPrefix + (email || 'demo'), def);
+      var loaded = readJSON(localStorage, KEYS.dataPrefix + (accountKey || 'demo'), def);
       return Object.assign(def, loaded);
     }
 
-    function saveProgress(email, prog) {
-      localStorage.setItem(KEYS.dataPrefix + (email || 'demo'), JSON.stringify(prog));
+    function saveProgress(accountKey, prog) {
+      localStorage.setItem(KEYS.dataPrefix + (accountKey || 'demo'), JSON.stringify(prog));
+      syncPortalProgress(accountKey, prog);
     }
 
     function getDistrictLabel(id) {
@@ -616,34 +771,63 @@
       var u = UI[lang];
       var m = course.meta[lang];
       document.title = m.pageTitle;
+      var portalProf = readPortalProfile();
+      var hasPortalPin = isValidPin(portalProf.pin);
+      var hasPortalIdentity = Boolean(portalProf.name && (hasPortalPin || portalProf.email));
+      var preDistrict = portalProf.district || DISTRICTS[0].id;
       var distOpts = DISTRICTS.map(function (d) {
-        return '<option value="' + esc(d.id) + '">' + esc(d[lang]) + '</option>';
+        return '<option value="' + esc(d.id) + '" ' + (d.id === preDistrict ? 'selected' : '') + '>' + esc(d[lang]) + '</option>';
       }).join('');
+      var initMsgHtml = state.pendingAuthNotice
+        ? '<div class="notice">' + esc(state.pendingAuthNotice) + '</div>'
+        : '';
+      state.pendingAuthNotice = '';
+      var prePin = state.pendingRegPin || portalProf.pin || '';
+      state.pendingRegPin = '';
+
+      var quickAisHtml = hasPortalIdentity
+        ? '<div class="ais-quick-box">' +
+            '<div class="ais-quick-kicker">' + esc(u.aisBannerTitle) + '</div>' +
+            '<strong>' + esc(portalProf.name) + '</strong>' +
+            '<div class="ais-quick-meta">' +
+              esc([
+                hasPortalPin ? ('ПИН: ' + maskPin(portalProf.pin)) : '',
+                portalProf.district ? getDistrictLabel(portalProf.district) : '',
+                portalProf.school
+              ].filter(Boolean).join(' · ')) +
+            '</div>' +
+            '<button type="button" class="btn btn-block" id="aisQuickLoginBtn">' + esc(u.aisQuickBtn) + '</button>' +
+          '</div>'
+        : '';
 
       var formHtml = state.authTab === 'login'
         ? '<h2 id="authTitle">' + esc(u.loginHeading) + '</h2>' +
           '<p class="auth-intro" id="authIntro">' + esc(u.loginIntro) + '</p>' +
-          '<div id="authMsg"></div>' +
+          '<div id="authMsg">' + initMsgHtml + '</div>' +
           '<form class="auth-form" id="loginForm">' +
-            '<div class="field"><label for="loginEmail">' + esc(u.email) + '</label>' +
-            '<input id="loginEmail" required type="text" placeholder="teacher@mektep.kg"></div>' +
+            '<div class="field"><label for="loginEmail">' + esc(u.loginIdentifier) + '</label>' +
+            '<input id="loginEmail" required type="text" value="' + esc(portalProf.pin || portalProf.email || '') + '" placeholder="' + esc(u.loginIdentifierPlaceholder) + '"></div>' +
             '<div class="field"><label for="loginPass">' + esc(u.password) + '</label>' +
-            '<div class="pass-wrap"><input id="loginPass" required type="password" placeholder="••••••">' +
-            '<button type="button" class="toggle-pass" data-toggle-pass="loginPass">' + esc(u.showPass) + '</button></div></div>' +
+            '<div class="pass-wrap"><input id="loginPass" type="password" placeholder="••••••">' +
+            '<button type="button" class="toggle-pass" data-toggle-pass="loginPass">' + esc(u.showPass) + '</button></div>' +
+            '<div class="field-hint">' + esc(u.aisPassHint) + '</div></div>' +
             '<button class="btn btn-block" type="submit">' + esc(u.loginBtn) + '</button>' +
           '</form>'
         : '<h2 id="authTitle">' + esc(u.regHeading) + '</h2>' +
           '<p class="auth-intro" id="authIntro">' + esc(u.regIntro) + '</p>' +
-          '<div id="authMsg"></div>' +
+          '<div id="authMsg">' + initMsgHtml + '</div>' +
           '<form class="auth-form" id="registerForm">' +
             '<div class="field"><label for="regName">' + esc(u.fullName) + '</label>' +
-            '<input id="regName" required type="text" placeholder="' + (lang === 'ky' ? 'Асанова Айгүл Сабыровна' : 'Асанова Айгуль Сабыровна') + '"></div>' +
+            '<input id="regName" required type="text" value="' + esc(portalProf.name) + '" placeholder="' + (lang === 'ky' ? 'Асанова Айгүл Сабыровна' : 'Асанова Айгуль Сабыровна') + '"></div>' +
+            '<div class="field"><label for="regPin">' + esc(u.pinLabel) + '</label>' +
+            '<input id="regPin" type="text" inputmode="numeric" maxlength="19" value="' + esc(prePin) + '" placeholder="20101199000123">' +
+            '<div class="field-hint">' + esc(u.pinHint) + '</div></div>' +
             '<div class="field"><label for="regDistrict">' + esc(u.district) + '</label>' +
             '<select id="regDistrict">' + distOpts + '</select></div>' +
             '<div class="field"><label for="regSchool">' + esc(u.school) + '</label>' +
-            '<input id="regSchool" required type="text" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
-            '<div class="field"><label for="regEmail">' + esc(u.email) + '</label>' +
-            '<input id="regEmail" required type="text" placeholder="teacher@mektep.kg"></div>' +
+            '<input id="regSchool" required type="text" value="' + esc(portalProf.school) + '" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
+            '<div class="field"><label for="regEmail">' + esc(u.emailOptional) + '</label>' +
+            '<input id="regEmail" type="email" value="' + esc(portalProf.email) + '" placeholder="teacher@mektep.kg"></div>' +
             '<div class="field"><label for="regPass">' + esc(u.password) + '</label>' +
             '<div class="pass-wrap"><input id="regPass" required type="password" minlength="4" placeholder="••••••">' +
             '<button type="button" class="toggle-pass" data-toggle-pass="regPass">' + esc(u.showPass) + '</button></div></div>' +
@@ -663,6 +847,7 @@
             '</div>' +
           '</div>' +
           '<article class="auth-card card">' +
+            quickAisHtml +
             '<div class="auth-tabs" role="tablist">' +
               '<button type="button" id="loginTab" class="auth-tab" role="tab" aria-selected="' + (state.authTab === 'login') + '" data-auth-tab="login">' + esc(u.tabLogin) + '</button>' +
               '<button type="button" id="registerTab" class="auth-tab" role="tab" aria-selected="' + (state.authTab === 'register') + '" data-auth-tab="register">' + esc(u.tabRegister) + '</button>' +
@@ -680,7 +865,7 @@
           '<h3 style="margin-top:0">' + esc(u.recoverTitle) + '</h3>' +
           '<p style="color:var(--muted);font-size:14px">' + esc(u.recoverDesc) + '</p>' +
           '<form id="recoverForm" class="auth-form">' +
-            '<div class="field"><label for="recEmail">' + esc(u.email) + '</label><input id="recEmail" required type="text"></div>' +
+            '<div class="field"><label for="recEmail">' + esc(u.loginIdentifier) + '</label><input id="recEmail" required type="text" placeholder="' + esc(u.loginIdentifierPlaceholder) + '"></div>' +
             '<div class="field"><label for="recPass">' + esc(u.newPassword) + '</label><input id="recPass" required minlength="4" type="password"></div>' +
             '<div id="recMsg"></div>' +
             '<div style="display:flex;gap:10px;justify-content:flex-end">' +
@@ -725,25 +910,114 @@
         renderAll();
       });
 
+      function completeAuthSession(accountKey, record) {
+        var nextSession = {
+          accountKey: accountKey,
+          name: record.name,
+          pin: normalizePin(record.pin),
+          district: record.district || DISTRICTS[0].id,
+          school: record.school || '',
+          subject: record.subject || course.id,
+          email: record.email || ''
+        };
+        setSession(nextSession);
+        renderAll();
+      }
+
+      var aisQuickBtn = document.getElementById('aisQuickLoginBtn');
+      if (aisQuickBtn && hasPortalIdentity) {
+        aisQuickBtn.addEventListener('click', function () {
+          var accountKey = hasPortalPin ? portalProf.pin : String(portalProf.email).trim().toLowerCase();
+          var msgEl = document.getElementById('authMsg');
+          if (hasPortalPin && (global.CHYI_PIN_CHECK_URL || global.AIS_MUGALIM_VERIFY_URL) && msgEl) {
+            msgEl.innerHTML = '<div class="notice">' + esc(u.pinChecking) + '</div>';
+          }
+          verifyPinRemote(hasPortalPin ? portalProf.pin : '', function (err, res) {
+            if (err) {
+              if (msgEl) msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinCheckError) + '</div>';
+              return;
+            }
+            if (res && !res.allowed) {
+              if (msgEl) msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinNotAllowed) + '</div>';
+              return;
+            }
+            var users = getUsers();
+            var existing = findUserEntry(users, accountKey);
+            var mergedKey = existing ? existing.key : accountKey;
+            var merged = Object.assign({ pass: '' }, existing ? existing.user : {}, {
+              name: portalProf.name,
+              pin: portalProf.pin,
+              district: portalProf.district || DISTRICTS[0].id,
+              school: portalProf.school,
+              subject: portalProf.subject || course.id,
+              email: portalProf.email
+            });
+            users[mergedKey] = merged;
+            saveUsers(users);
+            completeAuthSession(mergedKey, merged);
+          });
+        });
+      }
+
       var regForm = document.getElementById('registerForm');
       if (regForm) {
         regForm.addEventListener('submit', function (ev) {
           ev.preventDefault();
           var name = document.getElementById('regName').value.trim();
+          var regPinEl = document.getElementById('regPin');
+          var pinRaw = regPinEl ? regPinEl.value.trim() : '';
+          var pin = normalizePin(pinRaw);
           var district = document.getElementById('regDistrict').value;
           var school = document.getElementById('regSchool').value.trim();
           var email = document.getElementById('regEmail').value.trim().toLowerCase();
           var pass = document.getElementById('regPass').value;
           var conf = document.getElementById('regConfirm').value;
-          if (pass !== conf) {
-            document.getElementById('authMsg').innerHTML = '<div class="notice bad">' + esc(u.passMismatch) + '</div>';
+          var msgEl = document.getElementById('authMsg');
+          if (pinRaw && !isValidPin(pin)) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinInvalid) + '</div>';
+            if (regPinEl) regPinEl.focus();
             return;
           }
-          var users = getUsers();
-          users[email] = { name: name, district: district, school: school, email: email, pass: pass };
-          saveUsers(users);
-          setSession({ name: name, district: district, school: school, email: email });
-          renderAll();
+          if (!pin && !email) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinOrEmailNeeded) + '</div>';
+            return;
+          }
+          if (pass !== conf) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.passMismatch) + '</div>';
+            return;
+          }
+          if (pin && (global.CHYI_PIN_CHECK_URL || global.AIS_MUGALIM_VERIFY_URL)) {
+            msgEl.innerHTML = '<div class="notice">' + esc(u.pinChecking) + '</div>';
+          }
+          verifyPinRemote(pin, function (err, res) {
+            if (err) {
+              msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinCheckError) + '</div>';
+              return;
+            }
+            if (res && !res.allowed) {
+              msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinNotAllowed) + '</div>';
+              return;
+            }
+            var remoteProf = (res && res.profile) || {};
+            var finalName = name || String(remoteProf.name || '');
+            var finalDistrict = district || String(remoteProf.district || DISTRICTS[0].id);
+            var finalSchool = school || String(remoteProf.school || '');
+            var accountKey = pin || email;
+            var users = getUsers();
+            var rec = {
+              name: finalName,
+              pin: pin,
+              district: finalDistrict,
+              school: finalSchool,
+              subject: course.id,
+              email: email,
+              pass: pass
+            };
+            users[accountKey] = rec;
+            saveUsers(users);
+            writePortalProfile(rec);
+            completeAuthSession(accountKey, rec);
+          });
         });
       }
 
@@ -751,16 +1025,73 @@
       if (logForm) {
         logForm.addEventListener('submit', function (ev) {
           ev.preventDefault();
-          var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+          var rawId = document.getElementById('loginEmail').value.trim();
           var pass = document.getElementById('loginPass').value;
+          var msgEl = document.getElementById('authMsg');
           var users = getUsers();
-          var rec = users[email];
-          if (!rec || rec.pass !== pass) {
-            document.getElementById('authMsg').innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
+          var found = findUserEntry(users, rawId);
+          var pinId = isValidPin(rawId) ? normalizePin(rawId) : '';
+          if (!found && pinId && portalProf.pin === pinId && portalProf.name) {
+            var syncedRec = {
+              name: portalProf.name,
+              pin: pinId,
+              district: portalProf.district || DISTRICTS[0].id,
+              school: portalProf.school || '',
+              subject: portalProf.subject || course.id,
+              email: portalProf.email || '',
+              pass: ''
+            };
+            verifyPinRemote(pinId, function (err, res) {
+              if (err) {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinCheckError) + '</div>';
+                return;
+              }
+              if (res && !res.allowed) {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinNotAllowed) + '</div>';
+                return;
+              }
+              users[pinId] = syncedRec;
+              saveUsers(users);
+              completeAuthSession(pinId, syncedRec);
+            });
             return;
           }
-          setSession({ name: rec.name, district: rec.district, school: rec.school, email: rec.email });
-          renderAll();
+          if (!found && pinId) {
+            state.authTab = 'register';
+            state.pendingAuthNotice = u.pinRegisterHint;
+            state.pendingRegPin = pinId;
+            renderAuthGate();
+            var regNameEl = document.getElementById('regName');
+            if (regNameEl) regNameEl.focus();
+            return;
+          }
+          if (!found || (found.user.pass && found.user.pass !== pass)) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
+            return;
+          }
+          var loginPin = normalizePin(found.user.pin);
+          verifyPinRemote(loginPin, function (err, res) {
+            if (err) {
+              msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinCheckError) + '</div>';
+              return;
+            }
+            if (res && !res.allowed) {
+              msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinNotAllowed) + '</div>';
+              return;
+            }
+            var rec = found.user;
+            if (loginPin && portalProf.pin === loginPin && portalProf.name) {
+              rec = Object.assign({}, rec, {
+                name: portalProf.name,
+                district: portalProf.district || rec.district,
+                school: portalProf.school || rec.school,
+                email: portalProf.email || rec.email
+              });
+              users[found.key] = rec;
+              saveUsers(users);
+            }
+            completeAuthSession(found.key, rec);
+          });
         });
       }
 
@@ -773,15 +1104,16 @@
       });
       document.getElementById('recoverForm').addEventListener('submit', function (ev) {
         ev.preventDefault();
-        var em = document.getElementById('recEmail').value.trim().toLowerCase();
+        var rawRec = document.getElementById('recEmail').value.trim();
         var np = document.getElementById('recPass').value;
         var users = getUsers();
+        var found = findUserEntry(users, rawRec);
         var msgEl = document.getElementById('recMsg');
-        if (!users[em]) {
+        if (!found) {
           msgEl.innerHTML = '<div class="notice bad">' + (lang === 'ky' ? 'Аккаунт табылган жок.' : 'Аккаунт не найден.') + '</div>';
           return;
         }
-        users[em].pass = np;
+        users[found.key].pass = np;
         saveUsers(users);
         msgEl.innerHTML = '<div class="notice ok">' + (lang === 'ky' ? 'Сыр сөз жаңыртылды!' : 'Пароль обновлён!') + '</div>';
       });
@@ -795,10 +1127,13 @@
       var u = UI[lang];
       var m = course.meta[lang];
       document.title = m.pageTitle;
-      var prog = getProgress(session.email);
+      var accountKey = getAccountKey(session);
+      var prog = getProgress(accountKey);
       var doneCnt = completeCount(prog);
       var pct = Math.round((doneCnt / 6) * 100);
       var initial = (session.name || 'М').trim().charAt(0).toUpperCase();
+      var maskedPin = maskPin(session.pin);
+      var sideSub = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
 
       var navDefs = [
         { id: 'home', label: u.nav.home },
@@ -833,7 +1168,7 @@
               '<div class="avatar" id="avatar">' + esc(initial) + '</div>' +
               '<div>' +
                 '<div class="side-user-name" id="sideName">' + esc(session.name) + '</div>' +
-                '<div class="side-user-school" id="sideSchool">' + esc(getDistrictLabel(session.district) + ' · ' + session.school) + '</div>' +
+                '<div class="side-user-school" id="sideSchool">' + esc(sideSub) + '</div>' +
               '</div>' +
             '</div>' +
             '<nav class="side-nav" id="desktopNav">' +
@@ -894,6 +1229,7 @@
     function renderActiveView(main, session, prog) {
       var u = UI[lang];
       var m = course.meta[lang];
+      var accountKey = getAccountKey(session);
       var doneCnt = completeCount(prog);
       var pct = Math.round((doneCnt / 6) * 100);
       var readCnt = Object.keys(prog.read).length;
@@ -943,8 +1279,8 @@
         document.getElementById('homePathBtn').addEventListener('click', function () { state.view = 'path'; renderWorkspace(); });
         document.getElementById('homeSeeAll').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
         document.getElementById('homeAssessBtn').addEventListener('click', function () { state.view = 'assessment'; renderWorkspace(); });
-        document.getElementById('extContinue').addEventListener('click', function () { openModule(nextMod.id, prog, session.email); });
-        bindModuleCardButtons(main, prog, session.email);
+        document.getElementById('extContinue').addEventListener('click', function () { openModule(nextMod.id, prog, accountKey); });
+        bindModuleCardButtons(main, prog, accountKey);
         return;
       }
 
@@ -957,7 +1293,7 @@
           '<section class="modules" id="moduleGrid">' +
             course.modules.map(function (mod) { return renderModuleCardHtml(prog, mod); }).join('') +
           '</section>';
-        bindModuleCardButtons(main, prog, session.email);
+        bindModuleCardButtons(main, prog, accountKey);
         return;
       }
 
@@ -989,7 +1325,7 @@
                 '</div></article>';
             }).join('') +
           '</div>';
-        bindModuleCardButtons(main, prog, session.email);
+        bindModuleCardButtons(main, prog, accountKey);
         return;
       }
 
@@ -1312,16 +1648,16 @@
           return;
         }
         prog.portfolio['course-practice-' + mod.id] = pArea.value.trim();
-        saveProgress(session.email, prog);
+        saveProgress(getAccountKey(session), prog);
         renderWorkspace();
       });
 
       var prevB = document.getElementById('prevModBtn');
-      if (prevB) prevB.addEventListener('click', function () { openModule(course.modules[modIdx - 1].id, prog, session.email); });
+      if (prevB) prevB.addEventListener('click', function () { openModule(course.modules[modIdx - 1].id, prog, getAccountKey(session)); });
       var nextB = document.getElementById('nextModBtn');
-      if (nextB) nextB.addEventListener('click', function () { openModule(course.modules[modIdx + 1].id, prog, session.email); });
+      if (nextB) nextB.addEventListener('click', function () { openModule(course.modules[modIdx + 1].id, prog, getAccountKey(session)); });
 
-      renderModuleQuiz(document.getElementById('lessonQuizMount'), mod, d.questions, prog, session.email);
+      renderModuleQuiz(document.getElementById('lessonQuizMount'), mod, d.questions, prog, getAccountKey(session));
     }
 
     function renderModuleQuiz(container, mod, questions, prog, email) {
@@ -1469,7 +1805,7 @@
         '<section class="card"><h3 style="margin-top:0">' + esc(u.stepTest) + ' (5)</h3><p class="description">' + esc(u.methodQuizHint) + '</p><div id="methodQuizBox"></div></section>';
 
       document.getElementById('backMethodBtn').addEventListener('click', function () { state.methodId = null; renderMethodologyView(main, session, prog); });
-      renderMethodQuiz(document.getElementById('methodQuizBox'), active, d.quiz, prog, session.email);
+      renderMethodQuiz(document.getElementById('methodQuizBox'), active, d.quiz, prog, getAccountKey(session));
     }
 
     function renderMethodQuiz(container, lesson, questions, prog, email) {
@@ -1622,7 +1958,7 @@
             return;
           }
           prog.schemes[id] = vals;
-          saveProgress(session.email, prog);
+          saveProgress(getAccountKey(session), prog);
           renderWorkspace();
         });
       });
@@ -1710,10 +2046,12 @@
 
     function renderCertificateView(main, session, prog) {
       var u = UI[lang];
+      var accountKey = getAccountKey(session);
       var doneCnt = completeCount(prog);
-      var certId = makeCertId(course.certPrefix, session.email, course.id);
+      var certId = makeCertId(course.certPrefix, accountKey, course.id);
       var verifyLink = 'https://chyi-institut.github.io/verify.html?id=' + encodeURIComponent(certId);
-      var orgText = getDistrictLabel(session.district) + ' · ' + session.school;
+      var maskedPin = maskPin(session.pin);
+      var orgText = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
 
       if (doneCnt < 6) {
         main.innerHTML =
@@ -1744,7 +2082,9 @@
 
       if (!prog.certDate) {
         prog.certDate = new Date().toISOString().slice(0, 10);
-        saveProgress(session.email, prog);
+        saveProgress(accountKey, prog);
+      } else {
+        syncPortalProgress(accountKey, prog);
       }
       var sumPct = 0;
       course.modules.forEach(function (mod) {
@@ -1757,6 +2097,7 @@
         '<div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
           '<button type="button" class="btn" id="printCertBtn">' + esc(u.certPrint) + '</button>' +
           '<button type="button" class="btn secondary" id="copyCertIdBtn">' + esc(u.copyId) + ': ' + esc(certId) + '</button>' +
+          '<a class="btn secondary" href="https://chyi-institut.github.io/cabinet.html?lang=' + lang + '">' + esc(lang === 'ky' ? 'Менин курстарым (QR)' : 'Мои курсы (QR)') + ' →</a>' +
         '</div>' +
         buildCertSheetHtml({ sample: false, name: session.name, org: orgText, date: prog.certDate, certId: certId, verifyLink: verifyLink, showModules: true, avgPct: avgPct });
 
@@ -1769,6 +2110,7 @@
 
     function renderProfileView(main, session) {
       var u = UI[lang];
+      var accountKey = getAccountKey(session);
       var distOpts = DISTRICTS.map(function (d) {
         return '<option value="' + esc(d.id) + '" ' + (d.id === session.district ? 'selected' : '') + '>' + esc(d[lang]) + '</option>';
       }).join('');
@@ -1776,25 +2118,42 @@
         '<section class="card" style="max-width:620px">' +
           '<form id="profileForm" class="auth-form">' +
             '<div class="field"><label for="profName">' + esc(u.fullName) + '</label><input id="profName" required value="' + esc(session.name) + '"></div>' +
+            '<div class="field"><label for="profPin">' + esc(u.pinLabel) + '</label><input id="profPin" type="text" inputmode="numeric" maxlength="19" placeholder="20101199000123" value="' + esc(session.pin || '') + '"><div class="field-hint">' + esc(u.pinHint) + '</div></div>' +
             '<div class="field"><label for="profDist">' + esc(u.district) + '</label><select id="profDist">' + distOpts + '</select></div>' +
             '<div class="field"><label for="profSchool">' + esc(u.school) + '</label><input id="profSchool" required value="' + esc(session.school) + '"></div>' +
-            '<div class="field"><label for="profEmail">' + esc(u.email) + '</label><input id="profEmail" readonly value="' + esc(session.email) + '"></div>' +
+            '<div class="field"><label for="profEmail">' + esc(u.emailOptional) + '</label><input id="profEmail" type="email" value="' + esc(session.email || '') + '"></div>' +
+            '<div class="notice">' + esc(u.profileSyncNote) + '</div>' +
             '<div id="profMsg"></div>' +
             '<button type="submit" class="btn">' + esc(u.saveProfile) + '</button>' +
           '</form>' +
         '</section>';
       document.getElementById('profileForm').addEventListener('submit', function (ev) {
         ev.preventDefault();
+        var pinInput = document.getElementById('profPin').value.trim();
+        var nextPin = normalizePin(pinInput);
+        var msgEl = document.getElementById('profMsg');
+        if (pinInput && !isValidPin(nextPin)) {
+          msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinInvalid) + '</div>';
+          return;
+        }
+        session.accountKey = accountKey;
         session.name = document.getElementById('profName').value.trim();
+        session.pin = nextPin;
         session.district = document.getElementById('profDist').value;
         session.school = document.getElementById('profSchool').value.trim();
+        session.email = document.getElementById('profEmail').value.trim();
         setSession(session);
         var users = getUsers();
-        if (users[session.email]) {
-          users[session.email].name = session.name;
-          users[session.email].district = session.district;
-          users[session.email].school = session.school;
+        if (users[accountKey]) {
+          users[accountKey].name = session.name;
+          users[accountKey].pin = session.pin;
+          users[accountKey].district = session.district;
+          users[accountKey].school = session.school;
+          users[accountKey].email = session.email;
           saveUsers(users);
+        }
+        if (accountKey !== 'demo@chyi-institut.local') {
+          writePortalProfile(session);
         }
         renderWorkspace();
       });
@@ -1847,7 +2206,7 @@
         if (!f) return;
         var rdr = new FileReader();
         rdr.onload = function () {
-          try { saveProgress(session.email, JSON.parse(rdr.result)); renderWorkspace(); } catch (e) {}
+          try { saveProgress(getAccountKey(session), JSON.parse(rdr.result)); renderWorkspace(); } catch (e) {}
         };
         rdr.readAsText(f);
       });
@@ -1865,7 +2224,7 @@
         a.click();
       });
       document.getElementById('clearProgressBtn').addEventListener('click', function () {
-        localStorage.removeItem(KEYS.dataPrefix + session.email);
+        localStorage.removeItem(KEYS.dataPrefix + getAccountKey(session));
         renderWorkspace();
       });
     }
