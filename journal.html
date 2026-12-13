@@ -2,24 +2,48 @@
 <html lang="ky">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eaf6ff">
   <meta name="description" content="Чүй облустук билим берүү институтунун электрондук журналы.">
   <title>Электрондук журнал · Чүй облустук билим берүү институту</title>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
   <link rel="stylesheet" href="styles.css?v=c3portal1">
-  <link rel="stylesheet" href="journal.css?v=20261213">
+  <link rel="stylesheet" href="journal.css?v=20261213b">
   <script src="courses.js?v=20261212" defer></script>
   <script src="portal.js?v=20261213" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213" defer></script>
-  <script src="journal.js?v=20261213" defer></script>
+  <script src="journal.js?v=20261213b" defer></script>
 </head>
 <body class="journal-page" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.6 4.5 4.3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5c-.8 0-1.5.6-1.5 1.5Z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.6 1.5 1.5Z"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m8.8 13 -1.3 7 4.5-2.4 4.5 2.4-1.3-7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="8" rx="1.5"/><path d="M7 13h10v7H7Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.8" cy="6" r=".9"/><circle cx="4.8" cy="12" r=".9"/><circle cx="4.8" cy="18" r=".9"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19.5 4.5V8H16"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4.5H6.5v15H14"/><path d="M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
   </svg>
 
   <a class="skip" href="#main" data-t="skip">Негизги мазмунга өтүү</a>
@@ -148,23 +172,30 @@
     </section>
 
     <!-- AUTHENTICATED TEACHER WORKSPACE -->
-    <section class="wrap" id="workspace-view" hidden>
+    <section class="wrap j-ws" id="workspace-view" hidden>
       <div class="j-cabinet-bar no-print">
         <div class="j-teacher-meta">
           <div class="j-avatar" id="teacher-avatar" aria-hidden="true">БЖ</div>
-          <div>
+          <div class="j-teacher-text">
             <h2 id="teacher-display-name">Бектурганов Ж.</h2>
             <p class="j-teacher-sub" id="teacher-display-meta"></p>
           </div>
         </div>
         <div class="j-toolbar-actions">
-          <span id="save-indicator" class="j-status-msg" role="status"></span>
-          <button type="button" class="button secondary compact" id="copy-enroll-link-btn" data-j="copyEnrollLink">Угуучу шилтемеси</button>
-          <button type="button" class="button secondary compact" id="export-xlsx-btn">Excel (.xlsx)</button>
-          <button type="button" class="button secondary compact" id="print-journal-btn">PDF</button>
-          <button type="button" class="button secondary compact" id="cloud-settings-btn" hidden data-j="cloudSetupBtn">Сервер</button>
-          <button type="button" class="button secondary compact" id="admin-panel-btn" hidden data-j="adminPanelBtn">Баары</button>
-          <button type="button" class="button danger compact" id="logout-btn" data-j="logoutBtn">Чыгуу</button>
+          <span id="save-indicator" class="j-save-badge" role="status" aria-live="polite" data-state="idle"></span>
+          <button type="button" class="button secondary compact" id="export-xlsx-btn" title="Excel (.xlsx)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Excel</span></button>
+          <button type="button" class="button secondary compact j-hide-xs" id="print-journal-btn"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span data-j="printBtn">Басып чыгаруу</span></button>
+          <details class="j-more" id="more-menu">
+            <summary class="button secondary compact"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg><span data-j="moreBtn">Дагы</span></summary>
+            <div class="j-more-list">
+              <button type="button" id="copy-enroll-link-btn"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-j="copyEnrollLink">Угуучу шилтемеси</span></button>
+              <label class="j-file-btn"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span data-j="importXlsxBtn">Excel импорт</span><input type="file" id="import-xlsx-input" accept=".xlsx"></label>
+              <button type="button" class="j-show-xs" onclick="document.getElementById('print-journal-btn').click()"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span data-j="printBtn">Басып чыгаруу</span></button>
+              <button type="button" id="cloud-settings-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span data-j="cloudSetupBtn">Сервер</span></button>
+              <button type="button" id="admin-panel-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="adminPanelBtn">Баары</span></button>
+              <button type="button" id="logout-btn" class="is-danger"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span data-j="logoutBtn">Чыгуу</span></button>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -173,10 +204,6 @@
         <div class="j-panel-head">
           <h3 data-j="adminPanelTitle">Мугалимдердин журналдары</h3>
           <div class="j-panel-actions">
-            <label class="button secondary compact j-file-btn">
-              <span data-j="importXlsxBtn">Excel жүктөө</span>
-              <input type="file" id="import-xlsx-input" accept=".xlsx">
-            </label>
             <button type="button" class="button primary compact" id="close-admin-panel-btn" data-j="closeBtn">Жабуу</button>
           </div>
         </div>
@@ -188,20 +215,20 @@
         <button type="button" class="j-mini-btn" id="stop-inspecting-btn" data-j="returnOwnCabinet">Кабинетиме кайтуу</button>
       </div>
 
-      <div class="j-course-strip no-print" id="course-tabs-bar" role="tablist"></div>
+      <div class="j-course-strip no-print" id="course-tabs-bar" role="tablist" aria-label="Курстар"></div>
 
-      <!-- Compact Course Meta Strip -->
       <div class="j-course-meta-bar no-print" id="course-meta-bar"></div>
 
-      <!-- 4 Clean Sections -->
-      <nav class="j-section-nav no-print" id="section-nav">
-        <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true" data-j="secAttendance">Жоктоо</button>
-        <button type="button" class="j-section-btn" data-section="workload" aria-selected="false" data-j="secWorkload">Жүктөм</button>
-        <button type="button" class="j-section-btn" data-section="exam" aria-selected="false" data-j="secExam">Экзамен</button>
-        <button type="button" class="j-section-btn" data-section="report" aria-selected="false" data-j="secReport">Отчёт</button>
+      <nav class="j-section-nav no-print" id="section-nav" aria-label="Журналдын бөлүмдөрү">
+        <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-j="secAttendance">Жоктоо</span></button>
+        <button type="button" class="j-section-btn" data-section="listeners" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="secListeners">Угуучулар</span></button>
+        <button type="button" class="j-section-btn" data-section="topics" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-j="secTopics">Темалар</span></button>
+        <button type="button" class="j-section-btn" data-section="exam" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span data-j="secExam">Жыйынтык</span></button>
+        <button type="button" class="j-section-btn" data-section="workload" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-j="secWorkload">Жүктөм</span></button>
+        <button type="button" class="j-section-btn" data-section="report" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-j="secReport">Отчёт</span></button>
       </nav>
 
-      <div id="section-content"></div>
+      <div id="section-content" class="no-print"></div>
     </section>
   </main>
 
@@ -229,5 +256,8 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Official printable journal (filled right before printing) -->
+  <div id="print-sheet" class="j-print-root" aria-hidden="true"></div>
 </body>
 </html>
