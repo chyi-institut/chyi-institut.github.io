@@ -59,6 +59,10 @@
       demoLink: 'Демо-көрүү (катталбай ачуу)',
       forgotLink: 'Логинди же сыр сөздү унуттуңузбу?',
       localNotice: 'Профиль cabinet.html менен бирдиктүү ушул браузерде (localStorage) сакталат.',
+      cloudNotice: 'Каттоо жана прогресс Google Таблицага (булутка) сакталат — башка телефон же компьютерден ошол эле логин жана сыр сөз менен кире аласыз.',
+      cloudChecking: 'Аккаунт булуттан текшерилүүдө…',
+      cloudLocked: 'Туура эмес аракет өтө көп болду. 15 мүнөттөн кийин кайра аракет кылыңыз.',
+      cloudRemoved: 'Бул каттоо администратор тарабынан жабылган. Курска кайра катталыңыз же ЧОББИге кайрылыңыз.',
       passMismatch: 'Сыр сөздөр дал келген жок.',
       badLogin: 'ПИН/Email же сыр сөз туура эмес.',
       pinInvalid: 'ПИН (ИЖН) так 14 цифрадан турушу керек.',
@@ -238,6 +242,10 @@
       demoLink: 'Демо-просмотр (без регистрации)',
       forgotLink: 'Забыли логин или пароль?',
       localNotice: 'Профиль синхронизируется с cabinet.html и сохраняется в этом браузере (localStorage).',
+      cloudNotice: 'Регистрация и прогресс сохраняются в Google Таблице (в облаке) — можно войти с другого телефона или компьютера с тем же логином и паролем.',
+      cloudChecking: 'Проверяем аккаунт в облаке…',
+      cloudLocked: 'Слишком много неверных попыток. Попробуйте через 15 минут.',
+      cloudRemoved: 'Эта регистрация закрыта администратором. Зарегистрируйтесь заново или обратитесь в ЧОИО.',
       passMismatch: 'Пароли не совпадают.',
       badLogin: 'Неверный ПИН/Email или пароль.',
       pinInvalid: 'ПИН (ИНН) должен состоять ровно из 14 цифр.',
@@ -456,6 +464,10 @@
     return '<svg width="70" height="70" viewBox="0 0 ' + (size * 3) + ' ' + (size * 3) + '" aria-label="QR">' + cells.join('') + '</svg>';
   }
 
+  // Бирдиктүү Apps Script веб-колдонмосунун дареги (20 курс үчүн бир). apply_url.py коёт.
+  // Бош же '__COURSES_WEB_APP_URL__' болсо, курс мурдагыдай localStorage менен гана иштейт.
+  var CHYI_COURSES_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz_uQlwub1I2hbHWoQi-YTh8w6tW2kqSHKDMYVx8qrPslKGFTOFRSKQkB9A-PuuLCoj/exec';
+
   function normalizePin(value) {
     return String(value || '').replace(/[\s-]+/g, '').trim();
   }
@@ -658,7 +670,274 @@
     function saveProgress(accountKey, prog) {
       localStorage.setItem(KEYS.dataPrefix + (accountKey || 'demo'), JSON.stringify(prog));
       syncPortalProgress(accountKey, prog);
+      cloudScheduleSync(accountKey);
     }
+
+    /* ===================== БУЛУТ (Google Таблица) СИНХРОНДООСУ =====================
+     * Бирдиктүү Apps Script веб-колдонмосу (?course=<slug>) аркылуу:
+     *  - каттоо «Катышуучулар» барагына түшөт;
+     *  - сыр сөздүн PBKDF2-хеши (сыр сөздүн өзү эмес) серверде сакталат → башка түзмөктөн кирүү;
+     *  - прогресстин көчүрмөсү жашырылган «Синхрондоо (тех.)» барагына, тест/практика «Аракеттер» жана «Прогресс» барактарына;
+     *  - localStorage мурдагыдай кэш/резерв катары калат (интернет жок болсо да иштей берет).
+     */
+    var CLOUD_SLUG = course.cloudSlug || course.brand || course.id;
+    var CLOUD_PIN_DOMAIN = '@pin.chyi-institut.kg';
+    var cloudTimers = {};
+
+    function cloudBaseUrl() {
+      var raw = String(global.CHYI_COURSES_WEB_APP_URL || CHYI_COURSES_WEB_APP_URL || '').trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(raw)) return '';
+      return raw;
+    }
+    function cloudEnabled() {
+      return !!(cloudBaseUrl() && typeof global.fetch === 'function' && global.crypto && global.crypto.subtle);
+    }
+    function cloudUrl(extra) {
+      var url = new URL(cloudBaseUrl());
+      url.searchParams.set('course', CLOUD_SLUG);
+      Object.keys(extra || {}).forEach(function (k) { url.searchParams.set(k, extra[k]); });
+      return url.href;
+    }
+    function cloudPost(body) {
+      // text/plain — CORS preflight жок (Apps Script веб-колдонмосу үчүн коопсуз жол).
+      return global.fetch(cloudUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ course: CLOUD_SLUG }, body)),
+        redirect: 'follow',
+        cache: 'no-store'
+      }).then(function (resp) { return resp.json(); });
+    }
+    function cloudGet(params) {
+      return global.fetch(cloudUrl(params), { cache: 'no-store', redirect: 'follow', signal: (global.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined })
+        .then(function (resp) { return resp.json(); });
+    }
+    function toHex(buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    }
+    function randomHex(bytes) {
+      var arr = new Uint8Array(bytes);
+      global.crypto.getRandomValues(arr);
+      return toHex(arr.buffer);
+    }
+    function sha256Hex(text) {
+      return global.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(toHex);
+    }
+    function cloudPassHash(pass, salt) {
+      var enc = new TextEncoder();
+      return global.crypto.subtle.importKey('raw', enc.encode(String(pass || '')), 'PBKDF2', false, ['deriveBits'])
+        .then(function (key) {
+          return global.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('chyi-course:' + salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+        })
+        .then(toHex);
+    }
+    function validEmail(value) {
+      return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(value || ''));
+    }
+    // ПИН таблицада ачык жазылбайт: анын SHA-256 хешинен туруктуу «почта» түзүлөт.
+    function cloudIdentity(rec) {
+      var email = String((rec && rec.email) || '').trim().toLowerCase();
+      if (validEmail(email)) return Promise.resolve(email);
+      var pin = normalizePin(rec && rec.pin);
+      if (!isValidPin(pin)) return Promise.resolve('');
+      return sha256Hex('chyi-pin:' + pin).then(function (h) { return 'p' + h.slice(0, 24) + CLOUD_PIN_DOMAIN; });
+    }
+    function cloudSchoolText(rec) {
+      var parts = [String(rec.school || '').trim(), rec.district ? getDistrictLabel(rec.district) : ''].filter(Boolean);
+      return parts.join(' · ') || '—';
+    }
+    function snapStampKey(accountKey) { return KEYS.dataPrefix + accountKey + ':cloudStamp'; }
+    function sentKey(accountKey) { return KEYS.dataPrefix + accountKey + ':cloudSent'; }
+
+    function mergeProgress(a, b) {
+      a = a || {}; b = b || {};
+      var out = { read: {}, scores: {}, portfolio: {}, schemes: {}, methodScores: {}, certDate: null };
+      ['read', 'schemes', 'methodScores'].forEach(function (k) { out[k] = Object.assign({}, a[k] || {}, b[k] || {}); });
+      var pa = a.portfolio || {}, pb = b.portfolio || {};
+      Object.keys(Object.assign({}, pa, pb)).forEach(function (k) {
+        var x = String(pa[k] || ''), y = String(pb[k] || '');
+        out.portfolio[k] = y.length >= x.length ? (pb[k] || pa[k]) : pa[k];
+      });
+      var sa = a.scores || {}, sb = b.scores || {};
+      Object.keys(Object.assign({}, sa, sb)).forEach(function (k) {
+        var x = sa[k], y = sb[k];
+        if (!x || !y) { out.scores[k] = x || y; return; }
+        var px = x.total ? x.score / x.total : 0, py = y.total ? y.score / y.total : 0;
+        out.scores[k] = py > px || (py === px && String(y.date || '') >= String(x.date || '')) ? y : x;
+      });
+      var dates = [a.certDate, b.certDate].filter(Boolean).sort();
+      out.certDate = dates[0] || null;
+      Object.keys(a).concat(Object.keys(b)).forEach(function (k) {
+        if (!(k in out)) out[k] = (k in b) ? b[k] : a[k];
+      });
+      return out;
+    }
+
+    function progressActivity(prog, accountKey) {
+      var events = [];
+      var today = new Date().toISOString();
+      course.modules.forEach(function (mod) {
+        if (prog.read && prog.read[mod.id]) events.push({ type: 'lecture', id: 'read:' + mod.id, moduleId: mod.id, date: today });
+        var sc = prog.scores && prog.scores[mod.id];
+        if (sc && sc.total) {
+          events.push({ type: 'test', id: 'quiz:' + mod.id + ':' + sc.score + '/' + sc.total + ':' + (sc.date || ''),
+            moduleId: mod.id, score: sc.score, total: sc.total, date: sc.date || today });
+        }
+        var pr = prog.portfolio && prog.portfolio['course-practice-' + mod.id];
+        if (moduleHasPractice(prog, mod)) {
+          events.push({ type: 'practice', id: 'course-practice-' + mod.id, moduleId: mod.id, length: String(pr || '').length, date: today });
+        }
+      });
+      if (prog.certDate && completeCount(prog) >= course.modules.length) {
+        events.push({ type: 'certificate', id: 'cert:' + CLOUD_SLUG, certId: makeCertId(course.certPrefix, accountKey, course.id), percent: '', date: prog.certDate });
+      }
+      return events;
+    }
+
+    /** Каттоону жана сыр сөздүн хешин серверге жазат (бир жолу; кайталанса зыяны жок). */
+    function cloudEnsureAccount(accountKey, rec, pass) {
+      if (!cloudEnabled() || !accountKey || accountKey === 'demo' || /@chyi-institut\.local$/.test(accountKey)) return Promise.resolve(null);
+      return cloudIdentity(rec).then(function (email) {
+        if (!email) return null;
+        var users = getUsers();
+        var stored = users[accountKey] || rec;
+        var salt = stored.cloudSalt || randomHex(16);
+        var hashP = stored.cloudHash && stored.cloudSalt && !pass ? Promise.resolve(stored.cloudHash)
+          : (pass || stored.pass ? cloudPassHash(pass || stored.pass, salt) : Promise.resolve(''));
+        return cloudPost({ email: email, name: rec.name || '', school: cloudSchoolText(rec), updated: new Date().toISOString() })
+          .then(function () { return hashP; })
+          .then(function (hash) {
+            if (!hash) return null;
+            return cloudPost({ action: 'setcred', email: email, salt: salt, hash: hash, prev: stored.cloudHash && stored.cloudHash !== hash ? stored.cloudHash : '' })
+              .then(function (res) {
+                var u = getUsers();
+                if (u[accountKey]) {
+                  u[accountKey].cloudEmail = email;
+                  if (res && (res.result === 'set' || res.result === 'same')) { u[accountKey].cloudSalt = salt; u[accountKey].cloudHash = hash; }
+                  saveUsers(u);
+                }
+                cloudScheduleSync(accountKey, 300);
+                return res;
+              });
+          });
+      }).catch(function () { return null; });
+    }
+
+    /** Прогрессти (көчүрмө + аракеттер) серверге жөнөтөт. Башка түзмөк жаңыласа — бириктирет. */
+    function cloudSync(accountKey) {
+      if (!cloudEnabled()) return Promise.resolve(null);
+      var rec = getUsers()[accountKey];
+      if (!rec || !rec.cloudHash || !rec.cloudEmail) return Promise.resolve(null);
+      var prog = getProgress(accountKey);
+      var payload = JSON.stringify({ v: 1, profile: { name: rec.name, district: rec.district, school: rec.school, email: rec.email || '' }, prog: prog });
+      var base = localStorage.getItem(snapStampKey(accountKey)) || '';
+      return cloudPost({ action: 'putsnap', email: rec.cloudEmail, hash: rec.cloudHash, snapshot: payload, base: base })
+        .then(function (res) {
+          if (res && res.result === 'saved') { localStorage.setItem(snapStampKey(accountKey), res.stamp || ''); return res; }
+          if (res && res.result === 'stale' && res.snapshot) {
+            var remote = {};
+            try { remote = JSON.parse(res.snapshot.json || '{}'); } catch (e) {}
+            var merged = mergeProgress(remote.prog || {}, getProgress(accountKey));
+            localStorage.setItem(KEYS.dataPrefix + accountKey, JSON.stringify(merged));
+            localStorage.setItem(snapStampKey(accountKey), res.snapshot.stamp || '');
+            return cloudSync(accountKey);
+          }
+          return res;
+        })
+        .then(function () {
+          var p = getProgress(accountKey);
+          var events = progressActivity(p, accountKey);
+          var sent = readJSON(localStorage, sentKey(accountKey), {});
+          var fresh = events.filter(function (ev) { return !sent[ev.id]; });
+          if (!fresh.length) return null;
+          var scored = course.modules.map(function (m) { var s = p.scores[m.id]; return s && s.total ? s.score / s.total * 100 : null; }).filter(function (x) { return x !== null; });
+          return cloudPost({
+            email: rec.cloudEmail, name: rec.name || '', school: cloudSchoolText(rec),
+            completed: completeCount(p) + '/' + course.modules.length,
+            average: scored.length ? Math.round(scored.reduce(function (a, b) { return a + b; }, 0) / scored.length) : '',
+            practices: course.modules.filter(function (m) { return moduleHasPractice(p, m); }).length,
+            updated: new Date().toISOString(),
+            activity: fresh.slice(0, 50)
+          }).then(function (res) {
+            if (res && res.ok) {
+              fresh.slice(0, 50).forEach(function (ev) { sent[ev.id] = 1; });
+              localStorage.setItem(sentKey(accountKey), JSON.stringify(sent));
+            }
+            return res;
+          });
+        })
+        .catch(function () { return null; });
+    }
+
+    function cloudScheduleSync(accountKey, delay) {
+      if (!cloudEnabled() || !accountKey || accountKey === 'demo') return;
+      clearTimeout(cloudTimers[accountKey]);
+      cloudTimers[accountKey] = setTimeout(function () { cloudSync(accountKey); }, delay == null ? 2500 : delay);
+    }
+
+    /** Бул түзмөктө аккаунт жок болсо: серверден текшерип кирет, профилди жана прогрессти калыбына келтирет. */
+    function cloudLogin(identifier, pass, cb) {
+      if (!cloudEnabled() || !pass) { cb(null); return; }
+      var raw = String(identifier || '').trim();
+      var pin = isValidPin(raw) ? normalizePin(raw) : '';
+      var idP = pin ? cloudIdentity({ pin: pin }) : Promise.resolve(validEmail(raw.toLowerCase()) ? raw.toLowerCase() : raw);
+      idP.then(function (ident) { return cloudPost({ action: 'salt', identifier: ident }); })
+        .then(function (res) {
+          if (!res || !res.found) return null;
+          return cloudPassHash(pass, res.salt).then(function (hash) {
+            return cloudPost({ action: 'login', email: res.email, hash: hash }).then(function (lg) {
+              return { lg: lg, salt: res.salt, hash: hash, email: res.email };
+            });
+          });
+        })
+        .then(function (r) {
+          if (!r) { cb(null); return; }
+          if (!r.lg || r.lg.result !== 'ok') { cb({ error: r.lg && r.lg.result === 'locked' ? 'locked' : 'bad' }); return; }
+          var snap = {};
+          try { snap = JSON.parse((r.lg.snapshot && r.lg.snapshot.json) || '{}'); } catch (e) {}
+          var prof = snap.profile || {};
+          var realEmail = r.email.indexOf(CLOUD_PIN_DOMAIN) === -1 ? r.email : (prof.email || '');
+          var accountKey = pin || realEmail || r.email;
+          var users = getUsers();
+          var rec = Object.assign({}, users[accountKey] || {}, {
+            name: prof.name || r.lg.profile.name || '',
+            pin: pin || (users[accountKey] && users[accountKey].pin) || '',
+            district: prof.district || DISTRICTS[0].id,
+            school: prof.school || r.lg.profile.school || '',
+            subject: course.id,
+            email: realEmail,
+            pass: pass,
+            cloudEmail: r.email,
+            cloudSalt: r.salt,
+            cloudHash: r.hash
+          });
+          users[accountKey] = rec;
+          saveUsers(users);
+          if (snap.prog) {
+            var merged = mergeProgress(snap.prog, getProgress(accountKey));
+            localStorage.setItem(KEYS.dataPrefix + accountKey, JSON.stringify(merged));
+            localStorage.setItem(snapStampKey(accountKey), (r.lg.snapshot && r.lg.snapshot.stamp) || '');
+          }
+          cb({ accountKey: accountKey, rec: rec });
+        })
+        .catch(function () { cb(null); });
+    }
+
+    /** Админ «Өчүрүлгөн» деп койгон аккаунтту текшерет (тармак жок болсо кирүүгө тоскоол болбойт). */
+    function cloudCheckRemoved(rec, cb) {
+      if (!cloudEnabled()) { cb(false); return; }
+      cloudIdentity(rec).then(function (email) {
+        if (!email) return false;
+        return cloudGet({ action: 'access', email: email }).then(function (res) { return !!(res && res.ok && res.access === 'removed'); });
+      }).then(function (removed) { cb(removed); }).catch(function () { cb(false); });
+    }
+
+    global.CHYI_COURSE_CLOUD = {
+      enabled: cloudEnabled,
+      slug: CLOUD_SLUG,
+      syncNow: function () { var s = getSession(); return s ? cloudSync(getAccountKey(s)) : Promise.resolve(null); },
+      feedback: function (answers) { return cloudEnabled() ? cloudPost({ action: 'feedback', answers: answers }) : Promise.resolve(null); }
+    };
 
     function getDistrictLabel(id) {
       for (var i = 0; i < DISTRICTS.length; i++) {
@@ -857,7 +1136,7 @@
               '<button type="button" class="link-btn" id="recoveryOpen">' + esc(u.forgotLink) + '</button>' +
               '<button type="button" class="link-btn" id="heroDemoBtn">' + esc(u.demoLink) + '</button>' +
             '</div>' +
-            '<div class="notice">' + esc(u.localNotice) + '</div>' +
+            '<div class="notice">' + esc(cloudEnabled() ? u.cloudNotice : u.localNotice) + '</div>' +
           '</article>' +
         '</main>' +
         '<footer class="footer"><div class="footer-inner"><span>' + esc(m.footerText) + '</span><span>© ' + new Date().getFullYear() + '</span></div></footer>' +
@@ -954,6 +1233,7 @@
             });
             users[mergedKey] = merged;
             saveUsers(users);
+            cloudEnsureAccount(mergedKey, merged, '');
             completeAuthSession(mergedKey, merged);
           });
         });
@@ -1016,6 +1296,7 @@
             users[accountKey] = rec;
             saveUsers(users);
             writePortalProfile(rec);
+            cloudEnsureAccount(accountKey, rec, pass);
             completeAuthSession(accountKey, rec);
           });
         });
@@ -1031,6 +1312,34 @@
           var users = getUsers();
           var found = findUserEntry(users, rawId);
           var pinId = isValidPin(rawId) ? normalizePin(rawId) : '';
+          // Бул түзмөктө аккаунт жок (же сыр сөз башка түзмөктө алмашкан) — булуттан текшеребиз.
+          if ((!found || (found.user.pass && found.user.pass !== pass)) && pass && cloudEnabled() && !logForm.dataset.cloudTried) {
+            msgEl.innerHTML = '<div class="notice">' + esc(u.cloudChecking) + '</div>';
+            cloudLogin(rawId, pass, function (res) {
+              if (res && res.accountKey) {
+                if (isValidPin(res.rec.pin)) writePortalProfile(res.rec);
+                completeAuthSession(res.accountKey, res.rec);
+                return;
+              }
+              if (res && res.error === 'locked') {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.cloudLocked) + '</div>';
+                return;
+              }
+              if (res && res.error === 'bad') {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
+                return;
+              }
+              msgEl.innerHTML = '';
+              logForm.dataset.cloudTried = '1';
+              try {
+                if (logForm.requestSubmit) logForm.requestSubmit();
+                else logForm.dispatchEvent(new Event('submit', { cancelable: true }));
+              } finally {
+                delete logForm.dataset.cloudTried;
+              }
+            });
+            return;
+          }
           if (!found && pinId && portalProf.pin === pinId && portalProf.name) {
             var syncedRec = {
               name: portalProf.name,
@@ -1052,6 +1361,7 @@
               }
               users[pinId] = syncedRec;
               saveUsers(users);
+              cloudEnsureAccount(pinId, syncedRec, '');
               completeAuthSession(pinId, syncedRec);
             });
             return;
@@ -1090,7 +1400,14 @@
               users[found.key] = rec;
               saveUsers(users);
             }
-            completeAuthSession(found.key, rec);
+            cloudCheckRemoved(rec, function (removed) {
+              if (removed) {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.cloudRemoved) + '</div>';
+                return;
+              }
+              cloudEnsureAccount(found.key, rec, pass);
+              completeAuthSession(found.key, rec);
+            });
           });
         });
       }
@@ -1115,6 +1432,7 @@
         }
         users[found.key].pass = np;
         saveUsers(users);
+        cloudEnsureAccount(found.key, users[found.key], np);
         msgEl.innerHTML = '<div class="notice ok">' + (lang === 'ky' ? 'Сыр сөз жаңыртылды!' : 'Пароль обновлён!') + '</div>';
       });
     }
