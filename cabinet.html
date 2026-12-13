@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eaf6ff">
-  <meta name="description" data-t="pageDescription" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 16 курс жана сертификат.">
+  <meta name="description" data-t="pageDescription" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат.">
   <meta property="og:title" content="Менин курстарым · Чүй облустук билим берүү институту">
-  <meta property="og:description" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 16 курс жана сертификат.">
+  <meta property="og:description" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://chyi-institut.github.io/cabinet.html">
   <meta property="og:image" content="https://chyi-institut.github.io/og-cover.png">
@@ -17,7 +17,7 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Менин курстарым · Чүй облустук билим берүү институту">
-  <meta name="twitter:description" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 16 курс жана сертификат.">
+  <meta name="twitter:description" content="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат.">
   <meta name="twitter:image" content="https://chyi-institut.github.io/og-cover.png">
   <link rel="canonical" href="https://chyi-institut.github.io/cabinet.html">
   <title>Менин курстарым · Чүй облустук билим берүү институту</title>
@@ -25,10 +25,10 @@
   <link rel="stylesheet" href="styles.css?v=c3portal1">
   <script src="courses.js?v=20261212" defer></script>
   <script src="qr.js?v=c3portal1" defer></script>
-  <script src="portal.js?v=20261213" defer></script>
-  <script src="cabinet.js?v=c3portal1" defer></script>
+  <script src="portal.js?v=20261213pin" defer></script>
+  <script src="cabinet.js?v=20261213pin" defer></script>
 </head>
-<body class="portal-page" data-page-title-ky="Менин курстарым · Чүй облустук билим берүү институту" data-page-title-ru="Мои курсы · Чуйский областной институт образования" data-page-description-ky="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 16 курс жана сертификат." data-page-description-ru="Личный кабинет учителя: профиль АИС «Мугалим», 16 курсов и сертификат.">
+<body class="portal-page" data-page-title-ky="Менин курстарым · Чүй облустук билим берүү институту" data-page-title-ru="Мои курсы · Чуйский областной институт образования" data-page-description-ky="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат." data-page-description-ru="Личный кабинет учителя: профиль АИС «Мугалим», 20 курсов и сертификат.">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
@@ -68,7 +68,7 @@
       <div class="wrap">
         <p class="eyebrow" data-t="cabinetEyebrow">Педагогдор үчүн</p>
         <h1 data-t="cabinetTitle">Менин курстарым</h1>
-        <p class="hero-lead" data-t="cabinetLead">Профилиңизди толтуруп, 16 курстун ичинен сабакка өтүңүз жана аяктаган курсуңуздун сертификатын ушул жерден алыңыз.</p>
+        <p class="hero-lead" data-t="cabinetLead">Профилиңизди толтуруп, 20 курстун ичинен сабакка өтүңүз жана аяктаган курсуңуздун сертификатын ушул жерден алыңыз.</p>
       </div>
     </section>
     <section class="wrap portal-section no-print" aria-labelledby="profile-title">
@@ -78,17 +78,18 @@
       <form id="profile-form" class="portal-card">
         <div class="field-grid">
           <label class="field-wide"><span data-t="fullName">Ф.И.О. (Толук аты-жөнү)</span><input id="profile-name" name="name" autocomplete="name" maxlength="160" required></label>
+          <label><span data-t="pinLabel">ПИН / ИЖН (АИС «Мугалим», 14 цифра)</span><input id="profile-pin" name="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="14 цифра, мис.: 20101199000123" data-placeholder="pinPlaceholder"></label>
           <label><span data-t="district">Район / Шаар</span><select id="profile-district" name="district" required></select></label>
           <label><span data-t="school">Мектептин аталышы</span><input id="profile-school" name="school" autocomplete="organization" maxlength="180" required></label>
           <label><span data-t="subject">Предмет</span><select id="profile-subject" name="subject" required></select></label>
-          <label><span data-t="email">Email</span><input id="profile-email" name="email" type="email" autocomplete="email" maxlength="160"></label>
+          <label class="field-wide"><span data-t="email">Email (милдеттүү эмес)</span><input id="profile-email" name="email" type="email" autocomplete="email" maxlength="160"></label>
         </div>
         <div class="portal-actions">
           <button class="button primary" type="submit" data-t="saveProfile">Сактоо</button>
           <p id="profile-status" role="status"></p>
         </div>
       </form>
-      <p class="ais-note" data-t="aisNote">Профиль ушул түзмөктө сакталат. Борбордук булут шайкештирүүсү жана АИС «Мугалим» менен байланыш кийинки этапта кошулат.</p>
+      <p class="ais-note" data-t="aisNote">14 орундуу АИС «Мугалим» ПИН (ИЖН) номериңиз жана профилиңиз ушул түзмөктө сакталып, онлайн курстарда бирдиктүү колдонулат. Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.</p>
     </section>
     <section class="wrap portal-section no-print" aria-labelledby="catalog-title">
       <div class="section-head">

@@ -7,6 +7,7 @@
   const importStatus = document.querySelector('#import-status');
   const fields = {
     name: document.querySelector('#profile-name'),
+    pin: document.querySelector('#profile-pin'),
     district: document.querySelector('#profile-district'),
     school: document.querySelector('#profile-school'),
     subject: document.querySelector('#profile-subject'),
@@ -38,16 +39,18 @@
   }
 
   function applyProfile(profile) {
-    fields.name.value = profile.name;
-    fields.district.value = profile.district;
-    fields.school.value = profile.school;
-    fields.subject.value = profile.subject;
-    fields.email.value = profile.email;
+    fields.name.value = profile.name || '';
+    if (fields.pin) fields.pin.value = profile.pin || '';
+    fields.district.value = profile.district || '';
+    fields.school.value = profile.school || '';
+    fields.subject.value = profile.subject || '';
+    fields.email.value = profile.email || '';
   }
 
   function readForm() {
     return {
       name: fields.name.value.trim(),
+      pin: fields.pin ? window.CHYI.normalizePin(fields.pin.value) : '',
       district: fields.district.value,
       school: fields.school.value.trim(),
       subject: fields.subject.value,
@@ -75,7 +78,7 @@
 
       const open = document.createElement('a');
       open.className = 'button secondary';
-      open.href = course.href;
+      open.href = window.CHYI.buildCourseLink ? window.CHYI.buildCourseLink(course.href) : window.CHYI.withLang(course.href);
       open.target = '_blank';
       open.rel = 'noopener';
       open.textContent = t('openCourse');
@@ -126,7 +129,12 @@
     certificate.dataset.preview = completed ? 'false' : 'true';
     certificate.querySelector('[data-cert="name"]').textContent = profile.name || '—';
     certificate.querySelector('[data-cert="course"]').textContent = course.title[language];
-    certificate.querySelector('[data-cert="meta"]').textContent = [window.CHYI.districtLabel(profile.district), profile.school].filter(Boolean).join(' · ');
+    const maskedPin = window.CHYI.maskPin(profile.pin);
+    certificate.querySelector('[data-cert="meta"]').textContent = [
+      window.CHYI.districtLabel(profile.district),
+      profile.school,
+      maskedPin ? `ПИН: ${maskedPin}` : '',
+    ].filter(Boolean).join(' · ');
     certificate.querySelector('[data-cert="date"]').textContent = completed ? window.CHYI.formatDate(progress.date) : '';
     certificate.querySelector('[data-cert="id"]').textContent = completed ? progress.certificateId : '';
     const note = certificate.querySelector('[data-cert="note"]');
@@ -150,6 +158,7 @@
       school: profile.school,
       subject: profile.subject,
       email: profile.email,
+      pin: maskedPin,
     };
     const absolute = window.CHYI.verifyUrl(record);
     const local = new URL(absolute);
@@ -164,7 +173,7 @@
     }
   }
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const profile = readForm();
     if (!profile.name || !profile.district || !profile.school || !profile.subject) {
@@ -172,9 +181,39 @@
       status.textContent = window.CHYI.t(profileMessage);
       return;
     }
+    if (profile.pin && !window.CHYI.isValidPin(profile.pin)) {
+      profileMessage = 'pinInvalid';
+      status.textContent = window.CHYI.t(profileMessage);
+      if (fields.pin) fields.pin.focus();
+      return;
+    }
+    if (profile.pin && (window.CHYI_PIN_CHECK_URL || window.AIS_MUGALIM_VERIFY_URL)) {
+      status.textContent = window.CHYI.t('pinChecking');
+      try {
+        const check = await window.CHYI.verifyPinRemote(profile.pin);
+        if (!check.allowed) {
+          profileMessage = 'pinNotAllowed';
+          status.textContent = window.CHYI.t(profileMessage);
+          if (fields.pin) fields.pin.focus();
+          return;
+        }
+        if (check.profile) {
+          if (!profile.name && check.profile.name) profile.name = String(check.profile.name);
+          if (!profile.school && check.profile.school) profile.school = String(check.profile.school);
+          if (!profile.district && check.profile.district) profile.district = String(check.profile.district);
+          applyProfile(profile);
+        }
+      } catch {
+        profileMessage = 'pinCheckError';
+        status.textContent = window.CHYI.t(profileMessage);
+        return;
+      }
+    }
     window.CHYI.saveProfile(profile);
+    if (fields.pin) fields.pin.value = profile.pin;
     profileMessage = 'saved';
     status.textContent = window.CHYI.t(profileMessage);
+    renderCourses();
     if (selectedCourseId) renderCertificate();
   });
 
@@ -213,6 +252,7 @@
   document.querySelector('#export-csv').addEventListener('click', () => {
     const profile = window.CHYI.loadProfile();
     const progress = window.CHYI.loadProgress();
+    const colCount = window.CHYI.CSV_HEADERS.length;
     const rows = [];
     for (const course of window.CHYI.liveCourses()) {
       const record = progress[course.id];
@@ -227,11 +267,12 @@
         window.CHYI.t(record.status === 'completed' ? 'statusCompleted' : 'statusInProgress'),
         record.status === 'completed' ? (record.certificateId || '') : '',
         record.date || '',
+        profile.pin || '',
       ]);
     }
     for (const extra of window.CHYI.loadBatch()) {
-      const cells = extra.slice(0, 9);
-      while (cells.length < 9) cells.push('');
+      const cells = extra.slice(0, colCount);
+      while (cells.length < colCount) cells.push('');
       rows.push(cells);
     }
     if (rows.length === 0) {
@@ -245,6 +286,7 @@
         '',
         '',
         '',
+        profile.pin || '',
       ]);
     }
     window.CHYI.downloadCsv('chyi-kurs-otchet.csv', window.CHYI.toCsv(rows));
@@ -256,15 +298,16 @@
     if (!file) return;
     const table = window.CHYI.parseCsv(await file.text());
     const header = (table[0] || []).map((cell) => cell.trim());
-    const expected = window.CHYI.CSV_HEADERS;
-    const matches = expected.every((name, index) => header[index] === name);
+    const core = window.CHYI.CORE_CSV_HEADERS || window.CHYI.CSV_HEADERS.slice(0, 9);
+    const colCount = window.CHYI.CSV_HEADERS.length;
+    const matches = core.every((name, index) => header[index] === name);
     if (!matches) {
       importStatus.textContent = window.CHYI.t('importError');
       return;
     }
     const rows = table.slice(1).map((row) => {
-      const cells = row.slice(0, 9);
-      while (cells.length < 9) cells.push('');
+      const cells = row.slice(0, colCount);
+      while (cells.length < colCount) cells.push('');
       return cells.map((cell) => cell.trim());
     });
     window.CHYI.saveBatch(rows);

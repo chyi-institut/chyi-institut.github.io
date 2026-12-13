@@ -23,19 +23,34 @@
     cabinetEyebrow: { ky: 'Педагогдор үчүн', ru: 'Для педагогов' },
     cabinetTitle: { ky: 'Менин курстарым', ru: 'Мои курсы' },
     cabinetLead: {
-      ky: 'Профилиңизди толтуруп, 16 курстун ичинен сабакка өтүңүз жана аяктаган курсуңуздун сертификатын ушул жерден алыңыз.',
-      ru: 'Заполните профиль, откройте любой из 16 курсов и оформите сертификат завершённого курса здесь.',
+      ky: 'Профилиңизди толтуруп, 20 курстун ичинен сабакка өтүңүз жана аяктаган курсуңуздун сертификатын ушул жерден алыңыз.',
+      ru: 'Заполните профиль, откройте любой из 20 курсов и оформите сертификат завершённого курса здесь.',
     },
     profileTitle: { ky: 'АИС «Мугалим» профили', ru: 'Профиль АИС «Мугалим»' },
     aisNote: {
-      ky: 'Профиль ушул түзмөктө сакталат. Борбордук булут шайкештирүүсү жана АИС «Мугалим» менен байланыш кийинки этапта кошулат.',
-      ru: 'Профиль сохраняется на этом устройстве. Центральная облачная синхронизация и интеграция с АИС «Мугалим» будут подключены на следующем этапе.',
+      ky: '14 орундуу АИС «Мугалим» ПИН (ИЖН) номериңиз жана профилиңиз ушул түзмөктө сакталып, онлайн курстарда бирдиктүү колдонулат. Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
+      ru: 'Ваш 14-значный ПИН (ИНН) АИС «Мугалим» и профиль сохраняются на этом устройстве и синхронизируются с онлайн-курсами. Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
     },
     fullName: { ky: 'Ф.И.О. (Толук аты-жөнү)', ru: 'Ф.И.О.' },
+    pinLabel: { ky: 'ПИН / ИЖН (АИС «Мугалим», 14 цифра)', ru: 'ПИН / ИНН (АИС «Мугалим», 14 цифр)' },
+    pinPlaceholder: { ky: '14 цифра, мис.: 20101199000123', ru: '14 цифр, напр.: 20101199000123' },
+    pinInvalid: {
+      ky: 'ПИН (ИЖН) так 14 цифрадан турушу керек (бош калтырсаңыз болот же 14 цифра жазыңыз).',
+      ru: 'ПИН (ИНН) должен состоять ровно из 14 цифр (оставьте пустым или введите 14 цифр).',
+    },
+    pinChecking: { ky: 'ПИН тизмеси текшерилүүдө...', ru: 'Проверка ПИН по списку...' },
+    pinNotAllowed: {
+      ky: 'Бул ПИН уруксат берилген АИС «Мугалим» тизмесинен табылган жок.',
+      ru: 'Этот ПИН не найден в разрешённом списке АИС «Мугалим».',
+    },
+    pinCheckError: {
+      ky: 'ПИН текшерүү серверине кошулуу мүмкүн болгон жок.',
+      ru: 'Не удалось связаться с сервером проверки ПИН.',
+    },
     district: { ky: 'Район / Шаар', ru: 'Район / Город' },
     school: { ky: 'Мектептин аталышы', ru: 'Название школы' },
     subject: { ky: 'Предмет', ru: 'Предмет' },
-    email: { ky: 'Email', ru: 'Email' },
+    email: { ky: 'Email (милдеттүү эмес)', ru: 'Email (необязательно)' },
     saveProfile: { ky: 'Сактоо', ru: 'Сохранить' },
     saved: { ky: 'Профиль ушул түзмөккө сакталды.', ru: 'Профиль сохранён на этом устройстве.' },
     profileInvalid: {
@@ -112,6 +127,7 @@
     fieldSchool: { ky: 'Мектеп', ru: 'Школа' },
     fieldSubject: { ky: 'Предмет', ru: 'Предмет' },
     fieldEmail: { ky: 'Email', ru: 'Email' },
+    fieldPin: { ky: 'ПИН (АИС «Мугалим»)', ru: 'ПИН (АИС «Мугалим»)' },
     fieldIssued: { ky: 'Күнү', ru: 'Дата' },
     fieldId: { ky: 'Сертификат №', ru: 'Сертификат №' },
     toCabinet: { ky: 'Менин курстарым', ru: 'Мои курсы' },
@@ -139,7 +155,8 @@
   const PROFILE_KEY = 'chyi_teacher_profile_v1';
   const PROGRESS_KEY = 'chyi_course_progress_v1';
   const BATCH_KEY = 'chyi_report_batch_v1';
-  const CSV_HEADERS = ['Ф.И.О.', 'Район', 'Мектеп', 'Предмет', 'Email', 'Курс', 'Статус', 'Сертификат №', 'Күнү'];
+  const CORE_CSV_HEADERS = ['Ф.И.О.', 'Район', 'Мектеп', 'Предмет', 'Email', 'Курс', 'Статус', 'Сертификат №', 'Күнү'];
+  const CSV_HEADERS = [...CORE_CSV_HEADERS, 'ПИН (АИС Мугалим)'];
   const SHA_K = new Uint32Array([
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
     0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -256,10 +273,40 @@
     }
   }
 
+  function normalizePin(value) {
+    return String(value || '').replace(/[\s-]+/g, '').trim();
+  }
+
+  function isValidPin(value) {
+    return /^\d{14}$/.test(normalizePin(value));
+  }
+
+  function maskPin(value) {
+    const clean = normalizePin(value);
+    if (!/^\d{14}$/.test(clean)) return '';
+    return `${clean.slice(0, 4)}••••••${clean.slice(10)}`;
+  }
+
+  async function verifyPinRemote(pin) {
+    const base = window.CHYI_PIN_CHECK_URL || window.AIS_MUGALIM_VERIFY_URL;
+    if (!base) return { configured: false, allowed: true };
+    const endpoint = new URL(base, location.href);
+    endpoint.searchParams.set('pin', normalizePin(pin));
+    const response = await fetch(endpoint.href, { headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('pin-check');
+    const body = await response.json();
+    return {
+      configured: true,
+      allowed: Boolean(body && body.allowed !== false && body.found !== false),
+      profile: body && typeof body === 'object' ? (body.teacher || body.profile || body) : null,
+    };
+  }
+
   function loadProfile() {
     const raw = readJson(PROFILE_KEY, {});
     return {
       name: typeof raw.name === 'string' ? raw.name : '',
+      pin: typeof raw.pin === 'string' ? normalizePin(raw.pin) : '',
       district: typeof raw.district === 'string' ? raw.district : '',
       school: typeof raw.school === 'string' ? raw.school : '',
       subject: typeof raw.subject === 'string' ? raw.subject : '',
@@ -269,11 +316,12 @@
 
   function saveProfile(profile) {
     localStorage.setItem(PROFILE_KEY, JSON.stringify({
-      name: profile.name.trim(),
-      district: profile.district,
-      school: profile.school.trim(),
-      subject: profile.subject,
-      email: profile.email.trim(),
+      name: String(profile.name || '').trim(),
+      pin: normalizePin(profile.pin),
+      district: String(profile.district || ''),
+      school: String(profile.school || '').trim(),
+      subject: String(profile.subject || ''),
+      email: String(profile.email || '').trim(),
     }));
   }
 
@@ -413,7 +461,7 @@
   }
 
   function canonical(record) {
-    return JSON.stringify({
+    const payload = {
       v: 1,
       id: record.id,
       n: record.name || '',
@@ -423,7 +471,9 @@
       s: record.school || '',
       j: record.subject || '',
       e: record.email || '',
-    });
+    };
+    if (record.pin) payload.p = record.pin;
+    return JSON.stringify(payload);
   }
 
   function bytesToBase64Url(bytes) {
@@ -439,6 +489,79 @@
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
     return bytes;
+  }
+
+  function encodeHashObj(obj) {
+    return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(obj)));
+  }
+
+  function decodeHashObj(text) {
+    try {
+      return JSON.parse(new TextDecoder().decode(base64UrlToBytes(text)));
+    } catch {
+      return null;
+    }
+  }
+
+  function buildCourseLink(href) {
+    const base = withLang(href);
+    if (!/^https?:\/\/zhyldyzbek\.github\.io\//i.test(href)) return base;
+    const prof = loadProfile();
+    if (!prof.name || (!isValidPin(prof.pin) && !prof.email)) return base;
+    const hashParams = new URLSearchParams();
+    hashParams.set('ais', encodeHashObj({
+      n: prof.name,
+      p: normalizePin(prof.pin),
+      d: prof.district,
+      dn: districtLabel(prof.district),
+      s: prof.school,
+      j: prof.subject,
+      e: prof.email,
+    }));
+    return `${base}#${hashParams.toString()}`;
+  }
+
+  function consumeAisHash() {
+    const hash = String(location.hash || '').replace(/^#/, '');
+    if (!hash || (!hash.includes('ais=') && !hash.includes('prog='))) return;
+    const params = new URLSearchParams(hash);
+    const aisRaw = params.get('ais');
+    if (aisRaw) {
+      const data = decodeHashObj(aisRaw);
+      if (data && typeof data === 'object' && (data.n || data.p || data.e)) {
+        const cur = loadProfile();
+        const inPin = normalizePin(data.p || '');
+        saveProfile({
+          name: String(data.n || '').trim() || cur.name,
+          pin: isValidPin(inPin) ? inPin : cur.pin,
+          district: String(data.d || '').trim() || cur.district,
+          school: String(data.s || '').trim() || cur.school,
+          subject: String(data.j || '').trim() || cur.subject,
+          email: String(data.e || '').trim() || cur.email,
+        });
+      }
+    }
+    const progRaw = params.get('prog');
+    if (progRaw) {
+      const pData = decodeHashObj(progRaw);
+      if (pData && typeof pData === 'object' && pData.id && pData.status) {
+        const all = loadProgress();
+        const cur = all[pData.id] || {};
+        if (pData.status === 'completed' || cur.status !== 'completed') {
+          all[pData.id] = {
+            ...cur,
+            status: pData.status === 'completed' ? 'completed' : 'in_progress',
+            ...(pData.date ? { date: String(pData.date) } : {}),
+            ...(pData.certificateId ? { certificateId: String(pData.certificateId) } : {}),
+          };
+          saveProgress(all);
+        }
+      }
+    }
+    try {
+      const cleanUrl = `${location.pathname || ''}${location.search || ''}` || 'cabinet.html';
+      history.replaceState(null, '', cleanUrl);
+    } catch {}
   }
 
   function verifyUrl(record) {
@@ -466,8 +589,9 @@
         school: String(json.s || ''),
         subject: String(json.j || ''),
         email: String(json.e || ''),
+        pin: String(json.p || ''),
       };
-      if (!/^CHYI-[A-Z0-9-]{4,80}$/i.test(record.id)) return null;
+      if (!/^(?:CHYI|ЧОББИ)-[\w\u0400-\u04FF-]{4,80}$/i.test(record.id)) return null;
       const expected = sha256Hex(canonical(record)).slice(0, 16);
       if (expected !== json.x) return null;
       return record;
@@ -484,6 +608,7 @@
     if (!raw || typeof raw !== 'object') return null;
     const id = String(raw.id || raw.certificateId || '').trim();
     if (!id) return null;
+    const rawPin = String(raw.pin || raw.p || '').trim();
     return {
       id,
       name: String(raw.holder || raw.name || raw.n || ''),
@@ -493,6 +618,7 @@
       school: String(raw.school || raw.s || ''),
       subject: String(raw.subject || raw.j || ''),
       email: String(raw.email || raw.e || ''),
+      pin: isValidPin(rawPin) ? maskPin(rawPin) : rawPin,
     };
   }
 
@@ -614,6 +740,7 @@
   }
 
   const initial = new URL(location.href).searchParams.get('lang');
+  consumeAisHash();
   applyLanguage(initial === 'ru' ? 'ru' : 'ky');
 
   window.CHYI = {
@@ -621,8 +748,15 @@
     lang: () => language,
     districts: DISTRICTS,
     PROFILE_KEY,
+    PROGRESS_KEY,
+    CORE_CSV_HEADERS,
     CSV_HEADERS,
+    normalizePin,
+    isValidPin,
+    maskPin,
+    verifyPinRemote,
     withLang,
+    buildCourseLink,
     loadProfile,
     saveProfile,
     loadProgress,

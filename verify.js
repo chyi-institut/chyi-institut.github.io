@@ -29,6 +29,7 @@
     const rows = [
       ['fieldId', record.id],
       ['fieldName', record.name],
+      ['fieldPin', record.pin],
       ['fieldCourse', course || subject],
       ['fieldDistrict', district],
       ['fieldSchool', record.school],
