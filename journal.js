@@ -20,6 +20,30 @@
     { key: 'panfilov', ky: 'Панфилов', ru: 'Панфиловский', shortKy: 'Панфилов', shortRu: 'Панфиловский' },
   ];
 
+  const SUBJECTS = [
+    ['history', 'Тарых', 'История'],
+    ['kyrgyz', 'Кыргыз тили жана адабияты', 'Кыргызский язык и литература'],
+    ['russian', 'Орус тили жана адабияты', 'Русский язык и литература'],
+    ['foreign', 'Чет тили', 'Иностранный язык'],
+    ['math', 'Математика', 'Математика'],
+    ['informatics', 'Информатика', 'Информатика'],
+    ['physics', 'Физика', 'Физика'],
+    ['chemistry', 'Химия', 'Химия'],
+    ['biology', 'Биология', 'Биология'],
+    ['geography', 'География', 'География'],
+    ['primary', 'Башталгыч класстар', 'Начальные классы'],
+    ['preschool', 'Бала бакча тарбиячылары', 'Воспитатели детских садов'],
+    ['pe', 'Дене тарбия', 'Физическая культура'],
+    ['art', 'Сүрөт искусство жана технология', 'ИЗО и технология'],
+    ['music', 'Музыка', 'Музыка'],
+    ['military', 'Аскерге чейинки даярдык', 'Допризывная подготовка'],
+    ['inclusive', 'Инклюзивдик билим берүү', 'Инклюзивное образование'],
+    ['library', 'Китепкана башчылары', 'Заведующие библиотеками'],
+    ['admin', 'Мектеп жетекчилери / Администрация', 'Руководители школ / Администрация'],
+    ['other', 'Санариптештирүү / Башка', 'Цифровизация / Другое'],
+  ].map(([id, ky, ru]) => ({ id, ky, ru }));
+  const isRealSubject = (id) => SUBJECTS.some((x) => x.id === id);
+
   const JT = {
     navJournal: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     heroTitle: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
@@ -70,6 +94,7 @@
     disableCloudBtn: { ky: 'Өчүрүү', ru: 'Отключить' },
     secListeners: { ky: 'Угуучулар', ru: 'Слушатели' },
     secTopics: { ky: 'Темалар', ru: 'Темы' },
+    subjectLabel: { ky: 'Предмет / Багыт', ru: 'Предмет / Направление' },
     printBtn: { ky: 'Басып чыгаруу', ru: 'Печать' },
     moreBtn: { ky: 'Дагы', ru: 'Ещё' },
     importConfirm: { ky: 'Excel файлдагы курстар азыркы журналдын ордуна жүктөлөт. Улантасызбы?', ru: 'Курсы из Excel заменят текущий журнал. Продолжить?' },
@@ -176,6 +201,33 @@
     } catch { return seedDatabase(); }
   })();
 
+  // Subject tagging (backward compatible): every teacher and course belongs to one subject.
+  function migrateSubjects() {
+    for (const u of Object.values(db.users || {})) {
+      if (!u.subjectId) {
+        if (u.role === 'admin') u.subjectId = 'all';
+        else if (u.username === 'bekturganov') u.subjectId = 'history';
+      }
+      for (const c of u.courses || []) {
+        if (!c.subjectId && isRealSubject(u.subjectId)) c.subjectId = u.subjectId;
+      }
+    }
+  }
+  migrateSubjects();
+  let adminSubjectFilter = 'all';
+  function subjectOfCourse(u, c) { return c.subjectId || (isRealSubject(u?.subjectId) ? u.subjectId : 'other'); }
+  function isAdminSession() { return db.users[currentUserKey]?.role === 'admin'; }
+  function visibleCourses(u) {
+    const list = Array.isArray(u?.courses) ? u.courses : [];
+    if (isAdminSession()) return adminSubjectFilter === 'all' ? list : list.filter((c) => subjectOfCourse(u, c) === adminSubjectFilter);
+    if (!isRealSubject(u?.subjectId)) return list;
+    return list.filter((c) => subjectOfCourse(u, c) === u.subjectId);
+  }
+  function defaultNewSubject(u) {
+    if (isAdminSession() && adminSubjectFilter !== 'all') return adminSubjectFilter;
+    return isRealSubject(u?.subjectId) ? u.subjectId : 'other';
+  }
+
   let hasLocalApi = false;
   let apiBase = '';
   let currentUserKey = safeGet(SESSION_KEY) || '';
@@ -195,10 +247,18 @@
   function activeCourse() {
     const u = targetUser();
     if (!u) return null;
-    if (!Array.isArray(u.courses) || !u.courses.length) u.courses = [createEmptyCourse(1, u.fullName)];
-    if (activeCourseIdx >= u.courses.length) activeCourseIdx = 0;
-    return u.courses[activeCourseIdx];
+    if (!Array.isArray(u.courses)) u.courses = [];
+    let vis = visibleCourses(u);
+    if (!vis.length) {
+      const nc = createEmptyCourse(u.courses.length + 1, u.fullName);
+      nc.subjectId = defaultNewSubject(u);
+      u.courses.push(nc);
+      vis = visibleCourses(u);
+    }
+    if (activeCourseIdx >= vis.length) activeCourseIdx = 0;
+    return vis[activeCourseIdx] || null;
   }
+
 
   // --- District Count Auto-Sync from Registered Listeners ---
   function syncDistrictCounts(course) {
@@ -229,6 +289,7 @@
 
   function computeStats(course) {
     syncDistrictCounts(course);
+    syncWorkloadFromTopics(course);
     let distPlanTotal = 0;
     let distDoneTotal = 0;
     for (const d of DISTRICTS) {
@@ -333,6 +394,7 @@
             courseId: c.id,
             tabName: c.tabName,
             courseTitle: c.courseTitle || '',
+            subjectId: subjectOfCourse(u, c),
           });
         }
       }
@@ -868,7 +930,7 @@
       body,
       wide: true,
       actions: [
-        u && u.courses.length > 1 ? {
+        u && visibleCourses(u).length > 1 ? {
           label: L('Курсту өчүрүү', 'Удалить курс'),
           kind: 'danger',
           cls: 'j-push-left',
@@ -1224,18 +1286,129 @@
     return panel(title, actions, [el('div', { className: 'j-toolbar' }, [searchBox(), filterChips(sum)]), el('div', { className: 'j-table-wrap is-plain-m' }, [table]), noResults()]);
   }
 
-  // --- Section: topics (Багыттардын аталыштары) ---
+  // --- Section: topics (Багыттардын аталыштары) — quick-add first ---
+  const HOUR_PRESETS = [[2, 2], [2, 4], [4, 2], [4, 4], [6, 0], [0, 6]];
+  const qa = { lec: 2, pr: 2, teacher: '', date: '' };
+  function isEmptyTopic(d) { return !String(d.topic || '').trim() && (d.lecHours === '' || d.lecHours == null) && (d.prHours === '' || d.prHours == null) && !d.signed; }
+  function topicsHaveHours(c) { return (c.disciplines || []).some((d) => numOrZero(d.lecHours) > 0 || numOrZero(d.prHours) > 0); }
+  function syncWorkloadFromTopics(c) {
+    if (!c || !c.workload || !topicsHaveHours(c)) return;
+    let lec = 0; let pr = 0;
+    for (const d of c.disciplines) { lec += numOrZero(d.lecHours); pr += numOrZero(d.prHours); }
+    c.workload.lectureDone = lec;
+    c.workload.practicalDone = pr;
+  }
+  function nextTopicDate(c) {
+    const used = new Set(c.disciplines.map((d) => d.date).filter(isIso));
+    const free = c.dates.find((d) => isIso(d) && !used.has(d));
+    if (free) return free;
+    const last = [...used].sort().pop();
+    return last ? addDays(last, 1) : (c.dates.find(isIso) || todayIso());
+  }
+  function nextCourseDayAfter(c, iso) {
+    const n = c.dates.filter(isIso).sort().find((d) => d > iso);
+    return n || addDays(iso, 1);
+  }
+  function addTopic(c, data) {
+    const row = { id: 'disc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), date: '', topic: '', lecHours: '', prHours: '', teacher: '', signed: '', ...data };
+    const idx = c.disciplines.findIndex(isEmptyTopic);
+    if (idx >= 0) c.disciplines[idx] = row; else c.disciplines.push(row);
+    return row;
+  }
+  function defaultTeacher(c) { const u = targetUser(); return qa.teacher || c.curator || u?.fullName || ''; }
+  function stepper(label, key, onChange) {
+    const val = el('b', { className: 'j-step-val', textContent: String(qa[key]) });
+    const ch = (d) => { qa[key] = Math.max(0, Math.min(40, qa[key] + d)); val.textContent = String(qa[key]); onChange(); };
+    return el('div', { className: 'j-stepper', role: 'group', 'aria-label': label }, [
+      el('span', { className: 'j-step-label', textContent: label }),
+      el('button', { type: 'button', 'aria-label': label + ' −', textContent: '−', onClick: () => ch(-1) }),
+      val,
+      el('button', { type: 'button', 'aria-label': label + ' +', textContent: '+', onClick: () => ch(1) }),
+    ]);
+  }
+  function openBulkTopicsDialog(c) {
+    const ta = el('textarea', { rows: '9', className: 'j-bulk-area', placeholder: L('1. Санариптик сабаттуулук\n2. Интернет коопсуздугу\n3. Google Classroom менен иштөө', '1. Цифровая грамотность\n2. Интернет-безопасность\n3. Работа в Google Classroom') });
+    const start = el('input', { type: 'date', value: nextTopicDate(c) });
+    let preset = [qa.lec, qa.pr];
+    const chipsBox = el('div', { className: 'j-preset-chips' });
+    const drawChips = () => chipsBox.replaceChildren(...HOUR_PRESETS.map(([a, b]) => el('button', { type: 'button', className: 'j-chip', 'aria-pressed': String(preset[0] === a && preset[1] === b), textContent: a + L('л', 'л') + ' + ' + b + L('п', 'п'), onClick: () => { preset = [a, b]; drawChips(); } })));
+    drawChips();
+    const body = el('div', { className: 'j-form' }, [
+      field(L('Темалар — ар бир сапка бир тема', 'Темы — по одной в строке'), ta, L('Word, WhatsApp же Excel\'ден көчүрүп чаптаңыз. Номерлер жана белгилер өзү алынып салынат.', 'Вставьте из Word, WhatsApp или Excel. Номера и маркеры уберутся автоматически.')),
+      el('div', { className: 'j-form-row' }, [field(L('Биринчи теманын күнү', 'Дата первой темы'), start), el('div', { className: 'j-field' }, [el('span', { textContent: L('Ар бир темага саат', 'Часы на каждую тему') }), chipsBox])]),
+    ]);
+    openDialog({
+      title: L('Темалардын тизмесин чаптоо', 'Вставить список тем'),
+      body,
+      wide: true,
+      actions: [
+        { label: L('Бас тартуу', 'Отмена') },
+        {
+          label: L('Баарын кошуу', 'Добавить все'),
+          kind: 'primary',
+          onClick: () => {
+            const lines = ta.value.split(/\r?\n/).map((x) => x.replace(/^\s*(?:[-–•*·]+|\d+\s*[.)\-:]?)\s*/, '').split('\t')[0].trim()).filter(Boolean);
+            if (!lines.length) { toast(L('Тема жазылган жок', 'Темы не введены'), 'warn'); return false; }
+            let d = isIso(start.value) ? start.value : nextTopicDate(c);
+            for (const t of lines) {
+              addTopic(c, { date: d, topic: t, lecHours: preset[0], prHours: preset[1], teacher: defaultTeacher(c) });
+              d = nextCourseDayAfter(c, d);
+            }
+            touchSave(true);
+            renderSection();
+            toast(L(lines.length + ' тема кошулду ✓', 'Добавлено тем: ' + lines.length + ' ✓'));
+            return true;
+          },
+        },
+      ],
+    });
+  }
   function renderTopics(c) {
     const u = targetUser();
     const names = new Set([c.curator, u?.fullName, ...c.disciplines.map((d) => d.teacher), ...c.hoursGrid.map((h) => h.teacher)].map((x) => String(x || '').trim()).filter(Boolean));
     const dl = el('datalist', { id: 'j-teachers' }, [...names].map((n) => el('option', { value: n })));
-    const H = { date: L('Күнү', 'Дата'), topic: L('Сабактын мазмуну / тема', 'Содержание занятия / тема'), lec: L('Лек', 'Лек'), pr: L('Пр.', 'Пр.'), teacher: L('Окутуучу', 'Преподаватель'), sign: L('Колу', 'Подпись') };
-    const rows = c.disciplines.map((r, i) => {
+    if (!isIso(qa.date) || c.disciplines.some((d) => d.date === qa.date)) qa.date = nextTopicDate(c);
+
+    // Quick-add card
+    const title = el('input', { id: 'j-qa-title', className: 'j-qa-title', placeholder: L('Сабактын темасы…', 'Тема занятия…'), autocomplete: 'off', enterkeyhint: 'done' });
+    const date = el('input', { type: 'date', value: qa.date, onChange: (e) => { qa.date = e.target.value; } });
+    const teacher = el('input', { list: 'j-teachers', value: defaultTeacher(c), onInput: (e) => { qa.teacher = e.target.value; } });
+    const chips = el('div', { className: 'j-preset-chips', role: 'group', 'aria-label': L('Сааттар', 'Часы') });
+    const steppers = el('div', { className: 'j-steppers' });
+    const draw = () => {
+      chips.replaceChildren(...HOUR_PRESETS.map(([a, b]) => el('button', { type: 'button', className: 'j-chip', 'aria-pressed': String(qa.lec === a && qa.pr === b), textContent: a + 'л + ' + b + 'п', onClick: () => { qa.lec = a; qa.pr = b; draw(); } })));
+      steppers.replaceChildren(stepper(L('Лекция', 'Лекция'), 'lec', draw), stepper(L('Практика', 'Практика'), 'pr', draw));
+    };
+    draw();
+    const add = () => {
+      const t = title.value.trim();
+      if (!t) { title.focus(); toast(L('Теманы жазыңыз', 'Введите тему'), 'warn'); return; }
+      addTopic(c, { date: date.value || nextTopicDate(c), topic: t, lecHours: qa.lec, prHours: qa.pr, teacher: teacher.value.trim() || defaultTeacher(c) });
+      qa.date = nextCourseDayAfter(c, date.value || nextTopicDate(c));
+      touchSave(true);
+      renderSection();
+      toast(L('Тема кошулду ✓', 'Тема добавлена ✓'));
+      setTimeout(() => document.querySelector('#j-qa-title')?.focus({ preventScroll: true }), 30);
+    };
+    title.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    const quick = el('div', { className: 'j-quick-add' }, [
+      el('div', { className: 'j-qa-row' }, [title, btn(L('Кошуу', 'Добавить'), { kind: 'primary', icon: 'i-plus', cls: 'j-qa-add', onClick: add })]),
+      chips,
+      el('div', { className: 'j-qa-meta' }, [steppers, field(L('Күнү', 'Дата'), date, null, 'j-qa-date'), field(L('Окутуучу', 'Преподаватель'), teacher, null, 'j-qa-teacher')]),
+    ]);
+
+    const totals = el('div', { className: 'j-topic-totals' }, [
+      el('span', {}, [L('Бардыгы: ', 'Всего: '), el('b', { dataset: { calc: 'disc-count' } }), L(' тема', ' тем')]),
+      el('span', {}, [L('Лекция: ', 'Лекция: '), el('b', { dataset: { calc: 'disc-lec-sum' } }), L(' саат', ' ч')]),
+      el('span', {}, [L('Практика: ', 'Практика: '), el('b', { dataset: { calc: 'disc-pr-sum' } }), L(' саат', ' ч')]),
+      el('span', { className: 'is-strong' }, [L('Жалпы: ', 'Итого: '), el('b', { dataset: { calc: 'disc-all-sum' } }), L(' саат', ' ч')]),
+    ]);
+
+    const H = { date: L('Күнү', 'Дата'), topic: L('Тема', 'Тема'), lec: L('Лек', 'Лек'), pr: L('Пр.', 'Пр.'), teacher: L('Окутуучу', 'Преподаватель'), sign: L('Колу', 'Подпись') };
+    const filled = c.disciplines.filter((d) => !isEmptyTopic(d));
+    const rows = filled.map((r, i) => {
       const sign = el('button', {
-        type: 'button',
-        className: 'j-sign',
-        'aria-pressed': String(Boolean(r.signed)),
-        title: r.signed || '',
+        type: 'button', className: 'j-sign', 'aria-pressed': String(Boolean(r.signed)), title: r.signed || '',
         textContent: r.signed ? '✓ ' + L('Кол коюлду', 'Подписано') : L('Кол коюу', 'Подписать'),
         onClick: () => {
           r.signed = r.signed ? '' : (r.teacher || c.curator || u?.fullName || '') + ' ✓';
@@ -1244,44 +1417,49 @@
           touchSave(true);
         },
       });
+      const ta = el('textarea', { rows: '1', className: 'j-cell-input j-topic', placeholder: L('Теманын аталышы', 'Название темы'), onInput: (e) => { r.topic = e.target.value; touchSave(); } });
+      ta.value = r.topic || '';
       return el('tr', {}, [
         el('td', { className: 'j-rnum', textContent: String(i + 1) }),
         el('td', { dataset: { label: H.date } }, [el('input', { type: 'date', className: 'j-cell-input', value: isIso(r.date) ? r.date : '', onChange: (e) => { r.date = e.target.value; touchSave(true); } })]),
-        el('td', { className: 'is-wide', dataset: { label: H.topic } }, [el('textarea', { rows: '1', className: 'j-cell-input j-topic', value: r.topic || '', placeholder: L('Теманын аталышы', 'Название темы'), onInput: (e) => { r.topic = e.target.value; touchSave(); } })]),
+        el('td', { className: 'is-wide', dataset: { label: H.topic } }, [ta]),
         el('td', { dataset: { label: H.lec } }, [numIn(r, 'lecHours', { aria: H.lec })]),
         el('td', { dataset: { label: H.pr } }, [numIn(r, 'prHours', { aria: H.pr })]),
         el('td', { className: 'is-wide-m', dataset: { label: H.teacher } }, [el('input', { className: 'j-cell-input', list: 'j-teachers', value: r.teacher || '', onInput: (e) => { r.teacher = e.target.value; touchSave(); } })]),
         el('td', { dataset: { label: H.sign } }, [sign]),
-        el('td', { className: 'j-row-actions' }, [c.disciplines.length > 1 ? iconBtn('i-trash', L('Өчүрүү', 'Удалить'), async () => { if (r.topic && !(await confirmDialog(L('«' + r.topic + '» сабы өчүрүлсүнбү?', 'Удалить строку «' + r.topic + '»?'), L('Өчүрүү', 'Удалить')))) return; c.disciplines.splice(i, 1); touchSave(true); renderSection(); }, 'danger') : null]),
+        el('td', { className: 'j-row-actions' }, [
+          iconBtn('i-copy', L('Көчүрүү', 'Дублировать'), () => {
+            const at = c.disciplines.indexOf(r);
+            const copy = { ...r, id: 'disc_' + Date.now(), date: nextCourseDayAfter(c, isIso(r.date) ? r.date : nextTopicDate(c)), signed: '' };
+            c.disciplines.splice(at + 1, 0, copy);
+            touchSave(true); renderSection(); toast(L('Тема көчүрүлдү ✓', 'Тема продублирована ✓'));
+          }),
+          iconBtn('i-trash', L('Өчүрүү', 'Удалить'), async () => {
+            if (!(await confirmDialog(L('«' + (r.topic || '—') + '» темасы өчүрүлсүнбү?', 'Удалить тему «' + (r.topic || '—') + '»?'), L('Өчүрүү', 'Удалить')))) return;
+            c.disciplines.splice(c.disciplines.indexOf(r), 1);
+            touchSave(true); renderSection();
+          }, 'danger'),
+        ]),
       ]);
     });
-    const textareas = rows.map((r) => r.querySelector('textarea'));
-    for (const t of textareas) t.value = t.getAttribute('value') || '';
-    const table = el('table', { className: 'j-table j-rtable j-topics-table' }, [
+    const list = filled.length ? el('div', { className: 'j-table-wrap is-plain-m' }, [el('table', { className: 'j-table j-rtable j-topics-table' }, [
       el('thead', {}, [el('tr', {}, [el('th', { textContent: '№' }), el('th', { textContent: H.date }), el('th', { textContent: H.topic }), el('th', { textContent: H.lec }), el('th', { textContent: H.pr }), el('th', { textContent: H.teacher }), el('th', { textContent: H.sign }), el('th', {})])]),
       el('tbody', {}, rows),
-      el('tfoot', {}, [el('tr', { className: 'is-total' }, [
-        el('td', { colspan: '3', className: 'is-wide', textContent: L('Жалпы саат', 'Всего часов') }),
-        el('td', { dataset: { label: H.lec, calc: 'disc-lec-sum' } }),
-        el('td', { dataset: { label: H.pr, calc: 'disc-pr-sum' } }),
-        el('td', { colspan: '3', className: 'j-hide-m' }),
-      ])]),
-    ]);
+    ])]) : el('div', { className: 'j-empty-state', textContent: L('Азырынча тема жок. Жогорудагы талаага теманы жазып «Кошуу» басыңыз же «Тизмени чаптоо» аркылуу бир жолу кошуңуз.', 'Тем пока нет. Введите тему выше и нажмите «Добавить» или вставьте список.') });
+
     const actions = [
+      btn(L('Тизмени чаптоо', 'Вставить список'), { icon: 'i-list', onClick: () => openBulkTopicsDialog(c) }),
       btn(L('Даталарды толтуруу', 'Заполнить даты'), {
         icon: 'i-cal',
-        title: L('Бош даталарды курстун сабак күндөрү менен толтурат', 'Заполнить пустые даты днями курса'),
         onClick: () => {
           let k = 0;
-          c.disciplines.forEach((r, i) => { if (!isIso(r.date) && isIso(c.dates[i])) { r.date = c.dates[i]; k += 1; } });
-          touchSave(true);
-          renderSection();
+          c.disciplines.filter((d) => !isEmptyTopic(d)).forEach((r, i) => { if (!isIso(r.date) && isIso(c.dates[i])) { r.date = c.dates[i]; k += 1; } });
+          touchSave(true); renderSection();
           toast(k ? L(k + ' дата толтурулду ✓', 'Заполнено дат: ' + k + ' ✓') : L('Бош дата жок', 'Пустых дат нет'), k ? 'ok' : 'warn');
         },
       }),
-      btn(L('Тема', 'Тема'), { icon: 'i-plus', kind: 'primary', onClick: () => { c.disciplines.push({ id: 'disc_' + Date.now(), date: '', topic: '', lecHours: '', prHours: '', teacher: c.curator || u?.fullName || '', signed: '' }); touchSave(true); renderSection(); setTimeout(() => { const ts = document.querySelectorAll('#section-content .j-topic'); ts[ts.length - 1]?.focus(); }, 30); } }),
     ];
-    return panel(L('Сабактардын мазмуну жана сааттары', 'Содержание занятий и часы'), actions, [dl, el('p', { className: 'j-note', textContent: L('Сабак өткөн күндөр, мазмуну жана сааттары бекитилген жумушчу программа жана жүгүртмө менен дал келиши керек.', 'Даты, содержание и часы должны соответствовать утверждённой рабочей программе и расписанию.') }), el('div', { className: 'j-table-wrap is-plain-m' }, [table])]);
+    return panel(L('Сабактардын темалары жана сааттары', 'Темы занятий и часы'), actions, [dl, quick, totals, list, el('p', { className: 'j-note', textContent: L('Сааттар «Жүктөм» жана «Отчёт» бөлүмдөрүнө автоматтык түрдө түшөт. Темалар бекитилген жумушчу программа менен дал келиши керек.', 'Часы автоматически попадают в «Нагрузку» и «Отчёт». Темы должны соответствовать утверждённой рабочей программе.') })]);
   }
 
   // --- Section: final attestation (Жыйынтыктоочу баракча) ---
@@ -1324,13 +1502,13 @@
       el('td', { className: 'j-rnum', textContent: n }),
       el('td', { className: 'is-wide', textContent: label }),
       el('td', { dataset: { label: H.plan } }, [numIn(w, planKey, { zero: true, aria: H.plan })]),
-      el('td', { dataset: { label: H.done } }, doneKey ? [numIn(w, doneKey, { zero: true, aria: H.done })] : [el('span', { className: 'j-calc', dataset: { calc: 'cons-done' } }), el('small', { className: 'j-muted', textContent: L(' авто', ' авто') })]),
+      el('td', { dataset: { label: H.done } }, doneKey && doneKey.startsWith('calc:') ? [el('span', { className: 'j-calc', dataset: { calc: doneKey.slice(5) } }), el('small', { className: 'j-muted', textContent: L(' темалардан', ' из тем') })] : doneKey ? [numIn(w, doneKey, { zero: true, aria: H.done })] : [el('span', { className: 'j-calc', dataset: { calc: 'cons-done' } }), el('small', { className: 'j-muted', textContent: L(' авто', ' авто') })]),
     ]);
     const t1 = el('table', { className: 'j-table j-rtable j-wl-table' }, [
       el('thead', {}, [el('tr', {}, [el('th', { textContent: '№' }), el('th', { textContent: H.type }), el('th', { textContent: H.plan }), el('th', { textContent: H.done })])]),
       el('tbody', {}, [
-        wRow('1', L('Дарс / Лекция', 'Лекция'), 'lecturePlan', 'lectureDone'),
-        wRow('2', L('Практикалык сабак', 'Практическое занятие'), 'practicalPlan', 'practicalDone'),
+        wRow('1', L('Дарс / Лекция', 'Лекция'), 'lecturePlan', topicsHaveHours(c) ? 'calc:disc-lec-sum' : 'lectureDone'),
+        wRow('2', L('Практикалык сабак', 'Практическое занятие'), 'practicalPlan', topicsHaveHours(c) ? 'calc:disc-pr-sum' : 'practicalDone'),
         wRow('3', L('Курсту жетектөө', 'Руководство курсом'), 'leadershipPlan', 'leadershipDone'),
         wRow('4', L('Консультация (2 угуучуга — 1 саат)', 'Консультация (на 2 слушателей — 1 час)'), 'consultationPlan', null),
       ]),
@@ -1383,43 +1561,168 @@
     return el('div', { className: 'j-stack' }, [p1, p2]);
   }
 
-  // --- Section: report ---
+  // --- Section: live synchronous report ---
   function renderReport(c) {
-    const st = computeStats(c);
-    const sum = courseSummary(c);
     const l = getLang();
-    const ma = minAtt(c);
-    const rcard = (label, val, sub, tone) => el('div', { className: 'j-rcard', dataset: { tone: tone || 'neutral' } }, [el('span', { className: 'j-rcard-label', textContent: label }), el('b', { textContent: val }), sub ? el('span', { className: 'j-rcard-sub', textContent: sub }) : null]);
-    const cards = el('div', { className: 'j-report-grid' }, [
-      rcard(L('Угуучулар', 'Слушатели'), String(sum.count), L('План: ', 'План: ') + st.distPlanTotal),
-      rcard(L('Орточо катышуу', 'Средняя посещаемость'), sum.avgPct === null ? '—' : sum.avgPct + '%', sum.heldCount + '/' + sum.total + L(' күн өттү', ' дн. проведено'), sum.avgPct === null ? 'neutral' : sum.avgPct >= ma ? 'good' : sum.avgPct >= ma - 20 ? 'warn' : 'bad'),
-      rcard(L('Сертификатка даяр', 'Готовы к сертификату'), sum.certReady + '/' + sum.count, L('Катышуу ≥ ', 'Посещ. ≥ ') + ma + L('% жана балл ≥ 50', '% и балл ≥ 50'), sum.certReady ? 'good' : 'neutral'),
-      rcard(L('Окуу жүктөмү', 'Учебная нагрузка'), st.wlDoneTotal + ' / ' + st.wlPlanTotal, L('саат: аткарылды / план', 'ч: выполнено / план')),
+    const w = c.workload;
+    const kpi = (key, label) => el('div', { className: 'j-stat', dataset: { rkBox: key, tone: 'neutral' } }, [el('b', { dataset: { rk: key }, textContent: '—' }), el('span', { textContent: label })]);
+    const head = el('div', { className: 'j-live-badge', role: 'status' }, [el('span', { className: 'j-live-dot', 'aria-hidden': 'true' }), el('span', { dataset: { rk: 'live' } })]);
+    const kpis = el('div', { className: 'j-stats j-report-kpis' }, [
+      kpi('count', L('Угуучулар саны', 'Слушателей')),
+      kpi('avgPct', L('Орточо катышуу', 'Ср. посещаемость')),
+      kpi('hours', L('Өтүлгөн сааттар', 'Проведено часов')),
+      kpi('cert', L('Сертификатка даяр', 'Готовы к сертификату')),
+      kpi('avgScore', L('Орточо балл', 'Средний балл')),
     ]);
+    const pOver = panel(L('Отчёт — синхрондуу', 'Отчёт — синхронно'), [
+      btn('Excel (.xlsx)', { icon: 'i-download', onClick: () => downloadUserXlsx(targetUser()) }),
+      btn(L('Расмий отчётту басып чыгаруу (A4)', 'Печать отчёта (A4)'), { kind: 'primary', icon: 'i-print', onClick: () => { buildPrintSheet(); setTimeout(() => window.print(), 60); } }),
+    ], [head, kpis], { sub: L('Журналда ар бир өзгөрүү (белги, угуучу, тема, балл, дата) бул жерде дароо эсептелет.', 'Любое изменение в журнале (отметка, слушатель, тема, балл, дата) сразу пересчитывается здесь.') });
+
     const dRow = (d) => el('tr', {}, [
       el('th', { scope: 'row', textContent: l === 'ru' ? d.shortRu : d.shortKy }),
       el('td', {}, [el('input', { type: 'number', min: '0', inputmode: 'numeric', className: 'j-cell-input is-num', value: c.districtsPlan[d.key] ?? '', placeholder: '0', 'aria-label': (l === 'ru' ? d.shortRu : d.shortKy) + ' — план', onInput: (e) => { c.districtsPlan[d.key] = e.target.value === '' ? '' : Number(e.target.value); touchSave(); } })]),
-      el('td', { className: 'j-num', textContent: String(c.districtsDone[d.key] ?? 0) }),
+      el('td', { className: 'j-num', dataset: { rk: 'dd-' + d.key } }),
+      el('td', { className: 'j-num', dataset: { rk: 'dp-' + d.key } }),
     ]);
     const dTable = el('table', { className: 'j-table j-dist-table' }, [
-      el('thead', {}, [el('tr', {}, [el('th', { textContent: L('Аймак / район', 'Регион / район') }), el('th', { textContent: 'План' }), el('th', { textContent: L('Аткарылышы', 'Выполнено') })])]),
+      el('thead', {}, [el('tr', {}, [el('th', { textContent: L('Аймак / район', 'Регион / район') }), el('th', { textContent: 'План' }), el('th', { textContent: L('Аткарылышы', 'Выполнено') }), el('th', { textContent: '%' })])]),
       el('tbody', {}, [
-        el('tr', { className: 'j-group-row' }, [el('th', { colspan: '3', textContent: L('Бишкек ш.', 'г. Бишкек') })]),
+        el('tr', { className: 'j-group-row' }, [el('th', { colspan: '4', textContent: L('Бишкек ш.', 'г. Бишкек') })]),
         ...DISTRICTS.slice(0, 4).map(dRow),
-        el('tr', { className: 'j-group-row' }, [el('th', { colspan: '3', textContent: L('Чүй облусу', 'Чуйская область') })]),
+        el('tr', { className: 'j-group-row' }, [el('th', { colspan: '4', textContent: L('Чүй облусу', 'Чуйская область') })]),
         ...DISTRICTS.slice(4).map(dRow),
       ]),
-      el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('th', { textContent: L('Бардыгы', 'Итого') }), el('td', { className: 'j-num', dataset: { calc: 'dist-plan-total' } }), el('td', { className: 'j-num', dataset: { calc: 'dist-done-total' } })])]),
+      el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('th', { textContent: L('Бардыгы', 'Итого') }), el('td', { className: 'j-num', dataset: { rk: 'dist-plan' } }), el('td', { className: 'j-num', dataset: { rk: 'dist-done' } }), el('td', { className: 'j-num', dataset: { rk: 'dist-pct' } })])]),
     ]);
-    const pOver = panel(L('Курстун жыйынтыгы', 'Итоги курса'), [
-      btn('Excel (.xlsx)', { icon: 'i-download', onClick: () => downloadUserXlsx(targetUser()) }),
-      btn(L('Басып чыгаруу / PDF', 'Печать / PDF'), { kind: 'primary', icon: 'i-print', onClick: () => { buildPrintSheet(); setTimeout(() => window.print(), 60); } }),
-    ], cards);
-    const pDist = panel(L('Угуучулардын катышуусунун жалпы таблицасы', 'Сводная таблица посещаемости слушателей'), null, [
-      el('p', { className: 'j-note', textContent: L('«Аткарылышы» угуучулардын районунан автоматтык эсептелет. План бекитилген план-график менен дал келиши шарт.', '«Выполнено» считается автоматически по району слушателей. План должен совпадать с утверждённым план-графиком.') }),
+    const pDist = panel(L('Аймактар боюнча план жана аткарылышы', 'План и факт по районам'), null, [
+      el('p', { className: 'j-note', textContent: L('«Аткарылышы» угуучулардын районунан автоматтык саналат. Планды ушул жерден жазсаңыз болот.', '«Выполнено» считается автоматически по району слушателей. План можно вводить здесь.') }),
       el('div', { className: 'j-table-wrap j-dist-wrap' }, [dTable]),
     ]);
-    return el('div', { className: 'j-stack' }, [pOver, pDist]);
+
+    const wRow = (label, plan, doneKey, note) => el('tr', {}, [el('th', { scope: 'row', textContent: label }), el('td', { className: 'j-num', dataset: { rk: plan } }), el('td', { className: 'j-num', dataset: { rk: doneKey } }), el('td', { className: 'j-muted', textContent: note || '' })]);
+    const wTable = el('table', { className: 'j-table j-wl-report' }, [
+      el('thead', {}, [el('tr', {}, [el('th', { textContent: L('Сабактын түрү', 'Вид занятий') }), el('th', { textContent: 'План' }), el('th', { textContent: L('Аткарылышы', 'Выполнено') }), el('th', { textContent: L('Булагы', 'Источник') })])]),
+      el('tbody', {}, [
+        wRow(L('Лекция', 'Лекция'), 'wl-lec-plan', 'wl-lec', L('Темалардан', 'Из тем')),
+        wRow(L('Практикалык сабак', 'Практика'), 'wl-pr-plan', 'wl-pr', L('Темалардан', 'Из тем')),
+        wRow(L('Курсту жетектөө', 'Руководство курсом'), 'wl-lead-plan', 'wl-lead', L('Жүктөм бөлүмүнөн', 'Из «Нагрузки»')),
+        wRow(L('Консультация', 'Консультация'), 'wl-cons-plan', 'wl-cons', L('2 угуучуга — 1 саат', '1 ч на 2 слушателей')),
+      ]),
+      el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('th', { textContent: L('Жалпы', 'Итого') }), el('td', { className: 'j-num', dataset: { rk: 'wl-plan' } }), el('td', { className: 'j-num', dataset: { rk: 'wl-done' } }), el('td', {})])]),
+    ]);
+    const lv = (key, label) => el('div', { className: 'j-level-row', dataset: { level: key } }, [el('span', { className: 'j-level-name', textContent: label }), el('div', { className: 'j-level-bar' }, [el('i', { dataset: { rkBar: key } })]), el('b', { dataset: { rk: 'lv-' + key } })]);
+    const pWl = panel(L('Окуу жүктөмү', 'Учебная нагрузка'), null, el('div', { className: 'j-table-wrap' }, [wTable]));
+    const pLv = panel(L('Өздөштүрүү деңгээли', 'Уровень освоения'), null, el('div', { className: 'j-levels' }, [
+      lv('excellent', L('85+ Жогорку', '85+ Высокий')),
+      lv('good', L('70–84 Жакшы', '70–84 Хороший')),
+      lv('satisfactory', L('50–69 Орточо', '50–69 Средний')),
+      lv('poor', L('<50 Төмөн', '<50 Низкий')),
+      lv('empty', L('Баа коюла элек', 'Без оценки')),
+    ]));
+    w.leadershipDone = w.leadershipDone ?? 0;
+    return el('div', { className: 'j-stack', id: 'j-report' }, [pOver, el('div', { className: 'j-report-cols' }, [pWl, pLv]), pDist]);
+  }
+  function fillReport(c, st, sum) {
+    const host = document.querySelector('#j-report');
+    if (!host) return;
+    const w = c.workload;
+    const ma = minAtt(c);
+    const put = (k, v) => { for (const n of host.querySelectorAll('[data-rk="' + k + '"]')) n.textContent = String(v); };
+    const tone = (k, t) => { for (const n of host.querySelectorAll('[data-rk-box="' + k + '"]')) n.dataset.tone = t; };
+    const t = c.updatedAt ? new Date(c.updatedAt) : new Date();
+    const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ':' + String(t.getSeconds()).padStart(2, '0');
+    put('live', L('Синхрондуу жаңыланууда • Акыркы өзгөрүү: ', 'Синхронно обновляется • Последнее изменение: ') + hh);
+    const lecDone = topicsHaveHours(c) ? st.discLecSum : numOrZero(w.lectureDone);
+    const prDone = topicsHaveHours(c) ? st.discPrSum : numOrZero(w.practicalDone);
+    put('count', sum.count);
+    put('avgPct', sum.avgPct === null ? '—' : sum.avgPct + '%');
+    tone('avgPct', sum.avgPct === null ? 'neutral' : sum.avgPct >= ma ? 'good' : sum.avgPct >= ma - 20 ? 'warn' : 'bad');
+    put('hours', Math.round((lecDone + prDone + st.consDone) * 10) / 10);
+    put('cert', sum.certReady + '/' + sum.count);
+    tone('cert', sum.certReady ? 'good' : 'neutral');
+    put('avgScore', sum.avgScore === null ? '—' : sum.avgScore);
+    let pTot = 0; let dTot = 0;
+    for (const d of DISTRICTS) {
+      const p = numOrZero(c.districtsPlan[d.key]); const dn = numOrZero(c.districtsDone[d.key]);
+      pTot += p; dTot += dn;
+      put('dd-' + d.key, dn);
+      put('dp-' + d.key, p ? Math.round((dn / p) * 100) + '%' : '—');
+    }
+    put('dist-plan', pTot); put('dist-done', st.distDoneTotal); put('dist-pct', pTot ? Math.round((st.distDoneTotal / pTot) * 100) + '%' : '—');
+    put('wl-lec-plan', numOrZero(w.lecturePlan)); put('wl-lec', lecDone);
+    put('wl-pr-plan', numOrZero(w.practicalPlan)); put('wl-pr', prDone);
+    put('wl-lead-plan', numOrZero(w.leadershipPlan)); put('wl-lead', numOrZero(w.leadershipDone));
+    put('wl-cons-plan', numOrZero(w.consultationPlan)); put('wl-cons', st.consDone);
+    put('wl-plan', st.wlPlanTotal); put('wl-done', Math.round((lecDone + prDone + numOrZero(w.leadershipDone) + st.consDone) * 10) / 10);
+    const counts = { excellent: 0, good: 0, satisfactory: 0, poor: 0, empty: 0 };
+    for (const r of sum.rows) counts[r.grade.level] = (counts[r.grade.level] || 0) + 1;
+    for (const k of Object.keys(counts)) {
+      put('lv-' + k, counts[k]);
+      for (const b of host.querySelectorAll('[data-rk-bar="' + k + '"]')) b.style.width = (sum.count ? Math.round((counts[k] / sum.count) * 100) : 0) + '%';
+    }
+  }
+
+  // --- Subjects: selects, header badge, admin filter ---
+  function subjectLabel(id) {
+    if (id === 'all') return getLang() === 'ru' ? 'Все предметы' : 'Бардык предметтер';
+    const x = SUBJECTS.find((v) => v.id === id);
+    return x ? (getLang() === 'ru' ? x.ru : x.ky) : (getLang() === 'ru' ? 'Предмет не выбран' : 'Предмет тандалган эмес');
+  }
+  function subjectOptions(sel, placeholder, withAll) {
+    const cur = sel.value;
+    sel.replaceChildren(
+      el('option', { value: '', textContent: placeholder }),
+      ...(withAll ? [el('option', { value: 'all', textContent: subjectLabel('all') })] : []),
+      ...SUBJECTS.map((x) => el('option', { value: x.id, textContent: getLang() === 'ru' ? x.ru : x.ky })),
+    );
+    if (cur) sel.value = cur;
+  }
+  function fillSubjectSelects() {
+    const ph = getLang() === 'ru' ? '— Выберите предмет —' : '— Предметти тандаңыз —';
+    const reg = document.querySelector('#reg-subject');
+    const enr = document.querySelector('#enroll-subject');
+    if (reg) subjectOptions(reg, ph, false);
+    if (enr) {
+      subjectOptions(enr, ph, false);
+      if (!enr.dataset.wired) { enr.dataset.wired = '1'; enr.addEventListener('change', () => refreshEnrollmentCourses()); }
+    }
+  }
+  function openSubjectPicker(u) {
+    const sel = el('select', {});
+    subjectOptions(sel, getLang() === 'ru' ? '— Выберите предмет —' : '— Предметти тандаңыз —', false);
+    openDialog({
+      title: L('Предметиңизди тандаңыз', 'Выберите ваш предмет'),
+      body: el('div', { className: 'j-form' }, [el('p', { className: 'j-confirm-text', textContent: L('Ар бир мугалим өз предметинин журналында гана иштейт. Курстарыңыз ушул предметке бекитилет.', 'Каждый преподаватель работает только в журнале своего предмета. Ваши курсы будут закреплены за ним.') }), field(L('Предмет / Багыт', 'Предмет / Направление'), sel)]),
+      actions: [{ label: L('Сактоо', 'Сохранить'), kind: 'primary', onClick: () => {
+        if (!isRealSubject(sel.value)) { toast(L('Предметти тандаңыз', 'Выберите предмет'), 'warn'); return false; }
+        u.subjectId = sel.value;
+        for (const c of u.courses || []) if (!c.subjectId) c.subjectId = sel.value;
+        activeCourseIdx = 0;
+        touchSave(true);
+        renderWorkspace();
+        return true;
+      } }],
+    });
+  }
+  function renderSubjectBar(logged, shown) {
+    const badge = document.querySelector('#teacher-subject');
+    const filter = document.querySelector('#admin-subject-filter');
+    const isAdmin = logged.role === 'admin';
+    if (badge) {
+      badge.hidden = false;
+      badge.textContent = L('Предмет: ', 'Предмет: ') + (isAdmin && !inspectingUserKey ? subjectLabel(adminSubjectFilter) : subjectLabel(shown.subjectId));
+    }
+    if (filter) {
+      filter.hidden = !isAdmin;
+      if (isAdmin) {
+        subjectOptions(filter, subjectLabel('all'), false);
+        filter.options[0].value = 'all';
+        filter.value = adminSubjectFilter;
+        if (!filter.dataset.wired) { filter.dataset.wired = '1'; filter.addEventListener('change', () => { adminSubjectFilter = filter.value || 'all'; activeCourseIdx = 0; renderWorkspace(); }); }
+      }
+    }
+    if (!isAdmin && !isRealSubject(logged.subjectId) && !document.querySelector('dialog[open]')) setTimeout(() => openSubjectPicker(logged), 50);
   }
 
   // --- Printable official journal (A4 landscape) ---
@@ -1478,6 +1781,8 @@
   function touchSave(immediate = false) {
     const u = targetUser();
     if (u) u.updatedAt = new Date().toISOString();
+    const ac = activeCourse();
+    if (ac) ac.updatedAt = new Date().toISOString();
     saveDb();
     const ind = document.querySelector('#save-indicator');
     if (ind) {
@@ -1525,6 +1830,9 @@
 
     const sum = courseSummary(c);
     renderStats(sum);
+    set('disc-count', c.disciplines.filter((d) => !isEmptyTopic(d)).length);
+    set('disc-all-sum', st.discLecSum + st.discPrSum);
+    fillReport(c, st, sum);
     c.listeners.forEach((s, i) => {
       const r = sum.rows[i];
       const sel = (attr) => document.querySelectorAll('[' + attr + '="' + cssId(s.id) + '"]');
@@ -1574,7 +1882,7 @@
     const u = targetUser();
     const bar = document.querySelector('#course-tabs-bar');
     if (!u || !bar) return;
-    const nodes = u.courses.map((c, idx) => {
+    const nodes = visibleCourses(u).map((c, idx) => {
       const cnt = (c.listeners || []).length;
       return el('button', {
         type: 'button',
@@ -1595,8 +1903,10 @@
       className: 'j-course-tab j-course-add',
       textContent: jt('addCourseBtn'),
       onClick: () => {
-        u.courses.push(createEmptyCourse(u.courses.length + 1, u.fullName));
-        activeCourseIdx = u.courses.length - 1;
+        const nc = createEmptyCourse(u.courses.length + 1, u.fullName);
+        nc.subjectId = defaultNewSubject(u);
+        u.courses.push(nc);
+        activeCourseIdx = visibleCourses(u).length - 1;
         activeDayIdx = -1;
         touchSave(true);
         renderWorkspace();
@@ -1656,7 +1966,7 @@
       const hoursSum = (u.courses || []).reduce((acc, c) => acc + computeStats(c).wlDoneTotal, 0);
       return el('article', { className: 'j-teacher-card' }, [
         el('h4', { textContent: u.fullName }),
-        el('p', { textContent: `${u.position || ''} (${u.username})` }),
+        el('p', { textContent: `${u.position || ''} (${u.username}) · ${subjectLabel(u.subjectId)}` }),
         el('p', { textContent: l === 'ru' ? `Курсов: ${u.courses.length} · Слушателей: ${listenersSum} · Часов: ${hoursSum}` : `Курстар: ${u.courses.length} · Угуучу: ${listenersSum} · Саат: ${hoursSum}` }),
         el('div', { className: 'j-panel-actions' }, [
           el('button', {
@@ -1700,6 +2010,7 @@
     const isAdmin = logged.role === 'admin';
     document.querySelector('#admin-panel-btn').hidden = !isAdmin;
     document.querySelector('#cloud-settings-btn').hidden = !isAdmin;
+    renderSubjectBar(logged, shown);
 
     const ban = document.querySelector('#inspecting-banner');
     const btxt = document.querySelector('#inspecting-text');
@@ -1740,10 +2051,18 @@
     );
     if (curDist) selectDist.value = curDist;
 
-    const courses = await apiFetchPublicCourses();
+    fillSubjectSelects();
+    const allCourses = await apiFetchPublicCourses();
     const preCourseId = new URLSearchParams(location.search).get('course') || '';
+    const subjSel = document.querySelector('#enroll-subject');
+    if (preCourseId && subjSel && !subjSel.value) {
+      const pre = allCourses.find((item) => preCourseId === item.courseId || preCourseId === `${item.teacherUsername}::${item.courseId}`);
+      if (pre) subjSel.value = pre.subjectId || 'other';
+    }
+    const subj = subjSel?.value || '';
+    const courses = subj ? allCourses.filter((item) => (item.subjectId || 'other') === subj) : [];
     if (!courses.length) {
-      selectCourse.replaceChildren(el('option', { value: '', textContent: jt('noOpenCourses') }));
+      selectCourse.replaceChildren(el('option', { value: '', textContent: subj ? (l === 'ru' ? 'По этому предмету пока нет открытых курсов' : 'Бул предмет боюнча ачык курс азырынча жок') : (l === 'ru' ? 'Сначала выберите предмет' : 'Адегенде предметти тандаңыз') }));
       return;
     }
     const matched = courses.find((item) => preCourseId && (preCourseId === item.courseId || preCourseId === `${item.teacherUsername}::${item.courseId}`));
@@ -1761,6 +2080,7 @@
   }
 
   function applyJournalLanguage() {
+    fillSubjectSelects();
     for (const node of document.querySelectorAll('[data-j]')) {
       const v = jt(node.dataset.j);
       if (v) node.textContent = v;
@@ -1877,6 +2197,14 @@
       const fullName = document.querySelector('#reg-fullname').value.trim();
       const position = document.querySelector('#reg-position').value.trim() || 'Куратор';
       const role = document.querySelector('#reg-role').value === 'admin' ? 'admin' : 'teacher';
+      const subjectId = document.querySelector('#reg-subject')?.value || (role === 'admin' ? 'all' : '');
+      if (role === 'teacher' && !isRealSubject(subjectId)) {
+        const st = document.querySelector('#reg-status');
+        st.className = 'j-status-msg is-error';
+        st.textContent = getLang() === 'ru' ? 'Выберите предмет / направление' : 'Предметти / багытты тандаңыз';
+        document.querySelector('#reg-subject')?.focus();
+        return;
+      }
       const username = document.querySelector('#reg-username').value.trim().toLowerCase();
       const pinHash = sha256(document.querySelector('#reg-password').value);
       const statusEl = document.querySelector('#reg-status');
@@ -1886,7 +2214,7 @@
         const res = await fetch(`${apiBase}/api/register-teacher`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, fullName, position, role, pinHash }),
+          body: JSON.stringify({ username, fullName, position, role, pinHash, subjectId }),
         });
         if (!res.ok) {
           statusEl.classList.add('is-error');
@@ -1915,9 +2243,10 @@
         fullName,
         position,
         role,
+        subjectId,
         pinHash,
         updatedAt: new Date().toISOString(),
-        courses: Array.from({ length: 10 }, (_, i) => createEmptyCourse(i + 1, fullName)),
+        courses: Array.from({ length: 3 }, (_, i) => Object.assign(createEmptyCourse(i + 1, fullName), { subjectId: isRealSubject(subjectId) ? subjectId : 'other' })),
       };
       saveDb();
       currentUserKey = username;
