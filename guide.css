@@ -78,3 +78,7 @@
   .guide-page.print-one .guide-section { display: none !important; }
   .guide-page.print-one .guide-section.print-target { display: block !important; break-before: auto; page-break-before: auto; }
 }
+
+/* Ченемдик база бөлүмү: JSON мисалы */
+.guide-code { margin: .5rem 0; padding: .7rem .8rem; background: #f4f7fa; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; font-size: .85rem; line-height: 1.45; }
+.guide-code code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }

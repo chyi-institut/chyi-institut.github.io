@@ -1,0 +1,74 @@
+/* Ченемдик база */
+.nb-hero { background: linear-gradient(180deg, var(--surface), #fff); padding: 2.2rem 0 1.6rem; border-bottom: 1px solid var(--line); }
+.nb-hero h1 { margin: .2rem 0 .6rem; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+.nb-hero .hero-lead { max-width: 46rem; color: var(--body); }
+.nb-notice { margin-top: 1rem; max-width: 46rem; background: #fff8e6; border-left: 4px solid #d9a21b; padding: .6rem .8rem; border-radius: .4rem; color: #3d3214; }
+.nb-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.nb-folders { padding-top: 1.6rem; }
+.nb-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
+.nb-section-head h2, .nb-results h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.6rem); }
+.nb-link-btn { border: 0; background: none; color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; padding: .3rem; }
+.nb-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .8rem; }
+.nb-folder { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .7rem; align-items: center; text-align: left; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .8rem; background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(23,53,80,.05); transition: border-color .15s, box-shadow .15s; }
+.nb-folder:hover, .nb-folder:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px rgba(23,94,150,.13); }
+.nb-folder.is-active { border-color: var(--accent); background: var(--tint); box-shadow: 0 0 0 2px rgba(23,94,150,.18); }
+.nb-folder-icon { grid-row: 1 / span 2; font-size: 1.7rem; line-height: 1; }
+.nb-folder-name { font-weight: 700; line-height: 1.3; }
+.nb-folder-count { color: var(--muted); font-size: .88rem; }
+.nb-tools { margin-top: 1.4rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); scroll-margin-top: 6rem; width: min(calc(100% - 5rem), var(--wrap)); }
+.nb-tools label, .nb-search label { display: block; font-weight: 650; font-size: .9rem; margin-bottom: .25rem; }
+.nb-search input, .nb-field select { width: 100%; min-height: 2.8rem; padding: .5rem .7rem; border: 1px solid var(--line-strong); border-radius: .55rem; background: #fff; color: var(--ink); font: inherit; }
+.nb-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
+.nb-tools-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-top: .8rem; }
+.nb-count { color: var(--body); font-weight: 650; }
+.nb-results { padding-top: 1.4rem; padding-bottom: 3rem; }
+.nb-list { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .9rem; }
+.nb-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.05rem; border: 1px solid var(--line); border-radius: .85rem; background: #fff; box-shadow: 0 1px 2px rgba(23,53,80,.05); }
+.nb-card-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.nb-tag { font-size: .8rem; font-weight: 650; padding: .15rem .55rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--body); }
+.nb-tag-type { background: var(--tint); border-color: #bcd9f3; color: var(--accent-hover); }
+.nb-card-title { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.nb-card-title a { color: var(--ink); text-decoration: none; }
+.nb-card-title a:hover { color: var(--accent); text-decoration: underline; }
+.nb-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem .7rem; margin: 0; font-size: .92rem; }
+.nb-meta dt { color: var(--muted); }
+.nb-meta dd { margin: 0; overflow-wrap: anywhere; }
+.nb-card-note { margin: 0; font-size: .9rem; color: #3d3214; background: #fff8e6; border-radius: .4rem; padding: .4rem .6rem; }
+.nb-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .3rem; }
+.nb-card-actions .button { min-height: 2.6rem; padding: .45rem .95rem; }
+.nb-open { text-decoration: none; }
+.nb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nb-empty, .nb-error { margin-top: 1rem; padding: 1rem; border: 1px dashed var(--line-strong); border-radius: .7rem; color: var(--body); background: var(--surface); }
+.nb-updated { margin-top: 1.2rem; color: var(--muted); font-size: .9rem; }
+.nb-print-only { display: none; }
+
+@media (max-width: 60rem) {
+  .nb-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 45rem) {
+  .nb-tools { width: min(calc(100% - 2rem), var(--wrap)); }
+  .nb-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nb-folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .nb-folder { grid-template-columns: 1fr; padding: .7rem .75rem; }
+  .nb-folder-icon { grid-row: auto; font-size: 1.45rem; margin-bottom: .2rem; }
+  .nb-list { grid-template-columns: 1fr; }
+  .nb-hero-actions .button { flex: 1 1 auto; justify-content: center; }
+}
+@media (max-width: 22rem) {
+  .nb-filters, .nb-folder-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  .normative-page .utility, .normative-page .site-header, .normative-page .footer, .normative-page .no-print,
+  .normative-page .nb-folders, .normative-page .skip, .normative-page .chyi-faq-root, .normative-page .nb-card-actions .button { display: none !important; }
+  .normative-page .nb-print-only { display: block; }
+  .normative-page .nb-hero { padding: 0 0 .6rem; background: #fff; }
+  .normative-page .nb-results { padding: .6rem 0 0; }
+  .normative-page .nb-list { display: block; }
+  .normative-page .nb-card { break-inside: avoid; page-break-inside: avoid; box-shadow: none; margin: 0 0 .6rem; border-color: #999; }
+  .normative-page .nb-notice, .normative-page .nb-card-note { background: #fff !important; border: 1px solid #999; }
+  .normative-page .nb-print-url { font-size: .8rem; color: #333; overflow-wrap: anywhere; }
+  .normative-page a { color: #000; text-decoration: none; }
+}
+.button.compact { min-height: 2.45rem; padding: .4rem .85rem; font-size: .9rem; }
