@@ -228,16 +228,6 @@ img { display: block; max-width: 100%; }
 .grade-links a.is-upcoming { color: var(--muted); border-color: var(--line); background: var(--surface); font-weight: 650; }
 .grade-links a.is-upcoming:hover { border-color: var(--line-strong); background: var(--tint-alt); }
 
-.faq-list { display: grid; gap: .65rem; margin-top: 1.25rem; }
-.faq-item { border: 1px solid var(--line); border-radius: .85rem; background: var(--white); }
-.faq-item h3 { font-size: 1.05rem; font-weight: 720; }
-.faq-item button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .95rem 1rem; border: 0; background: transparent; text-align: left; font-weight: 720; line-height: 1.35; }
-.faq-item button span { flex: 1; min-width: 0; }
-.faq-item button .icon { width: 1.15rem; height: 1.15rem; color: var(--accent); transition: transform .16s ease; }
-.faq-item button[aria-expanded="true"] .icon { transform: rotate(90deg); }
-.faq-item button:hover { color: var(--accent); }
-.faq-panel { padding: 0 1rem 1rem; color: var(--body); max-width: 46rem; }
-
 .not-found { min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1.25rem; background: radial-gradient(ellipse at 80% 0%, #cce8ff 0%, transparent 55%), linear-gradient(160deg, #f7fcff, #e7f3fc); }
 .not-found-card { width: min(100%, 36rem); padding: clamp(1.4rem, 4vw, 2.4rem); background: var(--white); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 12px 28px #1c5d8d14; }
 .not-found-card .brand { margin-bottom: .35rem; }

@@ -286,7 +286,6 @@ const searchSections = [
   { key: 'teacherCoursesTitle', href: '#online-courses', details: ['courses', 'onlineCourses', 'teacherCoursesLead', 'teacherCoursesMore'] },
   { key: 'courseScheduleTitle', href: '#schedule', details: ['courseSchedule'], keywords: trainingPlan.subjects.flatMap(({ ky, ru }) => [ky, ru]) },
   { key: 'resourceTitle', href: '#materials', details: ['materials', 'resourceLead'] },
-  { key: 'faqTitle', href: '#how-to-study', details: ['faqLead', 'faqRegisterQ', 'faqRegisterA', 'faqPassQ', 'faqPassA', 'faqCertQ', 'faqCertA', 'faqDeviceQ', 'faqDeviceA'] },
   { key: 'privacyTitle', href: '#privacy-dialog', details: ['privacyP1', 'privacyP2', 'privacyP3'] },
   { key: 'news', href: '#news', details: ['trainingTitle', 'excursionTitle', 'awardsTitle', 'newsTitle'] },
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
@@ -983,18 +982,6 @@ gradeTabs.addEventListener('keydown', (event) => {
   event.preventDefault();
   selectGrade(tabs[next].dataset.grade, true);
 });
-
-const faqButtons = [...document.querySelectorAll('.faq-item button')];
-for (const button of faqButtons) {
-  button.addEventListener('click', () => {
-    const willOpen = button.getAttribute('aria-expanded') !== 'true';
-    for (const other of faqButtons) {
-      const open = other === button && willOpen;
-      other.setAttribute('aria-expanded', String(open));
-      document.getElementById(other.getAttribute('aria-controls')).hidden = !open;
-    }
-  });
-}
 
 const privacyDialog = document.querySelector('#privacy-dialog');
 let privacyDialogOpener;
