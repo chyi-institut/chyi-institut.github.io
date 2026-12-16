@@ -767,7 +767,17 @@
       });
       var dates = [a.certDate, b.certDate].filter(Boolean).sort();
       out.certDate = dates[0] || null;
+      if (a.unlocks || b.unlocks) {
+        var ua = a.unlocks || {}, ub = b.unlocks || {};
+        var modsA = Array.isArray(ua.modules) ? ua.modules : Object.keys(ua.modules || {}).filter(function (k) { return ua.modules[k]; });
+        var modsB = Array.isArray(ub.modules) ? ub.modules : Object.keys(ub.modules || {}).filter(function (k) { return ub.modules[k]; });
+        var upA = ua.all ? 99 : Math.max(Number(ua.upTo) || 0, modsA.length ? Math.max.apply(null, modsA.map(function (id) { return moduleIndexById(id) + 1; })) : 0);
+        var upB = ub.all ? 99 : Math.max(Number(ub.upTo) || 0, modsB.length ? Math.max.apply(null, modsB.map(function (id) { return moduleIndexById(id) + 1; })) : 0);
+        var up = Math.max(upA, upB);
+        out.unlocks = { all: !!(ua.all || ub.all), upTo: Math.min(course.modules.length, up) };
+      }
       Object.keys(a).concat(Object.keys(b)).forEach(function (k) {
+        if (k === 'unlocks') return;
         if (!(k in out)) out[k] = (k in b) ? b[k] : a[k];
       });
       return out;
@@ -966,6 +976,130 @@
         if (moduleComplete(prog, course.modules[i])) count++;
       }
       return count;
+    }
+
+    /* ===== Модулдарды кезек менен ачуу (2-этап) =====
+     * Модуль 1 ачык. Модуль N+1 алдыңкы модулдун тестинен өткөндө ачылат (өтүү чеги — курстун өз чеги, 80%).
+     * Эски маалымат: кийинки модулдардын биринде иш (окулган, тест, практика) болсо, ал модулга чейин ачык калат.
+     * Админ ачкан модулдар prog.unlocks ичинде сакталат (булут менен синхрондолот).
+     */
+    function moduleTouched(prog, mod) {
+      return !!(prog.read && prog.read[mod.id]) || !!(prog.scores && prog.scores[mod.id]) ||
+        !!(prog.portfolio && prog.portfolio['course-practice-' + mod.id]);
+    }
+    function adminUnlockedCount(prog) {
+      var u = prog && prog.unlocks;
+      if (!u || typeof u !== 'object') return 0;
+      if (u.all) return course.modules.length;
+      return Math.min(course.modules.length, Math.max(0, Number(u.upTo) || 0));
+    }
+    function unlockedCount(prog) {
+      var mods = course.modules;
+      var n = 1;
+      for (var i = 0; i < mods.length - 1; i++) {
+        if (modulePassedTest(prog, mods[i])) n = Math.max(n, i + 2);
+      }
+      for (var j = 1; j < mods.length; j++) {
+        if (moduleTouched(prog, mods[j])) n = Math.max(n, j + 1);
+      }
+      n = Math.max(n, adminUnlockedCount(prog));
+      return Math.min(mods.length, n);
+    }
+    function moduleIndexById(modId) {
+      return course.modules.findIndex(function (x) { return x.id === modId; });
+    }
+    function isModuleUnlocked(prog, modId) {
+      var idx = moduleIndexById(modId);
+      if (idx < 0) return false;
+      return idx < unlockedCount(prog);
+    }
+    function passedTestCount(prog) {
+      return course.modules.filter(function (m) { return modulePassedTest(prog, m); }).length;
+    }
+    function lockHint() {
+      return lang === 'ru' ? 'Сдайте тест предыдущего модуля' : 'Алдыңкы модулдун тестин тапшырыңыз';
+    }
+    var lockNotice = '';
+
+    /* Админ уруксаты: ECDSA (P-256) кол тамгасы коюлган код.
+     * Код = base64url(JSON) + '.' + base64url(кол тамга). JSON: {v:1, course:<slug>, who:<ПИН/email же *>, upTo:<N> | all:true}.
+     * Бул жерде АЧЫК ачкыч гана бар; купуя ачкыч админде (репозиторийде эмес). Колдонулган уруксат
+     * угуучунун прогрессиндеги prog.unlocks ичинде сакталат жана булут аркылуу башка түзмөктөргө өтөт.
+     */
+    var UNLOCK_PUBLIC_KEY = '0446126e41b759bda4325a6db850795e4b8b4131b4bb6d984ab69d6f3601037ce3e9bf6783b59cb90067ca075f575f17705515f7aea9e0197b6fd4b2a796b9a5df';
+    function b64urlBytes(str) {
+      var t = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (t.length % 4) t += '=';
+      var bin = atob(t);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+    function hexBytes(hex) {
+      var out = new Uint8Array(hex.length / 2);
+      for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return out;
+    }
+    function applyUnlockCode(code, accountKey, session) {
+      var parts = String(code || '').trim().replace(/\s+/g, '').split('.');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) return Promise.resolve('bad');
+      if (!(global.crypto && global.crypto.subtle)) return Promise.resolve('bad');
+      var payload, sig;
+      try { payload = b64urlBytes(parts[0]); sig = b64urlBytes(parts[1]); } catch (e) { return Promise.resolve('bad'); }
+      return global.crypto.subtle.importKey('raw', hexBytes(UNLOCK_PUBLIC_KEY), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+        .then(function (key) { return global.crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, payload); })
+        .then(function (ok) {
+          if (!ok) return 'bad';
+          var data;
+          try { data = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return 'bad'; }
+          if (!data || data.v !== 1) return 'bad';
+          if (data.course !== CLOUD_SLUG && data.course !== '*') return 'course';
+          var who = String(data.who || '').trim().toLowerCase();
+          var ids = [accountKey, session && session.pin, session && session.email, session && session.accountKey].filter(Boolean).map(function (x) { return String(x).trim().toLowerCase(); });
+          if (who !== '*' && ids.indexOf(who) === -1) return 'who';
+          var upTo = data.all ? course.modules.length : Math.max(0, Math.min(course.modules.length, Number(data.upTo) || 0));
+          if (!upTo) return 'bad';
+          var prog = getProgress(accountKey);
+          var cur = adminUnlockedCount(prog);
+          prog.unlocks = { all: !!(data.all || upTo >= course.modules.length), upTo: Math.max(cur, upTo) };
+          saveProgress(accountKey, prog);
+          return 'ok';
+        }).catch(function () { return 'bad'; });
+    }
+
+    function bindSeqSteps(prog, email) {
+      document.querySelectorAll('[data-seq-mod]').forEach(function (b) {
+        b.addEventListener('click', function () { openModule(b.getAttribute('data-seq-mod'), prog, email); });
+      });
+    }
+
+    function progressBarHtml(prog) {
+      var mods = course.modules;
+      var total = mods.length;
+      var passed = passedTestCount(prog);
+      var pct = Math.round((passed / total) * 100);
+      var open = unlockedCount(prog);
+      var ru = lang === 'ru';
+      var label = ru ? ('Прогресс: ' + passed + ' / ' + total + ' модулей, ' + pct + '%') : ('Прогресс: ' + passed + ' / ' + total + ' модуль, ' + pct + '%');
+      var curIdx = -1;
+      for (var i = 0; i < total; i++) { if (i < open && !modulePassedTest(prog, mods[i])) { curIdx = i; break; } }
+      var steps = mods.map(function (m, i) {
+        var ok = modulePassedTest(prog, m);
+        var locked = i >= open;
+        var cls = 'seq-step' + (ok ? ' is-passed' : '') + (locked ? ' is-locked' : '') + (i === curIdx ? ' is-current' : '');
+        var mark = ok ? '✓' : (locked ? '🔒' : String(i + 1));
+        var title = (i + 1) + '. ' + m[ru ? 'ru' : 'ky'].title + (ok ? ' ✓' : (locked ? ' 🔒' : ''));
+        return '<button type="button" class="' + cls + '" data-seq-mod="' + esc(m.id) + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (locked ? ' aria-disabled="true"' : '') + '>' + mark + '</button>';
+      }).join('');
+      var notice = lockNotice;
+      lockNotice = '';
+      return '<section class="seq-progress no-print" id="seqProgress" aria-label="' + esc(label) + '">' +
+        '<div class="seq-progress-row"><strong id="seqProgressText">' + esc(label) + '</strong>' +
+        '<span class="seq-legend">' + (ru ? '✓ пройден · номер — текущий · 🔒 закрыт' : '✓ өттү · номер — учурдагы · 🔒 жабык') + '</span></div>' +
+        '<div class="progress seq-bar"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="seq-steps">' + steps + '</div>' +
+        (notice ? '<p class="seq-lock-notice" role="status">🔒 ' + esc(notice) + '</p>' : '') +
+      '</section>';
     }
 
     function setLang(newLang) {
@@ -1515,6 +1649,7 @@
               '</div>' +
               '<button type="button" class="btn secondary smallbtn no-print" id="topProfile">' + esc(u.profileBtn) + '</button>' +
             '</div>' +
+            progressBarHtml(prog) +
             '<div id="mainPanel"></div>' +
           '</main>' +
         '</div>' +
@@ -1522,6 +1657,9 @@
 
       bindHeaderEvents(app);
 
+      app.querySelectorAll('[data-seq-mod]').forEach(function (b) {
+        b.addEventListener('click', function () { openModule(b.getAttribute('data-seq-mod'), getProgress(accountKey), accountKey); });
+      });
       document.getElementById('mobileMenuBtn').addEventListener('click', function () {
         document.getElementById('courseSidebar').classList.toggle('open');
       });
@@ -1640,7 +1778,9 @@
                 '<p class="description" style="margin-top:6px">' + esc(mod[lang].summary) + '</p></div>' +
                 '<div style="display:flex;gap:8px;align-items:center">' +
                   (ok ? '<span class="pill ok">✓</span>' : '') +
-                  '<button type="button" class="btn secondary smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>' +
+                  (isModuleUnlocked(prog, mod.id)
+                    ? '<button type="button" class="btn secondary smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>'
+                    : '<span class="pill">🔒 ' + esc(lockHint()) + '</span>') +
                 '</div></article>';
             }).join('') +
           '</div>';
@@ -1716,8 +1856,11 @@
       var started = !!(prog.read[mod.id] || prog.scores[mod.id] || prog.portfolio['course-practice-' + mod.id]);
       var sc = prog.scores[mod.id];
       var pct = sc ? Math.round((sc.score / sc.total) * 100) : 0;
-      var cls = 'module card' + (done ? ' is-done' : (started ? ' is-started' : ''));
-      var pill = done ? u.modStatusDone : (started ? u.modStatusStart : u.modStatusNew);
+      var idx = moduleIndexById(mod.id);
+      var locked = !isModuleUnlocked(prog, mod.id);
+      var isCurrent = !locked && !modulePassedTest(prog, mod) && idx === unlockedCount(prog) - 1;
+      var cls = 'module card' + (done ? ' is-done' : (started ? ' is-started' : '')) + (locked ? ' is-locked' : '') + (isCurrent ? ' is-current' : '');
+      var pill = locked ? ('🔒 ' + (lang === 'ru' ? 'Закрыт' : 'Жабык')) : (modulePassedTest(prog, mod) && !done ? '✓ ' + (lang === 'ru' ? 'Тест сдан' : 'Тесттен өттү') : (done ? u.modStatusDone : (started ? u.modStatusStart : u.modStatusNew)));
 
       return '<article class="' + cls + '">' +
         '<div>' +
@@ -1733,8 +1876,11 @@
           '<div class="progress"><span style="width:' + (done ? 100 : pct) + '%"></span></div>' +
           '<div class="module-footer">' +
             '<span>◷ ' + esc(mod.minutes + ' ' + u.minutes) + '</span>' +
-            '<button type="button" class="btn smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>' +
+            (locked
+              ? '<button type="button" class="btn smallbtn" disabled aria-disabled="true">🔒 ' + esc(lang === 'ru' ? 'Закрыт' : 'Жабык') + '</button>'
+              : '<button type="button" class="btn smallbtn" data-open-mod="' + esc(mod.id) + '">' + esc(u.openBtn) + '</button>') +
           '</div>' +
+          (locked ? '<p class="seq-hint">🔒 ' + esc(lockHint()) + '</p>' : '') +
         '</div>' +
       '</article>';
     }
@@ -1748,6 +1894,14 @@
     }
 
     function openModule(modId, prog, email) {
+      if (!isModuleUnlocked(prog, modId)) {
+        lockNotice = lockHint();
+        state.view = 'modules';
+        state.quiz = null;
+        renderWorkspace();
+        global.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       state.activeModuleId = modId;
       state.view = 'lesson';
       state.quiz = null;
@@ -1804,6 +1958,12 @@
     }
 
     function renderLessonView(main, session, prog) {
+      if (!isModuleUnlocked(prog, state.activeModuleId)) {
+        lockNotice = lockHint();
+        state.view = 'modules';
+        renderWorkspace();
+        return;
+      }
       var u = UI[lang];
       var modIdx = course.modules.findIndex(function (x) { return x.id === state.activeModuleId; });
       if (modIdx < 0) modIdx = 0;
@@ -1919,7 +2079,9 @@
         '</article>' +
         '<div class="lesson-pager">' +
           (modIdx > 0 ? '<button type="button" class="card" id="prevModBtn" style="text-align:left;cursor:pointer"><span class="card-kicker">← ' + esc(u.prevMod) + '</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx - 1][lang].title) + '</div></button>' : '<div></div>') +
-          (modIdx < course.modules.length - 1 ? '<button type="button" class="card" id="nextModBtn" style="text-align:right;cursor:pointer"><span class="card-kicker">' + esc(u.nextMod) + ' →</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx + 1][lang].title) + '</div></button>' : '<div></div>') +
+          (modIdx < course.modules.length - 1 ? (isModuleUnlocked(prog, course.modules[modIdx + 1].id)
+            ? '<button type="button" class="card" id="nextModBtn" style="text-align:right;cursor:pointer"><span class="card-kicker">' + esc(u.nextMod) + ' →</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx + 1][lang].title) + '</div></button>'
+            : '<div class="card seq-next-locked" id="nextModLocked" style="text-align:right"><span class="card-kicker">🔒 ' + esc(u.nextMod) + '</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[modIdx + 1][lang].title) + '</div><p class="seq-hint">' + esc(lang === 'ru' ? 'Сдайте тест этого модуля (не менее 80%)' : 'Бул модулдун тестин тапшырыңыз (кеминде 80%)') + '</p></div>') : '<div></div>') +
         '</div>';
 
       document.getElementById('lessonBack').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
@@ -1992,8 +2154,28 @@
         var total = questions.length;
         var pct = Math.round((score / total) * 100);
         var passed = meetsTestThreshold(score, total);
-        prog.scores[mod.id] = { score: score, total: total, date: new Date().toISOString().slice(0, 10) };
+        var prevScore = prog.scores[mod.id];
+        var newScore = { score: score, total: total, date: new Date().toISOString().slice(0, 10) };
+        // Эң мыкты жыйынтык сакталат (булуттагы бириктирүү да эң мыктысын алат), андыктан кайра тапшырганда ачылган модуль жабылбайт.
+        if (!prevScore || !prevScore.total || score / total >= prevScore.score / prevScore.total) prog.scores[mod.id] = newScore;
         saveProgress(email, prog);
+        // Прогресс тилкеси жана «Кийинки модул» баскычы дароо жаңырсын (кийинки модуль ачылганы көрүнсүн).
+        var seqBar = document.querySelector('.app-main > .seq-progress');
+        if (seqBar) seqBar.outerHTML = progressBarHtml(getProgress(email));
+        bindSeqSteps(getProgress(email), email);
+        var seqPager = document.querySelector('.lesson-pager');
+        var seqIdx = moduleIndexById(mod.id);
+        if (seqPager && seqIdx >= 0 && seqIdx < course.modules.length - 1 && document.getElementById('nextModLocked') && isModuleUnlocked(getProgress(email), course.modules[seqIdx + 1].id)) {
+          var seqLockedCard = document.getElementById('nextModLocked');
+          var seqNextBtn = document.createElement('button');
+          seqNextBtn.type = 'button';
+          seqNextBtn.className = 'card';
+          seqNextBtn.id = 'nextModBtn';
+          seqNextBtn.style.cssText = 'text-align:right;cursor:pointer';
+          seqNextBtn.innerHTML = '<span class="card-kicker">' + esc(u.nextMod) + ' →</span><div style="font-weight:700;margin-top:4px">' + esc(course.modules[seqIdx + 1][lang].title) + '</div>';
+          seqLockedCard.replaceWith(seqNextBtn);
+          seqNextBtn.addEventListener('click', function () { openModule(course.modules[seqIdx + 1].id, getProgress(email), email); });
+        }
 
         container.innerHTML =
           '<div class="notice ' + (passed ? 'ok' : 'bad') + '" style="margin-top:0"><strong>' + score + ' / ' + total + ' (' + pct + '%)</strong> — ' + esc(passed ? u.quizPassed : u.quizFailed) + '</div>' +
@@ -2500,6 +2682,15 @@
               '<button type="button" class="btn secondary smallbtn" id="clearProgressBtn">' + esc(u.resetBtn) + '</button>' +
             '</div>' +
           '</div>' +
+        '</section>' +
+        '<section class="card" id="unlockCodeCard" style="max-width:680px;margin-top:16px">' +
+          '<h3 style="margin-top:0">' + esc(lang === 'ru' ? 'Код открытия модулей от администратора' : 'Администратордун модуль ачуу коду') + '</h3>' +
+          '<p class="description">' + esc(lang === 'ru' ? 'Если администратор прислал код открытия, вставьте его сюда. Код открывает модули по порядку до указанного или все модули.' : 'Администратор модуль ачуу кодун жөнөтсө, аны ушул жерге чаптаңыз. Код көрсөтүлгөн модулга чейин же бардык модулдарды ачат.') + '</p>' +
+          '<div class="field"><label for="unlockCodeInput">Код</label>' +
+            '<input id="unlockCodeInput" type="text" autocomplete="off" spellcheck="false"></div>' +
+          '<button type="button" class="btn smallbtn" id="unlockCodeBtn">' + esc(lang === 'ru' ? 'Применить код' : 'Кодду колдонуу') + '</button>' +
+          '<p id="unlockCodeStatus" role="status" style="margin:10px 0 0"></p>' +
+          (adminUnlockedCount(prog) ? '<p class="description" style="margin-top:8px">' + esc((lang === 'ru' ? 'Администратор открыл модулей: ' : 'Администратор ачкан модулдар: ') + adminUnlockedCount(prog) + ' / ' + course.modules.length) + '</p>' : '') +
         '</section>';
 
       document.getElementById('settingLanguage').addEventListener('change', function (ev) { setLang(ev.target.value); });
@@ -2541,6 +2732,19 @@
         a.href = URL.createObjectURL(blob);
         a.download = course.brand + '-report.csv';
         a.click();
+      });
+      var unlockBtn = document.getElementById('unlockCodeBtn');
+      if (unlockBtn) unlockBtn.addEventListener('click', function () {
+        var val = document.getElementById('unlockCodeInput').value;
+        var st = document.getElementById('unlockCodeStatus');
+        var ru = lang === 'ru';
+        st.textContent = ru ? 'Проверяем…' : 'Текшерилүүдө…';
+        applyUnlockCode(val, getAccountKey(session), session).then(function (res) {
+          if (res === 'ok') { renderWorkspace(); return; }
+          st.textContent = res === 'who' ? (ru ? 'Этот код выдан другому слушателю.' : 'Бул код башка угуучуга берилген.')
+            : res === 'course' ? (ru ? 'Этот код выдан для другого курса.' : 'Бул код башка курс үчүн берилген.')
+            : (ru ? 'Код неверный. Проверьте, что он скопирован полностью.' : 'Код туура эмес. Толук көчүрүлгөнүн текшериңиз.');
+        });
       });
       document.getElementById('clearProgressBtn').addEventListener('click', function () {
         localStorage.removeItem(KEYS.dataPrefix + getAccountKey(session));
