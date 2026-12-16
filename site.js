@@ -159,6 +159,7 @@ const russian = {
   elJournal: 'Электронный журнал',
   elJournalLead: 'Посещаемость, нагрузка и экзамен',
   verifyCert: 'Проверка сертификата',
+  guideNav: 'Руководство',
   verifyCertLead: 'По номеру или QR-коду',
   portalNav: 'Кабинет и проверка',
 };

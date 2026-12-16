@@ -1008,6 +1008,7 @@
       '</header>' +
       '<div class="course-home-bar">' +
         '<a class="course-home-link" href="https://chyi-institut.github.io/?lang=' + lang + '">' + esc(u.backMain) + '</a>' +
+        '<a class="course-home-link course-guide-link" href="https://chyi-institut.github.io/guide.html#online">' + (lang === 'ru' ? 'Руководство' : 'Колдонмо') + '</a>' +
       '</div>';
     }
 
