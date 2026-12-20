@@ -1583,8 +1583,9 @@
       document.title = m.pageTitle;
       var accountKey = getAccountKey(session);
       var prog = getProgress(accountKey);
+      var totalMods = course.modules.length || 1;
       var doneCnt = completeCount(prog);
-      var pct = Math.round((doneCnt / 6) * 100);
+      var pct = Math.round((doneCnt / totalMods) * 100);
       var initial = (session.name || 'М').trim().charAt(0).toUpperCase();
       var maskedPin = maskPin(session.pin);
       var sideSub = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
@@ -1637,7 +1638,7 @@
             '<div class="sidebar-bottom">' +
               '<div class="side-prog-row">' +
                 '<div class="ring side-ring" id="sideRing" style="--pct:' + pct + '"><span id="sidebarPercent">' + pct + '%</span></div>' +
-                '<div><div style="font-size:12.5px;color:var(--muted)">' + esc(u.sidebarProgTitle) + '</div><strong id="sidebarDone">' + doneCnt + ' / 6</strong></div>' +
+                '<div><div style="font-size:12.5px;color:var(--muted)">' + esc(u.sidebarProgTitle) + '</div><strong id="sidebarDone">' + doneCnt + ' / ' + totalMods + '</strong></div>' +
               '</div>' +
               '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
             '</div>' +
@@ -1688,12 +1689,14 @@
       var u = UI[lang];
       var m = course.meta[lang];
       var accountKey = getAccountKey(session);
+      var totalMods = course.modules.length || 1;
       var doneCnt = completeCount(prog);
-      var pct = Math.round((doneCnt / 6) * 100);
+      var pct = Math.round((doneCnt / totalMods) * 100);
       var readCnt = Object.keys(prog.read).length;
       var passedCnt = course.modules.filter(function (mod) { return modulePassedTest(prog, mod); }).length;
       var pracCnt = course.modules.filter(function (mod) { return moduleHasPractice(prog, mod); }).length;
       var schemeCnt = Object.keys(prog.schemes).length;
+      var totalSchemes = (course.scheme && course.scheme.length) || 4;
 
       if (state.view === 'home') {
         var nextMod = course.modules.find(function (mod) { return !moduleComplete(prog, mod); }) || course.modules[0];
@@ -1712,10 +1715,10 @@
             '<div class="ring hero-ring" id="homeRing" style="--pct:' + pct + '"><span id="homeRingValue">' + pct + '%</span></div>' +
           '</section>' +
           '<section class="metrics">' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepLecture) + '</div><div class="metric-val">' + readCnt + '/6</div><div class="metric-cap">' + esc(u.statsReadCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepTest) + '</div><div class="metric-val">' + passedCnt + '/6</div><div class="metric-cap">' + esc(u.statsTestCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepPractice) + '</div><div class="metric-val">' + pracCnt + '/6</div><div class="metric-cap">' + esc(u.statsPracCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.nav.python) + '</div><div class="metric-val">' + schemeCnt + '/4</div><div class="metric-cap">' + esc(u.statsSchCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepLecture) + '</div><div class="metric-val">' + readCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsReadCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepTest) + '</div><div class="metric-val">' + passedCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsTestCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.stepPractice) + '</div><div class="metric-val">' + pracCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsPracCap) + '</div></div>' +
+            '<div class="metric"><div class="metric-label">' + esc(u.nav.python) + '</div><div class="metric-val">' + schemeCnt + '/' + totalSchemes + '</div><div class="metric-cap">' + esc(u.statsSchCap) + '</div></div>' +
           '</section>' +
           '<section class="card ext-next-step">' +
             '<div class="ext-next-icon">&lt;/&gt;</div>' +
@@ -1746,7 +1749,7 @@
         main.innerHTML =
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">' +
             '<p style="margin:0;color:var(--muted)">' + esc(u.certLockedDesc) + '</p>' +
-            '<span class="pill" id="modulesSummary">' + doneCnt + ' / 6</span>' +
+            '<span class="pill" id="modulesSummary">' + doneCnt + ' / ' + totalMods + '</span>' +
           '</div>' +
           '<section class="modules" id="moduleGrid">' +
             course.modules.map(function (mod) { return renderModuleCardHtml(prog, mod); }).join('') +
@@ -2178,9 +2181,13 @@
           seqNextBtn.addEventListener('click', function () { openModule(course.modules[seqIdx + 1].id, getProgress(email), email); });
         }
 
+        var allDoneNow = completeCount(prog) >= course.modules.length;
         container.innerHTML =
           '<div class="notice ' + (passed ? 'ok' : 'bad') + '" style="margin-top:0"><strong>' + score + ' / ' + total + ' (' + pct + '%)</strong> — ' + esc(passed ? u.quizPassed : u.quizFailed) + '</div>' +
-          '<div style="margin:12px 0"><button type="button" class="btn smallbtn" id="retryQuizBtn">' + esc(u.quizRetry) + '</button></div>' +
+          '<div style="margin:12px 0;display:flex;gap:10px;flex-wrap:wrap">' +
+            '<button type="button" class="btn smallbtn" id="retryQuizBtn">' + esc(u.quizRetry) + '</button>' +
+            (allDoneNow ? '<button type="button" class="btn gold smallbtn" id="openCertAfterQuiz">' + esc(lang === 'ky' ? 'Сертификатты көрүү →' : 'Открыть сертификат →') + '</button>' : '') +
+          '</div>' +
           '<h3>' + esc(u.quizReview) + '</h3>' +
           questions.map(function (item, idx) {
             var ans = qz.answers[idx];
@@ -2191,6 +2198,13 @@
               (!ok ? '<p style="margin:4px 0;color:var(--green)">' + esc(u.correctAns) + ' <strong>' + esc(item.choices[item.correct]) + '</strong></p>' : '') +
               '<p class="description">' + esc(item.exp) + '</p></div>';
           }).join('');
+        var certQuickBtn = document.getElementById('openCertAfterQuiz');
+        if (certQuickBtn) {
+          certQuickBtn.addEventListener('click', function () {
+            state.view = 'certificate';
+            renderWorkspace();
+          });
+        }
         document.getElementById('retryQuizBtn').addEventListener('click', function () {
           state.quiz = { modId: mod.id, index: 0, answers: [], revealed: false, finished: false };
           renderModuleQuiz(container, mod, questions, prog, email);
@@ -2549,18 +2563,19 @@
     function renderCertificateView(main, session, prog) {
       var u = UI[lang];
       var accountKey = getAccountKey(session);
+      var totalMods = course.modules.length || 1;
       var doneCnt = completeCount(prog);
       var certId = makeCertId(course.certPrefix, accountKey, course.id);
       var verifyLink = 'https://chyi-institut.github.io/verify.html?id=' + encodeURIComponent(certId);
       var maskedPin = maskPin(session.pin);
       var orgText = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
 
-      if (doneCnt < 6) {
+      if (doneCnt < totalMods) {
         main.innerHTML =
           '<section class="card" id="certificateGate">' +
             '<div class="card-kicker">' + esc(u.certTitle) + '</div>' +
             '<h2 style="margin:4px 0 6px">' + esc(u.certLockedTitle) + '</h2>' +
-            '<p class="description" style="margin-bottom:12px">' + esc(u.certLockedDesc) + ' (' + doneCnt + ' / 6)</p>' +
+            '<p class="description" style="margin-bottom:12px">' + esc(u.certLockedDesc) + ' (' + doneCnt + ' / ' + totalMods + ')</p>' +
             renderTableHtml(
               [lang === 'ky' ? 'Модул' : 'Модуль', u.stepTest + ' (≥80%)', u.stepPractice, ''],
               course.modules.map(function (mod) {
