@@ -2530,34 +2530,48 @@
     function buildCertSheetHtml(opts) {
       var u = UI[lang];
       var progTitle = course.meta[lang].programTitle || ('«' + course.meta[lang].heroTitle + '»');
-      return '<div class="certificate">' +
+      var regLabel = lang === 'ru' ? 'Рег. №' : 'Каттоо №';
+      return '<article class="certificate"><div class="cert-sheet"><div class="cert-canvas">' +
         (opts.sample ? '<div class="cert-sample-watermark">' + esc(u.certSampleMark) + '</div>' : '') +
-        '<div class="cert-top-emblems">' +
-          '<div class="cert-emblem-badge" title="' + esc(u.ministry) + '"><svg viewBox="0 0 40 40" width="38" height="38"><circle cx="20" cy="20" r="18" fill="#173550"/><path d="M10 24c4-3 7-3 10 0 3-3 6-3 10 0v-9c-4-2-7-2-10 1-3-3-6-3-10-1v9z" fill="#fff"/><circle cx="20" cy="11" r="3" fill="#f2c44d"/></svg></div>' +
-          '<div class="cert-emblem-badge" title="' + esc(u.institute) + '"><img src="' + esc(course.logo) + '" alt=""></div>' +
+        '<img class="cert-frame" src="../certificate-frame.svg?v=20261213c" alt="" aria-hidden="true">' +
+        '<div class="cert-logos">' +
+          '<img class="cert-logo cert-logo-institute" src="../institute-logo.jpg?v=067db548" alt="" width="140" height="140">' +
+          '<img class="cert-logo cert-logo-emblem" src="../kyrgyzstan-emblem.png?v=20261213c" alt="" width="150" height="150">' +
+          '<img class="cert-logo cert-logo-ministry" src="../ministry-logo.svg?v=20bc2d0f" alt="" width="148" height="140">' +
         '</div>' +
-        '<div style="text-align:center">' +
-          '<div style="font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#102a4c">' + esc(u.ministry) + '</div>' +
-          '<div style="font-size:16.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#102a4c;margin-top:2px">' + esc(u.institute) + '</div>' +
-          '<h2 class="cert-title">' + esc(u.certTitle) + '</h2>' +
-          '<svg class="cert-divider" viewBox="0 0 320 14" aria-hidden="true"><line x1="0" y1="7" x2="132" y2="7" stroke="#c59b3e" stroke-width="1.6"/><path d="M142 7 L160 2 L178 7 L160 12 Z" fill="#d4a84f"/><line x1="188" y1="7" x2="320" y2="7" stroke="#c59b3e" stroke-width="1.6"/></svg>' +
+        '<p class="cert-org cert-org-ministry">' + esc(u.ministry.toUpperCase()) + '</p>' +
+        '<p class="cert-org cert-org-institute">' + esc(u.institute.toUpperCase()) + '</p>' +
+        '<h2 class="cert-title">' + esc(u.certTitle) + '</h2>' +
+        '<div class="cert-divider" aria-hidden="true">' +
+          '<svg viewBox="0 0 1000 40" preserveAspectRatio="none"><g fill="none" stroke="#c89b3c" stroke-linecap="round"><path d="M0 20H400M600 20H1000" stroke-width="2"/><path d="M0 26H380M620 26H1000" stroke-width=".8"/></g></svg>' +
+          '<svg class="cert-filigree" viewBox="0 0 200 40"><g fill="none" stroke="#b4842c" stroke-width="2" stroke-linecap="round"><path d="M100 6 L112 20 L100 34 L88 20Z" fill="#c89b3c"/><path d="M88 20 C76 4 58 4 54 16 C51 26 62 30 68 23 C72 18 66 13 62 17"/><path d="M112 20 C124 4 142 4 146 16 C149 26 138 30 132 23 C128 18 134 13 138 17"/><path d="M88 20 C76 36 50 36 36 26 C26 19 14 20 4 20"/><path d="M112 20 C124 36 150 36 164 26 C174 19 186 20 196 20"/><circle cx="100" cy="20" r="3" fill="#fdfaf2"/></g></svg>' +
         '</div>' +
-        '<div class="cert-name">' + esc(opts.name) + '</div>' +
-        '<p style="text-align:center;color:#49637c;margin:0 0 6px;font-size:14px">' + esc(opts.org) + '</p>' +
-        '<div class="cert-program">' + esc(progTitle) + '</div>' +
-        '<p class="cert-body-note">' + esc(u.certCompleted) + '</p>' +
-        (opts.showModules
-          ? '<div class="cert-modules-box"><strong>' + esc(u.certModulesLabel) + '</strong> (' + opts.avgPct + '%)' +
-              '<ol style="margin:6px 0 0;padding-left:20px">' + course.modules.map(function (mod) { return '<li>' + esc(mod[lang].title) + '</li>'; }).join('') + '</ol></div>'
-          : '') +
+        '<div class="cert-body">' +
+          '<p class="cert-name">' + esc(opts.name) + '</p>' +
+          '<p class="cert-lead">' + esc(opts.org) + '</p>' +
+          '<p class="cert-course">' + esc(progTitle) + '</p>' +
+          '<p class="cert-text">' + esc(u.certCompleted) + (opts.showModules ? ' (' + opts.avgPct + '%)' : '') + '</p>' +
+        '</div>' +
         '<div class="cert-footer">' +
-          '<div><div style="font-size:14px;font-weight:700;color:#102a4c">' + esc(u.certSignerRole) + '</div><div style="font-weight:700;color:#102a4c">' + esc(course.meta[lang].signer) + '</div></div>' +
-          '<div style="text-align:center;font-size:14px;color:#102a4c"><div><strong>' + esc(opts.date) + '</strong></div><div style="margin-top:4px">' + esc(u.certIdLabel) + ' <code>' + esc(opts.certId) + '</code></div></div>' +
-          '<div class="cert-qr-box">' + renderCertQrSvg(opts.verifyLink) +
-            (opts.sample ? '<span>' + esc(u.certCabinetNote) + '</span>' : '<a href="' + esc(opts.verifyLink) + '" target="_blank" rel="noopener noreferrer">' + esc(u.certCabinetNote) + '</a>') +
+          '<div class="cert-director"><p>' + esc(u.certSignerRole) + '</p><p>' + esc(course.meta[lang].signer) + '</p></div>' +
+          '<div class="cert-stamp" aria-hidden="true">' +
+            '<svg class="cert-seal" viewBox="0 0 120 120">' +
+              '<defs><path id="course-seal-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs>' +
+              '<g fill="none" stroke="#1e4fa3"><circle cx="60" cy="60" r="56" stroke-width="2.6"/><circle cx="60" cy="60" r="52" stroke-width=".9"/><circle cx="60" cy="60" r="35" stroke-width="1.4"/><circle cx="60" cy="60" r="31.5" stroke-width=".6"/></g>' +
+              '<text fill="#1e4fa3" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" font-size="7.6" letter-spacing=".2"><textPath href="#course-seal-ring" textLength="272" lengthAdjust="spacingAndGlyphs">ЧҮЙ ОБЛУСТУК БИЛИМ БЕРҮҮ ИНСТИТУТУ ★ КЫРГЫЗ РЕСПУБЛИКАСЫ ★</textPath></text>' +
+              '<g fill="#1e4fa3" font-family="Arial, Liberation Sans, sans-serif" font-weight="700" text-anchor="middle"><path d="M60 33.5 l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.5 -4.5 2.5 1 -5 -3.7 -3.4 5 -.6Z"/><text x="60" y="62" font-size="11" letter-spacing=".6">ЧОББИ</text><text x="60" y="73" font-size="5.8">ЧҮЙ ОБЛУСУ</text><path d="M44 78 H76" stroke="#1e4fa3" stroke-width=".8"/><path d="M48 82 H72" stroke="#1e4fa3" stroke-width=".5"/></g>' +
+            '</svg>' +
+            '<svg class="cert-signature" viewBox="0 0 160 70"><g fill="none" stroke="#1b3f9a" stroke-linecap="round" stroke-linejoin="round"><path d="M12 50 C16 30 26 12 32 18 C38 24 24 48 30 52 C36 55 42 30 48 30 C53 30 48 46 54 46 C60 46 64 26 70 28 C75 30 68 44 74 44 C82 44 86 22 94 24 C100 26 92 42 100 42 C112 42 122 30 134 26" stroke-width="2.3"/><path d="M6 58 C44 48 96 40 156 20" stroke-width="1.6"/><path d="M118 52 C126 50 134 49 142 50" stroke-width="1.2"/></g></svg>' +
+          '</div>' +
+          '<div class="cert-dates"><p>' + esc(opts.date) + '</p></div>' +
+          '<div class="cert-reg">' +
+            '<p>' + esc(regLabel) + ' <strong>' + esc(opts.certId) + '</strong></p>' +
+            (opts.sample
+              ? '<span class="cert-qr">' + renderCertQrSvg(opts.verifyLink) + '</span>'
+              : '<a class="cert-qr" href="' + esc(opts.verifyLink) + '" target="_blank" rel="noopener noreferrer">' + renderCertQrSvg(opts.verifyLink) + '</a>') +
           '</div>' +
         '</div>' +
-      '</div>';
+      '</div></div></article>';
     }
 
     function renderCertificateView(main, session, prog) {

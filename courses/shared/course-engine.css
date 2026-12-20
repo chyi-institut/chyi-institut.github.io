@@ -1553,131 +1553,73 @@ table.data-table thead th {
 .bar-track { height: 11px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold-2)); border-radius: 999px; }
 
-/* Certificate (1.414/1 + CHOBBI Gold Guilloche Aesthetic) */
+/* Certificate (Official CHOBBI 1414:1000 Guilloche Sheet) */
 .certificate {
-  max-width: 960px;
+  width: min(100%, 60rem);
   margin: 0 auto;
-  background: #fffdf8;
-  color: #102a4c;
-  border: 12px solid #d4a84f;
-  outline: 3px solid #9e7422;
-  outline-offset: -7px;
-  border-radius: 8px;
-  padding: clamp(22px, 3.6vw, 42px);
-  box-shadow: var(--shadow-lg);
+}
+
+.cert-sheet {
   position: relative;
+  width: 100%;
+  aspect-ratio: 1414 / 1000;
+  container-type: inline-size;
+  background: #fdfaf2;
+  box-shadow: 0 .6rem 1.8rem rgba(23, 53, 80, .16);
+  overflow: hidden;
+  border-radius: 4px;
 }
 
-.cert-top-emblems {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.cert-emblem-badge {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  border: 2px solid #c59b3e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  padding: 4px;
-}
-
-.cert-emblem-badge img { width: 100%; height: 100%; border-radius: 50%; }
-
-.cert-title {
+.cert-canvas {
+  --u: calc(100cqw / 1414);
+  position: absolute;
+  inset: 0;
+  color: #1a2332;
+  font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif;
   text-align: center;
-  font-size: clamp(1.9rem, 3.5vw, 2.55rem);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #0e2547;
-  margin: 6px 0 4px;
 }
 
-.cert-divider {
-  width: min(320px, 80%);
-  height: 14px;
-  margin: 2px auto 12px;
-  display: block;
-}
-
-.cert-name {
-  font-family: Georgia, "PT Serif", serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
-  color: #1659a3;
-  text-align: center;
-  margin: 8px 0 4px;
-}
-
-.cert-program {
-  font-family: Georgia, "PT Serif", serif;
-  font-style: italic;
-  font-weight: 700;
-  font-size: 1.12rem;
-  color: #102a4c;
-  text-align: center;
-  max-width: 44ch;
-  margin: 8px auto;
-}
-
-.cert-body-note {
-  text-align: center;
-  font-style: italic;
-  color: #243b55;
-  max-width: 48ch;
-  margin: 6px auto 14px;
-}
-
-.cert-modules-box {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid #e4d3a8;
-  border-radius: 10px;
-  padding: 10px 16px;
-  margin: 10px auto 14px;
-  max-width: 62ch;
-  font-size: 13.5px;
-}
-
-.cert-footer {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: end;
-  gap: 16px;
-  margin-top: 20px;
-  padding-top: 14px;
-  border-top: 1px solid #e4d3a8;
-}
-
-.cert-qr-box {
-  text-align: center;
-  font-size: 11.5px;
-  color: #49637c;
-}
-
-.cert-qr-box svg {
-  display: block;
-  margin: 0 auto 4px;
-  background: #ffffff;
-  padding: 3px;
-  border: 1px solid #d4e2ef;
-}
+.cert-canvas p { margin: 0; }
+.cert-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cert-logos { position: absolute; top: calc(var(--u) * 76); left: calc(var(--u) * 150); right: calc(var(--u) * 150); height: calc(var(--u) * 150); display: flex; align-items: center; justify-content: space-between; }
+.cert-logo { display: block; height: calc(var(--u) * 140); width: auto; }
+.cert-logo-institute { width: calc(var(--u) * 140); object-fit: cover; border-radius: 50%; clip-path: circle(49%); }
+.cert-logo-emblem { height: calc(var(--u) * 150); width: calc(var(--u) * 150); }
+.cert-logo-ministry { width: calc(var(--u) * 148); object-fit: contain; mix-blend-mode: multiply; }
+.cert-org { position: absolute; left: calc(var(--u) * 80); right: calc(var(--u) * 80); font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif; font-weight: 700; font-size: calc(var(--u) * 25); letter-spacing: .04em; line-height: 1.2; color: #1a2332; text-transform: uppercase; }
+.cert-org-ministry { top: calc(var(--u) * 238); }
+.cert-org-institute { top: calc(var(--u) * 270); }
+.cert-sheet .cert-title { position: absolute; top: calc(var(--u) * 306); left: 0; right: 0; margin: 0; font-family: Georgia, 'Times New Roman', 'PT Serif', 'Liberation Serif', 'DejaVu Serif', serif; font-weight: 700; font-size: calc(var(--u) * 82); line-height: 1; letter-spacing: .08em; color: #0b1f4b; text-indent: .08em; }
+.cert-divider { position: absolute; top: calc(var(--u) * 396); left: 12.5%; right: 12.5%; height: calc(var(--u) * 40); }
+.cert-divider svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cert-divider .cert-filigree { left: 50%; width: calc(var(--u) * 200); transform: translateX(-50%); }
+.cert-body { position: absolute; top: calc(var(--u) * 448); bottom: calc(var(--u) * 222); left: calc(var(--u) * 130); right: calc(var(--u) * 130); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 14); }
+.cert-name { font-style: italic; font-weight: 700; font-size: calc(var(--u) * 58); line-height: 1.1; color: #1350a8; overflow-wrap: anywhere; }
+.cert-lead, .cert-text { font-style: italic; font-size: calc(var(--u) * 26); line-height: 1.35; color: #1f2937; max-width: calc(var(--u) * 1020); }
+.cert-course { font-style: italic; font-weight: 700; font-size: calc(var(--u) * 38); line-height: 1.2; color: #111827; overflow-wrap: anywhere; max-width: calc(var(--u) * 1080); }
+.cert-footer { position: absolute; left: calc(var(--u) * 100); right: calc(var(--u) * 100); bottom: calc(var(--u) * 78); height: calc(var(--u) * 136); display: grid; grid-template-columns: 1fr 1.25fr 1fr 1.3fr; align-items: center; font-size: calc(var(--u) * 24); line-height: 1.35; color: #1a2332; }
+.cert-director { text-align: left; }
+.cert-director p:first-child { font-weight: 700; }
+.cert-stamp { position: relative; height: 100%; }
+.cert-seal { position: absolute; left: calc(var(--u) * 10); top: 50%; width: calc(var(--u) * 140); height: calc(var(--u) * 140); transform: translateY(-50%) rotate(-8deg); opacity: .85; }
+.cert-signature { position: absolute; left: calc(var(--u) * 92); top: 50%; width: calc(var(--u) * 170); height: calc(var(--u) * 74); transform: translateY(-62%); opacity: .9; }
+.cert-dates { text-align: center; font-variant-numeric: tabular-nums; }
+.cert-reg { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--u) * 18); text-align: right; }
+.cert-reg p { white-space: nowrap; }
+.cert-qr { display: block; width: calc(var(--u) * 124); height: calc(var(--u) * 124); flex: none; background: #fff; padding: calc(var(--u) * 5); border: 1px solid #d9c79b; }
+.cert-qr svg { display: block; width: 100%; height: 100%; }
 
 .cert-sample-watermark {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  font-size: calc(var(--u) * 68);
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: rgba(167, 38, 66, 0.16);
+  color: rgba(167, 38, 66, 0.18);
   transform: rotate(-18deg);
   pointer-events: none;
 }
@@ -1717,8 +1659,7 @@ dialog.modal-dialog::backdrop { background: rgba(10, 24, 22, 0.55); }
   .two-col,
   .lesson-pager,
   .ext-next-step,
-  .course-project-callout,
-  .cert-footer {
+  .course-project-callout {
     grid-template-columns: 1fr;
   }
   .timeline-row { grid-template-columns: 1fr; }
@@ -1738,7 +1679,8 @@ dialog.modal-dialog::backdrop { background: rgba(10, 24, 22, 0.55); }
   body { background: #ffffff !important; color: #000000 !important; }
   .app-wrap { display: block !important; padding: 0 !important; }
   .card { border: 0 !important; box-shadow: none !important; }
-  .certificate { box-shadow: none !important; max-width: 100%; }
+  .certificate { box-shadow: none !important; max-width: 100%; width: 100%; }
+  .cert-sheet { box-shadow: none !important; }
 }
 
 .ais-quick-box {
