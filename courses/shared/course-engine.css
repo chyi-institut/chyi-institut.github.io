@@ -1735,3 +1735,198 @@ body.dark .seq-step { background: #1d2b28; }
 body.dark .seq-step.is-locked { background: #22302d; }
 body.dark .module.is-locked { background: #17211f; }
 @media (max-width: 480px) { .seq-step { width: 34px; height: 34px; font-size: 13px; } .seq-legend { display: none; } }
+
+/* Proctored diagnostic exam mode */
+.proctor-rules {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.proctor-cam-setup {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.proctor-cam-preview-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d1f36;
+}
+.proctor-cam-preview-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.proctor-cam-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+.proctor-stage {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.proctor-stage:fullscreen {
+  padding: 28px;
+  overflow-y: auto;
+  background: #f5f9fe;
+}
+.proctor-watermark {
+  position: absolute;
+  inset: -40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px 24px;
+  align-content: center;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.085;
+  transform: rotate(-22deg);
+  font-size: 13px;
+  font-weight: 800;
+  color: #0e2f53;
+  text-align: center;
+}
+.proctor-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.proctor-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.proctor-pill.ok {
+  background: #eaf8ef;
+  border-color: #9dd8b2;
+  color: #156334;
+}
+.proctor-pill.warn {
+  background: #fff5e5;
+  border-color: #f3c46b;
+  color: #8a5300;
+}
+.proctor-pill.bad {
+  background: #fdecec;
+  border-color: #f2a2a2;
+  color: #9b1c1c;
+}
+.proctor-exam-layout {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 16px;
+  align-items: start;
+}
+.proctor-pip-box {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid var(--primary);
+  background: #0d1f36;
+  aspect-ratio: 4 / 3;
+}
+.proctor-pip-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.proctor-pip-caption {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(180, 24, 24, 0.88);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.proctor-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 22, 38, 0.94);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.proctor-shield[hidden] {
+  display: none !important;
+}
+.proctor-shield-box {
+  max-width: 460px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px;
+  text-align: center;
+  border: 2px solid #d93838;
+}
+.proctor-shield-icon {
+  font-size: 2.2rem;
+  margin-bottom: 6px;
+}
+.proctor-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.proctor-log {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: #9b1c1c;
+}
+.quiz-choice.selected {
+  border-color: var(--primary);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 2px rgba(23, 94, 150, 0.16);
+}
+.cert-proctor-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #175e96;
+}
+@media (max-width: 680px) {
+  .proctor-cam-setup,
+  .proctor-exam-layout {
+    grid-template-columns: 1fr;
+  }
+}

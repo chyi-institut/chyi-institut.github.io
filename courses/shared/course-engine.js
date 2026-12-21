@@ -408,6 +408,9 @@
 
   function meetsTestThreshold(score, total) {
     if (!total || total <= 0) return false;
+    if (course.proctorExam && course.proctorExam.passPercent) {
+      return (score / total) * 100 >= course.proctorExam.passPercent;
+    }
     if (total <= 3) return score * 3 >= total * 2;
     return score * 5 >= total * 4;
   }
@@ -1574,6 +1577,7 @@
     }
 
     function renderWorkspace() {
+      if (global.CHYI_PROCTOR_EXAM) global.CHYI_PROCTOR_EXAM.stop();
       var session = getSession();
       if (!session) return;
 
@@ -2147,6 +2151,31 @@
 
     function renderModuleQuiz(container, mod, questions, prog, email) {
       var u = UI[lang];
+      if (course.proctorExam && course.proctorExam.enabled && global.CHYI_PROCTOR_EXAM) {
+        global.CHYI_PROCTOR_EXAM.mount({
+          container: container,
+          course: course,
+          mod: mod,
+          questions: questions,
+          prog: prog,
+          lang: lang,
+          session: loadSession(),
+          onComplete: function (res) {
+            prog.proctorResult = res;
+            prog.scores[mod.id] = { score: res.score, total: res.total, date: res.date };
+            if (res.passed && !prog.certDate) prog.certDate = res.date;
+            saveProgress(email, prog);
+            var seqBar = document.querySelector('.app-main > .seq-progress');
+            if (seqBar) seqBar.outerHTML = progressBarHtml(getProgress(email));
+            bindSeqSteps(getProgress(email), email);
+          },
+          onOpenCertificate: function () {
+            state.view = 'certificate';
+            renderWorkspace();
+          }
+        });
+        return;
+      }
       if (!state.quiz || state.quiz.modId !== mod.id) {
         state.quiz = { modId: mod.id, index: 0, answers: [], revealed: false, finished: false };
       }
@@ -2541,7 +2570,7 @@
         '</div>' +
         '<p class="cert-org cert-org-ministry">' + esc(u.ministry.toUpperCase()) + '</p>' +
         '<p class="cert-org cert-org-institute">' + esc(u.institute.toUpperCase()) + '</p>' +
-        '<h2 class="cert-title">' + esc(u.certTitle) + '</h2>' +
+        '<h2 class="cert-title">' + esc(opts.certHeading || u.certTitle) + '</h2>' + +
         '<div class="cert-divider" aria-hidden="true">' +
           '<svg viewBox="0 0 1000 40" preserveAspectRatio="none"><g fill="none" stroke="#c89b3c" stroke-linecap="round"><path d="M0 20H400M600 20H1000" stroke-width="2"/><path d="M0 26H380M620 26H1000" stroke-width=".8"/></g></svg>' +
           '<svg class="cert-filigree" viewBox="0 0 200 40"><g fill="none" stroke="#b4842c" stroke-width="2" stroke-linecap="round"><path d="M100 6 L112 20 L100 34 L88 20Z" fill="#c89b3c"/><path d="M88 20 C76 4 58 4 54 16 C51 26 62 30 68 23 C72 18 66 13 62 17"/><path d="M112 20 C124 4 142 4 146 16 C149 26 138 30 132 23 C128 18 134 13 138 17"/><path d="M88 20 C76 36 50 36 36 26 C26 19 14 20 4 20"/><path d="M112 20 C124 36 150 36 164 26 C174 19 186 20 196 20"/><circle cx="100" cy="20" r="3" fill="#fdfaf2"/></g></svg>' +
@@ -2550,7 +2579,8 @@
           '<p class="cert-name">' + esc(opts.name) + '</p>' +
           '<p class="cert-lead">' + esc(opts.org) + '</p>' +
           '<p class="cert-course">' + esc(progTitle) + '</p>' +
-          '<p class="cert-text">' + esc(u.certCompleted) + (opts.showModules ? ' (' + opts.avgPct + '%)' : '') + '</p>' +
+          '<p class="cert-text">' + esc(opts.customText || (u.certCompleted + (opts.showModules ? ' (' + opts.avgPct + '%)' : ''))) + '</p>' +
+          (opts.proctorNote ? '<p class="cert-proctor-note">' + esc(opts.proctorNote) + '</p>' : '') +
         '</div>' +
         '<div class="cert-footer">' +
           '<div class="cert-director"><p>' + esc(u.certSignerRole) + '</p><p>' + esc(course.meta[lang].signer) + '</p></div>' +
@@ -2583,6 +2613,45 @@
       var verifyLink = 'https://chyi-institut.github.io/verify.html?id=' + encodeURIComponent(certId);
       var maskedPin = maskPin(session.pin);
       var orgText = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
+
+      if (course.proctorExam && course.proctorExam.enabled && prog.proctorResult) {
+        var pr = prog.proctorResult;
+        var sprHeading = pr.passed ? u.certTitle : (lang === 'ru' ? 'СПРАВКА' : 'МААЛЫМКАТ');
+        var sprText = pr.passed
+          ? (lang === 'ru'
+              ? 'Набрал(а) ' + pr.pct + '% (' + pr.score + '/' + pr.total + ') — ' + pr.statusText
+              : pr.pct + '% (' + pr.score + '/' + pr.total + ') балл топтоду — ' + pr.statusText)
+          : (lang === 'ru'
+              ? 'Результат: ' + pr.pct + '% (' + pr.score + '/' + pr.total + '). ' + pr.statusText
+              : 'Жыйынтык: ' + pr.pct + '% (' + pr.score + '/' + pr.total + '). ' + pr.statusText);
+        var proctorLine = (lang === 'ru'
+          ? 'Прокторинг: Камера + Экран · Нарушений: ' + pr.violations
+          : 'Прокторинг: Камера + Экран көзөмөлү · Бузуулар: ' + pr.violations);
+        main.innerHTML =
+          '<div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
+            '<button type="button" class="btn" id="printCertBtn">' + esc(u.certPrint) + '</button>' +
+            '<button type="button" class="btn secondary" id="copyCertIdBtn">' + esc(u.copyId) + ': ' + esc(certId) + '</button>' +
+            '<a class="btn secondary" href="https://chyi-institut.github.io/cabinet.html?lang=' + lang + '">' + esc(lang === 'ky' ? 'Менин курстарым (QR)' : 'Мои курсы (QR)') + ' →</a>' +
+          '</div>' +
+          buildCertSheetHtml({
+            sample: !pr.passed,
+            certHeading: sprHeading,
+            customText: sprText,
+            proctorNote: proctorLine,
+            name: session.name,
+            org: orgText,
+            date: pr.date || new Date().toISOString().slice(0, 10),
+            certId: certId,
+            verifyLink: verifyLink,
+            showModules: false
+          });
+        document.getElementById('printCertBtn').addEventListener('click', function () { global.print(); });
+        document.getElementById('copyCertIdBtn').addEventListener('click', function (ev) {
+          if (navigator.clipboard) navigator.clipboard.writeText(certId);
+          ev.target.textContent = u.copied;
+        });
+        return;
+      }
 
       if (doneCnt < totalMods) {
         main.innerHTML =
