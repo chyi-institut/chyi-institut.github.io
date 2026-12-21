@@ -2083,7 +2083,7 @@
         '<article class="card course-lesson-quiz" id="stepQuizSec">' +
           '<div class="card-kicker">' + esc(u.step3Kicker) + '</div>' +
           '<h2 style="margin:4px 0 6px">' + esc(u.jumpQuiz) + '</h2>' +
-          '<p style="margin:0 0 12px;color:var(--muted)">' + esc(u.quizRule) + '</p>' +
+          '<p style="margin:0 0 12px;color:var(--muted)">' + esc((course.proctorExam && course.proctorExam.enabled) ? (lang === 'ru' ? 'Проходной порог: не менее ' + (course.proctorExam.passPercent || 51) + '%.' : 'Өтүү чеги: кеминде ' + (course.proctorExam.passPercent || 51) + '%.') : u.quizRule) + '</p>' +
           '<div id="lessonQuizMount"></div>' +
         '</article>' +
         '<div class="lesson-pager">' +

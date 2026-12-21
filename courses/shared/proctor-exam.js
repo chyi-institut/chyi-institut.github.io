@@ -65,7 +65,7 @@
           : 'Прокторинг эрежеси бузулгандыктан тест токтотулду — курска катыша албайсыз.'
       };
     }
-    var passPct = (cfg && cfg.passPercent) || 50;
+    var passPct = (cfg && cfg.passPercent) || 51;
     var tiers = (cfg && cfg.levels && cfg.levels[lang]) || [];
     for (var i = 0; i < tiers.length; i++) {
       if (pct >= tiers[i].min) {
@@ -81,7 +81,7 @@
       levelLabel: pct >= passPct ? (lang === 'ru' ? 'Допущен(а)' : 'Өттү') : (lang === 'ru' ? 'Ниже порога' : 'Босогодон төмөн'),
       statusText: pct >= passPct
         ? (lang === 'ru' ? 'Порог пройден — вы можете участвовать в курсе.' : 'Босого баллдан өттүңүз — курска катыша аласыз.')
-        : (lang === 'ru' ? 'Балл ниже 50% — участие в курсе недоступно.' : '50%дан төмөн балл — курска катыша албайсыз.')
+        : (lang === 'ru' ? 'Балл ниже ' + passPct + '% — участие в курсе недоступно.' : passPct + '%дан төмөн балл — курска катыша албайсыз.')
     };
   }
 
@@ -92,16 +92,16 @@
         title: 'Онлайн-тест с веб-камерой и защитой экрана',
         rulesTitle: 'Правила экзамена:',
         rules: [
-          'Веб-камера обязательна: AI отслеживает наличие лица, повороты головы (в сторону/назад), второго человека и появление телефона перед камерой.',
+          'Веб-камера обязательна: система отслеживает наличие лица, повороты головы (в сторону/назад), второго человека и появление телефона перед камерой.',
           'Тест проходит в полноэкранном режиме: переключение вкладок/окон и выход из полного экрана фиксируются как нарушение.',
           'Клавиши скриншота (PrintScreen, Win+Shift+S), копирование и печать блокируются; на экран наносится водяной знак с вашим именем и ПИН.',
           'Ограничение по времени: {min} мин. Проходной порог: {pass}%. После {maxV} нарушений тест автоматически прекращается.'
         ],
-        btnEnableCam: '1. Включить камеру и AI-проверку',
+        btnEnableCam: '1. Включить камеру',
         btnStartExam: '2. Начать тест в полном экране →',
-        camChecking: 'Подключение камеры и загрузка AI-моделей...',
-        camReady: 'Камера активна · AI-контроль готов',
-        camOnlyReady: 'Камера активна · Базовый контроль экрана (AI-модель недоступна)',
+        camChecking: 'Подключение камеры...',
+        camReady: 'Камера активна · Контроль готов',
+        camOnlyReady: 'Камера активна · Базовый контроль экрана готов',
         camError: 'Не удалось включить веб-камеру. Разрешите доступ к камере в браузере и попробуйте снова.',
         faceOk: 'Лицо в кадре',
         faceMissing: 'Лицо не видно!',
@@ -135,16 +135,16 @@
       title: 'Веб-камера жана экран коргоосу бар онлайн-тест',
       rulesTitle: 'Сыноо тартиби:',
       rules: [
-        'Веб-камера милдеттүү: AI жүздүн бар-жогун, башты четке/артка бурууну, экинчи адамды жана камерага телефон көрүнгөнүн көзөмөлдөйт.',
+        'Веб-камера милдеттүү: система жүздүн бар-жогун, башты четке/артка бурууну, экинчи адамды жана камерага телефон көрүнгөнүн көзөмөлдөйт.',
         'Тест толук экран (Fullscreen) режиминде өтөт: башка вкладкага/терезеге өтүү жана толук экрандан чыгуу эреже бузуу болуп саналат.',
         'Скриншот (PrintScreen, Win+Shift+S), көчүрүү жана басып чыгаруу бөгөттөлөт; суроонун үстүнө аты-жөнүңүз жана ПИН жазылган суу белгиси коюлат.',
         'Убакыт чеги: {min} мүнөт. Өтүү босогосу: {pass}%. {maxV} жолу эреже бузулса тест автоматтык түрдө токтотулат.'
       ],
-      btnEnableCam: '1. Камераны жана AI-көзөмөлдү күйгүзүү',
+      btnEnableCam: '1. Камераны иштетүү',
       btnStartExam: '2. Толук экранда тестти баштоо →',
-      camChecking: 'Камера күйгүзүлүп, AI-моделдер жүктөлүүдө...',
-      camReady: 'Камера күйүк · AI-көзөмөл даяр',
-      camOnlyReady: 'Камера күйүк · Экран көзөмөлү даяр (AI-модель жүктөлгөн жок)',
+      camChecking: 'Камера иштетилүүдө...',
+      camReady: 'Камера иштеди · Көзөмөл даяр',
+      camOnlyReady: 'Камера иштеди · Экран көзөмөлү даяр',
       camError: 'Веб-камерага уруксат берилген жок же камера табылбады. Браузерден камерага уруксат берип, кайра басыңыз.',
       faceOk: 'Жүзүңүз көрүнүп турат',
       faceMissing: 'Жүзүңүз көрүнбөй калды!',
@@ -264,7 +264,7 @@
     var t = getText(lang);
     var maxViolations = cfg.maxViolations || 3;
     var timeLimitSec = cfg.timeLimitSec || 300;
-    var passPercent = cfg.passPercent || 50;
+    var passPercent = cfg.passPercent || 51;
 
     function buildSpravkaHtml(res) {
       var title = lang === 'ru' ? 'СПРАВКА О РЕЗУЛЬТАТАХ ТЕСТИРОВАНИЯ' : 'ТЕСТИРЛӨӨ ЖЫЙЫНТЫГЫ БОЮНЧА МААЛЫМКАТ (СПРАВКА)';
@@ -274,7 +274,7 @@
       var teacherName = session.name || (lang === 'ru' ? 'Слушатель' : 'Угуучу');
       var teacherMeta = [session.school || '', session.pin ? ('ПИН: ' + session.pin) : ''].filter(Boolean).join(' · ');
       var decisionText = res.passed
-        ? (lang === 'ru' ? 'ДОПУЩЕН(А) К КУРСУ (50%+ пройдено)' : 'КУРСКА КАТЫШУУГА УРУКСАТ БЕРИЛДИ (50%+ өтүлдү)')
+        ? (lang === 'ru' ? 'ДОПУЩЕН(А) К КУРСУ (' + passPercent + '%+ пройдено)' : 'КУРСКА КАТЫШУУГА УРУКСАТ БЕРИЛДИ (' + passPercent + '%+ өтүлдү)')
         : (lang === 'ru' ? 'НЕ ДОПУЩЕН(А) К КУРСУ' : 'КУРСКА КАТЫШУУГА УРУКСАТ БЕРИЛГЕН ЖОК');
 
       return '<div class="proctor-spravka" id="proctorSpravkaBox">' +
@@ -289,7 +289,7 @@
           '<div><span>' + esc(lang === 'ru' ? 'Направление:' : 'Багыты:') + '</span> <strong>' + esc(courseTitle) + '</strong></div>' +
           '<div><span>' + esc(lang === 'ru' ? 'Балл:' : 'Балл:') + '</span> <strong>' + esc(res.pct + '% (' + res.score + ' / ' + res.total + ')') + '</strong></div>' +
           '<div><span>' + esc(t.levelLabel) + ':</span> <strong>' + esc(res.levelLabel) + '</strong></div>' +
-          '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc((res.cameraActive ? 'Камера + AI + Экран' : 'Экран') + ' · ' + t.violationsLabel + ': ' + res.violations + '/' + maxViolations) + '</strong></div>' +
+          '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc((res.cameraActive ? 'Камера + Экран' : 'Экран') + ' · ' + t.violationsLabel + ': ' + res.violations + '/' + maxViolations) + '</strong></div>' +
         '</div>' +
         '<div class="proctor-spravka-decision ' + (res.passed ? 'ok' : 'bad') + '">' + esc(decisionText) + '</div>' +
         '<div class="proctor-spravka-foot">' +
@@ -317,7 +317,7 @@
           '<div class="proctor-meta-grid">' +
             '<div><span>' + esc(t.levelLabel) + ':</span> <strong>' + esc(res.levelLabel) + '</strong></div>' +
             '<div><span>' + esc(t.violationsLabel) + ':</span> <strong>' + esc(res.violations + ' / ' + maxViolations) + '</strong></div>' +
-            '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc(res.cameraActive ? (res.aiActive ? 'Камера + AI + Экран' : 'Камера + Экран') : 'Экран') + '</strong></div>' +
+            '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc(res.cameraActive ? 'Камера + Экран' : 'Экран') + '</strong></div>' +
           '</div>' +
           logHtml +
           buildSpravkaHtml(res) +
@@ -447,7 +447,7 @@
             '<div class="proctor-pip-col">' +
               '<div class="proctor-pip-box">' +
                 '<video id="proctorLiveVideo" autoplay muted playsinline></video>' +
-                '<div class="proctor-pip-caption">LIVE · AI</div>' +
+                '<div class="proctor-pip-caption">LIVE · КАМЕРА</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
