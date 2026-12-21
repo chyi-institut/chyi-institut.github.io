@@ -211,7 +211,7 @@
       var objectDetector = await vision.ObjectDetector.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: OBJECT_MODEL_URL, delegate: 'CPU' },
         runningMode: 'VIDEO',
-        scoreThreshold: 0.42,
+        scoreThreshold: 0.62,
         categoryAllowlist: ['cell phone']
       }).catch(function () { return null; });
       if (onStatus) onStatus(true);
@@ -236,14 +236,14 @@
     var eyeSpan = maxX - minX;
     if (eyeSpan > 0.04) {
       var yawRatio = (nose.x - minX) / eyeSpan;
-      if (yawRatio < 0.20 || yawRatio > 0.80) {
+      if (yawRatio < 0.12 || yawRatio > 0.88) {
         return { ok: false, reason: 'headTurn' };
       }
     }
     var faceHeight = Math.abs(chin.y - forehead.y);
     if (faceHeight > 0.06) {
       var pitchRatio = (nose.y - Math.min(forehead.y, chin.y)) / faceHeight;
-      if (pitchRatio < 0.28 || pitchRatio > 0.80) {
+      if (pitchRatio < 0.18 || pitchRatio > 0.88) {
         return { ok: false, reason: 'headTurn' };
       }
     }
@@ -425,9 +425,11 @@
       var violations = 0;
       var violationLog = [];
       var shieldActive = false;
-      var graceUntil = Date.now() + 2500;
+      var graceUntil = Date.now() + 3000;
       var missingFaceStreak = 0;
       var headTurnStreak = 0;
+      var phoneStreak = 0;
+      var multiFaceStreak = 0;
       var lastTs = -1;
 
       var watermarkLabel = [session.name || 'Мугалим', session.pin ? ('ПИН: ' + session.pin) : '', new Date().toISOString().slice(0, 10)].filter(Boolean).join(' · ');
@@ -529,7 +531,11 @@
 
       document.getElementById('proctorShieldBtn').addEventListener('click', function () {
         shieldActive = false;
-        graceUntil = Date.now() + 2000;
+        graceUntil = Date.now() + 2500;
+        missingFaceStreak = 0;
+        headTurnStreak = 0;
+        phoneStreak = 0;
+        multiFaceStreak = 0;
         var shieldEl = document.getElementById('proctorShield');
         if (shieldEl) shieldEl.hidden = true;
         if (!document.fullscreenElement && stageEl.requestFullscreen) {
@@ -541,7 +547,9 @@
         if (document.hidden) triggerViolation(t.reasonTab);
       });
       bind(global, 'blur', function () {
-        triggerViolation(t.reasonTab);
+        setTimeout(function () {
+          if (activeSession && !document.hasFocus()) triggerViolation(t.reasonTab);
+        }, 250);
       });
       bind(document, 'fullscreenchange', function () {
         if (!document.fullscreenElement && activeSession && !shieldActive) {
@@ -589,16 +597,27 @@
           if (models.objectDetector) {
             var objRes = models.objectDetector.detectForVideo(liveVideo, now);
             var detections = (objRes && objRes.detections) || [];
+            var foundPhone = false;
             for (var d = 0; d < detections.length; d++) {
               var cats = detections[d].categories || [];
               for (var c = 0; c < cats.length; c++) {
-                if (cats[c].categoryName === 'cell phone' && cats[c].score >= 0.42) {
-                  if (aiPill) { aiPill.className = 'proctor-pill bad'; aiPill.textContent = '📱 ' + t.phoneSeen; }
-                  triggerViolation(t.reasonPhone);
-                  return;
+                if (cats[c].categoryName === 'cell phone' && cats[c].score >= 0.62) {
+                  foundPhone = true;
+                  break;
                 }
               }
+              if (foundPhone) break;
             }
+            if (foundPhone) {
+              phoneStreak++;
+              if (aiPill) { aiPill.className = 'proctor-pill bad'; aiPill.textContent = '📱 ' + t.phoneSeen; }
+              if (phoneStreak >= 2) {
+                phoneStreak = 0;
+                triggerViolation(t.reasonPhone);
+              }
+              return;
+            }
+            phoneStreak = 0;
           }
 
           if (models.faceLandmarker) {
@@ -607,7 +626,7 @@
             if (faces.length === 0) {
               missingFaceStreak++;
               if (aiPill) { aiPill.className = 'proctor-pill warn'; aiPill.textContent = '📷 ' + t.faceMissing; }
-              if (missingFaceStreak >= 2) {
+              if (missingFaceStreak >= 5) {
                 missingFaceStreak = 0;
                 triggerViolation(t.reasonFaceMissing);
               }
@@ -615,15 +634,20 @@
             }
             missingFaceStreak = 0;
             if (faces.length > 1) {
+              multiFaceStreak++;
               if (aiPill) { aiPill.className = 'proctor-pill bad'; aiPill.textContent = '👥 ' + t.faceMulti; }
-              triggerViolation(t.reasonFaceMulti);
+              if (multiFaceStreak >= 2) {
+                multiFaceStreak = 0;
+                triggerViolation(t.reasonFaceMulti);
+              }
               return;
             }
+            multiFaceStreak = 0;
             var pose = analyzeHeadPose(faces[0]);
             if (!pose.ok) {
               headTurnStreak++;
               if (aiPill) { aiPill.className = 'proctor-pill warn'; aiPill.textContent = '👀 ' + t.headTurned; }
-              if (headTurnStreak >= 2) {
+              if (headTurnStreak >= 4) {
                 headTurnStreak = 0;
                 triggerViolation(t.reasonHeadTurn);
               }
