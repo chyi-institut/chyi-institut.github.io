@@ -408,8 +408,9 @@
 
   function meetsTestThreshold(score, total) {
     if (!total || total <= 0) return false;
-    if (course.proctorExam && course.proctorExam.passPercent) {
-      return (score / total) * 100 >= course.proctorExam.passPercent;
+    var activeCourse = global.CHYI_COURSE_DATA;
+    if (activeCourse && activeCourse.proctorExam && activeCourse.proctorExam.passPercent) {
+      return (score / total) * 100 >= activeCourse.proctorExam.passPercent;
     }
     if (total <= 3) return score * 3 >= total * 2;
     return score * 5 >= total * 4;
