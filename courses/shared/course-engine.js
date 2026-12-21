@@ -2571,7 +2571,7 @@
         '</div>' +
         '<p class="cert-org cert-org-ministry">' + esc(u.ministry.toUpperCase()) + '</p>' +
         '<p class="cert-org cert-org-institute">' + esc(u.institute.toUpperCase()) + '</p>' +
-        '<h2 class="cert-title">' + esc(opts.certHeading || u.certTitle) + '</h2>' + +
+        '<h2 class="cert-title">' + esc(opts.certHeading || u.certTitle) + '</h2>' +
         '<div class="cert-divider" aria-hidden="true">' +
           '<svg viewBox="0 0 1000 40" preserveAspectRatio="none"><g fill="none" stroke="#c89b3c" stroke-linecap="round"><path d="M0 20H400M600 20H1000" stroke-width="2"/><path d="M0 26H380M620 26H1000" stroke-width=".8"/></g></svg>' +
           '<svg class="cert-filigree" viewBox="0 0 200 40"><g fill="none" stroke="#b4842c" stroke-width="2" stroke-linecap="round"><path d="M100 6 L112 20 L100 34 L88 20Z" fill="#c89b3c"/><path d="M88 20 C76 4 58 4 54 16 C51 26 62 30 68 23 C72 18 66 13 62 17"/><path d="M112 20 C124 4 142 4 146 16 C149 26 138 30 132 23 C128 18 134 13 138 17"/><path d="M88 20 C76 36 50 36 36 26 C26 19 14 20 4 20"/><path d="M112 20 C124 36 150 36 164 26 C174 19 186 20 196 20"/><circle cx="100" cy="20" r="3" fill="#fdfaf2"/></g></svg>' +

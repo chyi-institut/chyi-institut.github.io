@@ -1919,8 +1919,8 @@ body.dark .module.is-locked { background: #17211f; }
   box-shadow: 0 0 0 2px rgba(23, 94, 150, 0.16);
 }
 .cert-proctor-note {
-  margin: 6px 0 0;
-  font-size: 12px;
+  margin: calc(var(--u) * 4) 0 0;
+  font-size: calc(var(--u) * 20);
   font-weight: 700;
   color: #175e96;
 }
