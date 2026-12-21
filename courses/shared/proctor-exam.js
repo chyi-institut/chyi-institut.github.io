@@ -266,6 +266,39 @@
     var timeLimitSec = cfg.timeLimitSec || 300;
     var passPercent = cfg.passPercent || 50;
 
+    function buildSpravkaHtml(res) {
+      var title = lang === 'ru' ? 'СПРАВКА О РЕЗУЛЬТАТАХ ТЕСТИРОВАНИЯ' : 'ТЕСТИРЛӨӨ ЖЫЙЫНТЫГЫ БОЮНЧА МААЛЫМКАТ (СПРАВКА)';
+      var ministry = lang === 'ru' ? 'МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ КЫРГЫЗСКОЙ РЕСПУБЛИКИ' : 'КЫРГЫЗ РЕСПУБЛИКАСЫНЫН АГАРТУУ МИНИСТРЛИГИ';
+      var institute = lang === 'ru' ? 'ЧУЙСКИЙ ОБЛАСТНОЙ ИНСТИТУТ ОБРАЗОВАНИЯ' : 'ЧҮЙ ОБЛУСТУК БИЛИМ БЕРҮҮ ИНСТИТУТУ';
+      var courseTitle = (course.meta && course.meta[lang] && course.meta[lang].heroTitle) || '12 жылдык окуу (Тест)';
+      var teacherName = session.name || (lang === 'ru' ? 'Слушатель' : 'Угуучу');
+      var teacherMeta = [session.school || '', session.pin ? ('ПИН: ' + session.pin) : ''].filter(Boolean).join(' · ');
+      var decisionText = res.passed
+        ? (lang === 'ru' ? 'ДОПУЩЕН(А) К КУРСУ (50%+ пройдено)' : 'КУРСКА КАТЫШУУГА УРУКСАТ БЕРИЛДИ (50%+ өтүлдү)')
+        : (lang === 'ru' ? 'НЕ ДОПУЩЕН(А) К КУРСУ' : 'КУРСКА КАТЫШУУГА УРУКСАТ БЕРИЛГЕН ЖОК');
+
+      return '<div class="proctor-spravka" id="proctorSpravkaBox">' +
+        '<div class="proctor-spravka-head">' +
+          '<img src="../institute-logo.jpg?v=067db548" alt="" width="48" height="48">' +
+          '<div><div class="proctor-spravka-min">' + esc(ministry) + '</div><div class="proctor-spravka-inst">' + esc(institute) + '</div></div>' +
+        '</div>' +
+        '<h4 class="proctor-spravka-title">' + esc(title) + '</h4>' +
+        '<div class="proctor-spravka-rows">' +
+          '<div><span>' + esc(lang === 'ru' ? 'ФИО:' : 'Аты-жөнү:') + '</span> <strong>' + esc(teacherName) + '</strong></div>' +
+          (teacherMeta ? '<div><span>' + esc(lang === 'ru' ? 'Организация / ПИН:' : 'Мекеме / ПИН:') + '</span> <strong>' + esc(teacherMeta) + '</strong></div>' : '') +
+          '<div><span>' + esc(lang === 'ru' ? 'Направление:' : 'Багыты:') + '</span> <strong>' + esc(courseTitle) + '</strong></div>' +
+          '<div><span>' + esc(lang === 'ru' ? 'Балл:' : 'Балл:') + '</span> <strong>' + esc(res.pct + '% (' + res.score + ' / ' + res.total + ')') + '</strong></div>' +
+          '<div><span>' + esc(t.levelLabel) + ':</span> <strong>' + esc(res.levelLabel) + '</strong></div>' +
+          '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc((res.cameraActive ? 'Камера + AI + Экран' : 'Экран') + ' · ' + t.violationsLabel + ': ' + res.violations + '/' + maxViolations) + '</strong></div>' +
+        '</div>' +
+        '<div class="proctor-spravka-decision ' + (res.passed ? 'ok' : 'bad') + '">' + esc(decisionText) + '</div>' +
+        '<div class="proctor-spravka-foot">' +
+          '<div><div>' + esc(lang === 'ru' ? 'Директор ЧОИО' : 'ЧОББИ директору') + ': <strong>Султанов Р. К.</strong></div><div>' + esc(lang === 'ru' ? 'Дата:' : 'Датасы:') + ' ' + esc(res.date || new Date().toISOString().slice(0, 10)) + '</div></div>' +
+          '<button type="button" class="btn secondary smallbtn no-print" id="printSpravkaBtn">' + esc(lang === 'ru' ? 'Распечатать справку' : 'Справканы басып чыгаруу') + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+
     function renderResult(res) {
       stopActiveSession();
       var badgeCls = res.passed ? 'ok' : 'bad';
@@ -287,15 +320,23 @@
             '<div><span>' + esc(t.proctorSummary) + ':</span> <strong>' + esc(res.cameraActive ? (res.aiActive ? 'Камера + AI + Экран' : 'Камера + Экран') : 'Экран') + '</strong></div>' +
           '</div>' +
           logHtml +
+          buildSpravkaHtml(res) +
           '<div style="margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap">' +
-            '<button type="button" class="btn gold smallbtn" id="openProctorCertBtn">' + esc(t.openCertBtn) + '</button>' +
+            (res.passed ? '<button type="button" class="btn gold smallbtn" id="openProctorCertBtn">' + esc(lang === 'ru' ? 'Открыть сертификат →' : 'Сертификатты көрүү →') + '</button>' : '') +
             '<button type="button" class="btn secondary smallbtn" id="retryProctorBtn">' + esc(t.retryBtn) + '</button>' +
           '</div>' +
         '</div>';
 
-      document.getElementById('openProctorCertBtn').addEventListener('click', function () {
-        if (opts.onOpenCertificate) opts.onOpenCertificate();
-      });
+      var certBtn = document.getElementById('openProctorCertBtn');
+      if (certBtn) {
+        certBtn.addEventListener('click', function () {
+          if (opts.onOpenCertificate) opts.onOpenCertificate();
+        });
+      }
+      var printSprBtn = document.getElementById('printSpravkaBtn');
+      if (printSprBtn) {
+        printSprBtn.addEventListener('click', function () { global.print(); });
+      }
       document.getElementById('retryProctorBtn').addEventListener('click', function () {
         renderGate();
       });
