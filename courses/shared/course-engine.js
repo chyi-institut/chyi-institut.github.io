@@ -2160,7 +2160,7 @@
           questions: questions,
           prog: prog,
           lang: lang,
-          session: loadSession(),
+          session: getSession(),
           onComplete: function (res) {
             prog.proctorResult = res;
             prog.scores[mod.id] = { score: res.score, total: res.total, date: res.date };
