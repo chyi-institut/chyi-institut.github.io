@@ -1,4 +1,4 @@
-/* ЧОББИ · 4-аялдамалуу жандуу сабак (Бай редакциялык дизайн) */
+/* ЧОББИ · Эркин окуу студиясы (Түз, жөнөкөй жана түшүнүктүү агым) */
 (function () {
   'use strict';
 
@@ -6,57 +6,15 @@
   if (!COURSE || !Array.isArray(COURSE.modules)) return;
 
   const STORAGE_KEY = 'chyi_pilot_inclusion_v1';
-  const STOPS = ['core', 'slides', 'case', 'check'];
-
-  // Distinct jewel-tone palette & crisp inline SVG icon per module
-  const MODULE_THEMES = [
-    {
-      accent: '#147A5E',
-      soft: '#E6F5F0',
-      grad: 'linear-gradient(90deg, #0F6B52, #28A682)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
-    },
-    {
-      accent: '#0E7490',
-      soft: '#E6F5F9',
-      grad: 'linear-gradient(90deg, #0E7490, #22B8CF)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
-    },
-    {
-      accent: '#2B548A',
-      soft: '#EAF1FA',
-      grad: 'linear-gradient(90deg, #2B548A, #4B83C3)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>'
-    },
-    {
-      accent: '#B97816',
-      soft: '#FBF3E1',
-      grad: 'linear-gradient(90deg, #B97816, #E5A93B)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>'
-    },
-    {
-      accent: '#C44D29',
-      soft: '#FCEEE9',
-      grad: 'linear-gradient(90deg, #C44D29, #E57A54)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
-    },
-    {
-      accent: '#6B3FA0',
-      soft: '#F2ECFA',
-      grad: 'linear-gradient(90deg, #6B3FA0, #9B6BD1)',
-      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>'
-    }
-  ];
 
   function defaultState() {
     return {
       activeModule: 0,
-      activeStop: 'core',
       slideIdx: {},
       caseChoice: {},
       quizAnswers: {},
       notes: {},
-      visitedStops: {},
+      visitedMods: {},
       externalDecks: {},
       certProfile: { name: '', school: '' }
     };
@@ -94,230 +52,82 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
   }
 
-  function markStopVisited(modId, stop) {
-    if (!state.visitedStops[modId]) state.visitedStops[modId] = {};
-    state.visitedStops[modId][stop] = true;
-    saveState();
+  function isModuleDone(mod) {
+    const ans = state.quizAnswers[mod.id] || {};
+    return Object.keys(ans).length >= mod.miniQuiz.length;
   }
 
-  function isStopDone(mod, stop) {
-    const id = mod.id;
-    if (stop === 'core') return !!(state.visitedStops[id] && state.visitedStops[id].core);
-    if (stop === 'slides') {
-      const idx = state.slideIdx[id] || 0;
-      return !!(state.visitedStops[id] && state.visitedStops[id].slides && idx >= Math.min(1, mod.slides.length - 1));
-    }
-    if (stop === 'case') return Boolean(state.caseChoice[id]);
-    if (stop === 'check') {
-      const ans = state.quizAnswers[id] || {};
-      return Object.keys(ans).length >= mod.miniQuiz.length;
-    }
-    return false;
-  }
-
-  function moduleDoneStops(mod) {
-    return STOPS.filter(s => isStopDone(mod, s)).length;
-  }
-
-  function isModuleComplete(mod) {
-    return moduleDoneStops(mod) >= 3 && isStopDone(mod, 'check');
+  function moduleProgressFraction(mod) {
+    let pts = 0;
+    if (state.visitedMods[mod.id]) pts += 0.25;
+    if ((state.slideIdx[mod.id] || 0) > 0) pts += 0.25;
+    if (state.caseChoice[mod.id]) pts += 0.25;
+    const ans = state.quizAnswers[mod.id] || {};
+    if (Object.keys(ans).length >= mod.miniQuiz.length) pts += 0.25;
+    return pts;
   }
 
   function updateProgressUI() {
-    let completedModules = 0;
-    let totalStopsDone = 0;
-    let anySlidesDone = false;
-    let anyCaseDone = false;
-    const totalStops = COURSE.modules.length * STOPS.length;
-
+    let doneCount = 0;
+    let totalFrac = 0;
     COURSE.modules.forEach(m => {
-      totalStopsDone += moduleDoneStops(m);
-      if (isModuleComplete(m)) completedModules++;
-      if (isStopDone(m, 'slides')) anySlidesDone = true;
-      if (isStopDone(m, 'case')) anyCaseDone = true;
+      if (isModuleDone(m)) doneCount++;
+      totalFrac += moduleProgressFraction(m);
     });
-
-    const pct = Math.round((totalStopsDone / totalStops) * 100);
-    const bar = document.getElementById('journey-bar-fill');
-    const pctEl = document.getElementById('journey-pct');
-    const overallText = document.getElementById('overall-progress-text');
-    const ringFill = document.getElementById('hero-ring-fill');
-    const ringPct = document.getElementById('hero-ring-pct');
-
-    if (bar) bar.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
-    if (overallText) overallText.textContent = completedModules + ' / ' + COURSE.modules.length + ' сабак бүттү';
-    if (ringPct) ringPct.textContent = pct + '%';
-    if (ringFill) {
-      const circ = 182.2;
-      ringFill.style.strokeDashoffset = String(circ - (circ * pct) / 100);
-    }
-
-    const startBtn = document.getElementById('btn-start-now');
-    if (startBtn) {
-      startBtn.textContent = totalStopsDone > 1 ? 'Окууну улантуу →' : '1-сабактан баштоо →';
-    }
-
-    renderBadges(totalStopsDone >= 1, anySlidesDone, anyCaseDone, completedModules === COURSE.modules.length);
+    const pct = Math.round((totalFrac / COURSE.modules.length) * 100);
+    const topTxt = document.getElementById('overall-progress-text');
+    const mapPct = document.getElementById('map-pct');
+    const mapFill = document.getElementById('map-prog-fill');
+    if (topTxt) topTxt.textContent = doneCount + ' / ' + COURSE.modules.length + ' сабак бүттү';
+    if (mapPct) mapPct.textContent = pct + '%';
+    if (mapFill) mapFill.style.width = pct + '%';
   }
 
-  function renderBadges(step1, slidesOk, caseOk, allDone) {
-    const strip = document.getElementById('badges-strip');
-    if (!strip) return;
-    const badges = [
-      { earned: step1, ico: '✦', title: 'Алгачкы кадам', sub: 'Окууну баштадыңыз' },
-      { earned: slidesOk, ico: '❖', title: 'Слайд устаты', sub: 'Презентацияны барактадыңыз' },
-      { earned: caseOk, ico: '★', title: 'Кейс чебери', sub: 'Мектеп окуясын талдадыңыз' },
-      { earned: allDone, ico: '♛', title: 'Курс бүтүрүүчүсү', sub: 'Бардык 6 сабак аяктады' }
-    ];
-    strip.innerHTML = badges.map(b =>
-      '<div class="badge-tile' + (b.earned ? ' is-earned' : '') + '">' +
-        '<span class="badge-ico" aria-hidden="true">' + b.ico + '</span>' +
-        '<div><strong>' + esc(b.title) + '</strong><span>' + esc(b.sub) + '</span></div>' +
-      '</div>'
-    ).join('');
-  }
+  function renderCourseMap() {
+    const list = document.getElementById('map-list');
+    if (!list) return;
 
-  function renderHeroAndFooter() {
-    const titleEl = document.getElementById('hero-title');
-    const leadEl = document.getElementById('hero-lead');
-    const legalEl = document.getElementById('footer-legal');
-    if (titleEl) titleEl.textContent = COURSE.subjectTitle;
-    if (leadEl) leadEl.textContent = COURSE.subjectLead;
-    if (legalEl) legalEl.textContent = COURSE.legalBasis;
-  }
-
-  function renderJourneyRail() {
-    const rail = document.getElementById('journey-rail');
-    if (!rail) return;
-
-    rail.innerHTML = COURSE.modules.map((m, idx) => {
-      const t = MODULE_THEMES[idx % MODULE_THEMES.length];
+    list.innerHTML = COURSE.modules.map((m, idx) => {
       const active = idx === state.activeModule;
-      const doneCount = moduleDoneStops(m);
-      const complete = isModuleComplete(m);
-      const miniPct = Math.round((doneCount / STOPS.length) * 100);
-      const statusLabel = complete ? '✓ Бүттү' : (doneCount > 0 ? doneCount + '/4' : 'Ачык');
-      return '<button type="button" role="tab" aria-selected="' + active + '" class="journey-chip' + (active ? ' is-active' : '') + '" data-mod-idx="' + idx + '" style="--m-accent:' + t.accent + ';--m-soft:' + t.soft + ';--m-grad:' + t.grad + '">' +
-        '<div class="jc-top">' +
-          '<span class="jc-icon-badge" aria-hidden="true">' + t.icon + '</span>' +
-          '<span class="jc-roman">' + esc(m.roman) + '</span>' +
-        '</div>' +
-        '<div class="jc-title">' + esc(m.shortTitle) + '</div>' +
-        '<div class="jc-bottom">' +
-          '<div class="jc-meta-row"><span>' + esc(m.minutes) + ' мүн</span><span class="jc-status">' + esc(statusLabel) + '</span></div>' +
-          '<div class="jc-mini-track"><div class="jc-mini-fill" style="width:' + miniPct + '%"></div></div>' +
-        '</div>' +
-      '</button>';
+      const done = isModuleDone(m);
+      const badge = done ? '✓' : esc(m.roman);
+      const anchors = active
+        ? '<div class="map-anchors">' +
+            '<a class="map-anchor" href="#sec-core">1. Кыска маңызы</a>' +
+            '<a class="map-anchor" href="#sec-slides">2. Слайд-презентация</a>' +
+            '<a class="map-anchor" href="#sec-case">3. Мектептеги окуя</a>' +
+            '<a class="map-anchor" href="#sec-check">4. Текшерүү + Конспект</a>' +
+          '</div>'
+        : '';
+
+      return '<div class="map-item-wrap">' +
+        '<button type="button" class="map-item' + (active ? ' is-active' : '') + (done ? ' is-done' : '') + '" data-mod-idx="' + idx + '">' +
+          '<span class="map-num">' + badge + '</span>' +
+          '<span class="map-item-body">' +
+            '<span class="map-item-title">' + esc(m.shortTitle) + '</span>' +
+            '<span class="map-item-meta">~' + esc(m.minutes) + ' мүн · ' + m.slides.length + ' слайд' + (done ? ' · Бүттү' : '') + '</span>' +
+          '</span>' +
+        '</button>' +
+        anchors +
+      '</div>';
     }).join('');
 
-    rail.querySelectorAll('.journey-chip').forEach(btn => {
+    list.querySelectorAll('.map-item').forEach(btn => {
       btn.addEventListener('click', () => {
-        selectModule(Number(btn.getAttribute('data-mod-idx')), 'core', true);
+        selectModule(Number(btn.getAttribute('data-mod-idx')), true);
+        closeMobileMap();
       });
     });
-  }
 
-  function applyActiveModuleTheme(idx) {
-    const t = MODULE_THEMES[idx % MODULE_THEMES.length];
-    const ws = document.getElementById('lesson-workspace');
-    if (ws) {
-      ws.style.setProperty('--active-mod-accent', t.accent);
-      ws.style.setProperty('--active-mod-soft', t.soft);
-      ws.style.setProperty('--active-mod-grad', t.grad);
-    }
-  }
-
-  function renderLessonBanner(mod) {
-    const banner = document.getElementById('lesson-banner');
-    if (!banner) return;
-    const t = MODULE_THEMES[mod.index % MODULE_THEMES.length];
-    banner.innerHTML =
-      '<div class="lb-icon-box" aria-hidden="true">' + t.icon + '</div>' +
-      '<div>' +
-        '<div class="lb-meta">' +
-          '<span class="lb-tag">' + esc(mod.roman) + ' модуль · 6дан ' + (mod.index + 1) + '-сабак</span>' +
-          '<span class="lb-time">~' + esc(mod.minutes) + ' мүнөт · ' + mod.slides.length + ' слайд · 1 кейс · ' + mod.miniQuiz.length + ' суроо</span>' +
-        '</div>' +
-        '<h2 class="lb-title">' + esc(mod.title) + '</h2>' +
-        '<p class="lb-summary">' + esc(mod.summary) + '</p>' +
-      '</div>';
-  }
-
-  function renderStopNav(mod) {
-    const nav = document.getElementById('stop-nav');
-    if (!nav) return;
-    nav.querySelectorAll('.stop-pill').forEach(pill => {
-      const stop = pill.getAttribute('data-stop');
-      pill.classList.toggle('is-active', stop === state.activeStop);
-      pill.classList.toggle('is-done', isStopDone(mod, stop));
-    });
-    document.querySelectorAll('.stop-panel').forEach(panel => {
-      panel.classList.toggle('is-visible', panel.getAttribute('data-panel') === state.activeStop);
+    list.querySelectorAll('.map-anchor').forEach(a => {
+      a.addEventListener('click', () => closeMobileMap());
     });
   }
 
-  // STOP 1: ӨЗӨГҮ (Bento Grid)
-  function renderCoreStop(mod) {
-    const el = document.getElementById('panel-core');
-    if (!el) return;
-
-    const objectivesHtml = mod.objectives.map(o =>
-      '<li><span class="obj-check">✓</span><span>' + esc(o) + '</span></li>'
-    ).join('');
-
-    const ideasHtml = mod.coreIdeas.map((idea, i) =>
-      '<article class="idea-card">' +
-        '<div class="idea-head">' +
-          '<span class="idea-num">0' + (i + 1) + '</span>' +
-          '<h4>' + esc(idea.heading) + '</h4>' +
-        '</div>' +
-        '<ul class="idea-points">' +
-          idea.points.map(p => '<li>' + esc(p) + '</li>').join('') +
-        '</ul>' +
-      '</article>'
-    ).join('');
-
-    el.innerHTML =
-      '<div class="editorial-card">' +
-        '<div class="card-kicker">1-аялдама · 3 мүнөттө маңызы</div>' +
-        '<h3>Сабактын өзөгү</h3>' +
-        '<div class="bento-objectives">' +
-          '<h4>Бул сабактан эмнени үйрөнөсүз?</h4>' +
-          '<ul class="obj-list">' + objectivesHtml + '</ul>' +
-        '</div>' +
-        '<div class="idea-bento-grid">' + ideasHtml + '</div>' +
-        '<div class="two-col-notes">' +
-          '<div class="note-box is-tips">' +
-            '<h4>✦ Алтын кеңештер</h4>' +
-            '<ul>' + mod.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
-          '</div>' +
-          '<div class="note-box is-mistakes">' +
-            '<h4>⚠ Эмнеден сак болуу керек?</h4>' +
-            '<ul>' + mod.mistakes.map(ms => '<li>' + esc(ms) + '</li>').join('') + '</ul>' +
-          '</div>' +
-        '</div>' +
-        '<div class="stop-footer-row">' +
-          '<span class="lb-time">Өзөгүн окуп бүттүңүзбү? Эми көрсөтмө слайддарды барактаңыз.</span>' +
-          '<button type="button" class="btn-primary" data-go-stop="slides">2-аялдама: Слайд-конспект →</button>' +
-        '</div>' +
-      '</div>';
-
-    bindGoStopButtons(el);
-  }
-
-  // STOP 2: СЛАЙД-КОНСПЕКТ (Cinema-Grade Multi-Theme Stage)
-  function getSlideTheme(kind) {
-    if (kind === 'cover') return 'theme-cover';
-    if (kind === 'points') return 'theme-points';
-    if (kind === 'example') return 'theme-example';
-    return 'theme-visual';
-  }
-
-  function renderSlideContent(slide) {
+  function renderSlideInner(slide) {
     let body = '';
     if (slide.kind === 'cover') {
       body =
@@ -356,267 +166,262 @@
       '<h3 class="slide-title">' + esc(slide.title) + '</h3>' + body;
   }
 
-  function renderSlidesStop(mod) {
-    const el = document.getElementById('panel-slides');
-    if (!el) return;
+  function renderLesson() {
+    const paper = document.getElementById('lesson-paper');
+    if (!paper) return;
+    const mod = COURSE.modules[state.activeModule] || COURSE.modules[0];
 
-    const currentIdx = Math.max(0, Math.min(state.slideIdx[mod.id] || 0, mod.slides.length - 1));
-    const slide = mod.slides[currentIdx];
-    const savedExtUrl = state.externalDecks[mod.id] || '';
-    const dotsHtml = mod.slides.map((_, i) =>
-      '<button type="button" class="deck-dot' + (i === currentIdx ? ' is-active' : '') + '" data-slide-dot="' + i + '" aria-label="Слайд ' + (i + 1) + '"></button>'
-    ).join('');
-
-    el.innerHTML =
-      '<div class="deck-shell' + (isDeckFullscreen ? ' is-fullscreen' : '') + '" id="deck-shell">' +
-        '<div class="deck-topbar">' +
-          '<span class="deck-badge">Слайд-конспект · ' + esc(mod.roman) + ' модуль</span>' +
-          '<div class="deck-top-right">' +
-            '<span class="deck-counter" id="deck-counter">Слайд ' + (currentIdx + 1) + ' / ' + mod.slides.length + '</span>' +
-            '<button type="button" class="deck-fs-btn" id="btn-deck-fs">' + (isDeckFullscreen ? '✕ Кичирейтүү' : '⛶ Толук экран') + '</button>' +
-          '</div>' +
+    // 1. Header + Objectives
+    const headHtml =
+      '<div class="lesson-head">' +
+        '<div class="lh-top">' +
+          '<span class="lh-pill">' + esc(mod.roman) + ' модуль · 6дан ' + (mod.index + 1) + '-сабак</span>' +
+          '<span class="lh-meta">~' + esc(mod.minutes) + ' мүнөт · ' + mod.slides.length + ' слайд · 1 кейс · ' + mod.miniQuiz.length + ' суроо</span>' +
         '</div>' +
-        '<div class="slide-stage ' + getSlideTheme(slide.kind) + '" id="slide-stage">' +
-          renderSlideContent(slide) +
+        '<h1 class="lh-title">' + esc(mod.title) + '</h1>' +
+        '<p class="lh-summary">' + esc(mod.summary) + '</p>' +
+        '<div class="lh-objectives">' +
+          '<div class="lh-obj-label">Бул сабактан эмнени үйрөнөсүз?</div>' +
+          '<ul class="lh-obj-list">' +
+            mod.objectives.map(o => '<li><span class="lh-obj-check">✓</span><span>' + esc(o) + '</span></li>').join('') +
+          '</ul>' +
         '</div>' +
-        '<div class="deck-controls">' +
-          '<button type="button" class="deck-btn" id="btn-slide-prev"' + (currentIdx === 0 ? ' disabled' : '') + '>← Мурунку</button>' +
-          '<div class="deck-dots">' + dotsHtml + '</div>' +
-          '<button type="button" class="deck-btn" id="btn-slide-next"' + (currentIdx === mod.slides.length - 1 ? ' disabled' : '') + '>Кийинки →</button>' +
-        '</div>' +
-      '</div>' +
-
-      '<div class="external-deck-slot">' +
-        '<div class="ext-deck-info">' +
-          '<strong>Тышкы презентация уячасы (PDF / Google Slides / Canva)</strong>' +
-          '<p>' + esc(mod.externalDeck.note) + '</p>' +
-        '</div>' +
-        '<button type="button" class="btn-outline btn-sm" id="btn-toggle-ext">' + (savedExtUrl ? 'Туташтырылган шилтеме' : 'Презентация кошуу') + '</button>' +
-        '<div class="ext-deck-drawer" id="ext-deck-drawer"' + (savedExtUrl ? '' : ' hidden') + '>' +
-          '<div class="ext-input-row">' +
-            '<input type="url" id="ext-deck-url" placeholder="Google Slides, Canva же PDF шилтемесин чаптаңыз..." value="' + esc(savedExtUrl) + '" />' +
-            '<button type="button" class="btn-secondary btn-sm" id="btn-save-ext">Сактоо</button>' +
-          '</div>' +
-          (savedExtUrl ? '<p class="lb-time">Сакталган шилтеме: <a href="' + esc(savedExtUrl) + '" target="_blank" rel="noopener">' + esc(savedExtUrl) + '</a></p>' : '') +
-        '</div>' +
-      '</div>' +
-
-      '<div class="stop-footer-row">' +
-        '<button type="button" class="btn-ghost" data-go-stop="core">← 1-аялдамага кайтуу</button>' +
-        '<button type="button" class="btn-primary" data-go-stop="case">3-аялдама: Мектептеги окуя →</button>' +
       '</div>';
 
-    const prevBtn = el.querySelector('#btn-slide-prev');
-    const nextBtn = el.querySelector('#btn-slide-next');
-    if (prevBtn) prevBtn.addEventListener('click', () => changeSlide(mod, currentIdx - 1));
-    if (nextBtn) nextBtn.addEventListener('click', () => changeSlide(mod, currentIdx + 1));
+    // 2. Section 1: Кыска маңызы
+    const coreHtml =
+      '<section class="lesson-section" id="sec-core">' +
+        '<div class="sec-head"><span class="sec-num">1</span><h2 class="sec-title">Кыска маңызы</h2></div>' +
+        '<p class="sec-sub">Негизги түшүнүктөр, практикалык кеңештер жана сак болуучу учурлар.</p>' +
+        '<div class="concept-grid">' +
+          mod.coreIdeas.map(idea =>
+            '<div class="concept-card">' +
+              '<h4>' + esc(idea.heading) + '</h4>' +
+              '<ul class="clean-points">' + idea.points.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+        '<div class="callouts-row">' +
+          '<div class="callout is-tips"><h4>✦ Практикалык кеңештер</h4><ul>' + mod.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>' +
+          '<div class="callout is-warn"><h4>⚠ Эмнеден сак болуу керек?</h4><ul>' + mod.mistakes.map(ms => '<li>' + esc(ms) + '</li>').join('') + '</ul></div>' +
+        '</div>' +
+      '</section>';
 
-    const fsBtn = el.querySelector('#btn-deck-fs');
-    if (fsBtn) {
-      fsBtn.addEventListener('click', () => {
-        isDeckFullscreen = !isDeckFullscreen;
-        renderSlidesStop(mod);
-      });
-    }
+    // 3. Section 2: Слайд-презентация
+    const curSlide = Math.max(0, Math.min(state.slideIdx[mod.id] || 0, mod.slides.length - 1));
+    const slide = mod.slides[curSlide];
+    const isDarkSlide = slide.kind === 'cover';
+    const savedExt = state.externalDecks[mod.id] || '';
+    const dotsHtml = mod.slides.map((_, i) =>
+      '<button type="button" class="deck-dot' + (i === curSlide ? ' is-active' : '') + '" data-slide-dot="' + i + '" aria-label="Слайд ' + (i + 1) + '"></button>'
+    ).join('');
 
-    el.querySelectorAll('[data-slide-dot]').forEach(dot => {
-      dot.addEventListener('click', () => changeSlide(mod, Number(dot.getAttribute('data-slide-dot'))));
-    });
+    const slidesHtml =
+      '<section class="lesson-section" id="sec-slides">' +
+        '<div class="sec-head"><span class="sec-num">2</span><h2 class="sec-title">Слайд-презентация</h2></div>' +
+        '<p class="sec-sub">Көрсөтмө схемалар жана кыска слайддар. Клавиатура жебелери (← →) менен да барактай аласыз.</p>' +
+        '<div class="deck-frame' + (isDeckFullscreen ? ' is-fullscreen' : '') + '" id="deck-frame">' +
+          '<div class="deck-bar">' +
+            '<span class="deck-bar-title">' + esc(mod.roman) + ' модуль · Презентация</span>' +
+            '<div class="deck-bar-right">' +
+              '<span class="deck-counter" id="deck-counter">Слайд ' + (curSlide + 1) + ' / ' + mod.slides.length + '</span>' +
+              '<button type="button" class="deck-fs-btn" id="btn-deck-fs">' + (isDeckFullscreen ? '✕ Кичирейтүү' : '⛶ Толук экран') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="slide-canvas' + (isDarkSlide ? ' is-dark' : '') + '">' + renderSlideInner(slide) + '</div>' +
+          '<div class="deck-controls">' +
+            '<button type="button" class="deck-nav-btn" id="btn-slide-prev"' + (curSlide === 0 ? ' disabled' : '') + '>← Мурунку</button>' +
+            '<div class="deck-dots">' + dotsHtml + '</div>' +
+            '<button type="button" class="deck-nav-btn" id="btn-slide-next"' + (curSlide === mod.slides.length - 1 ? ' disabled' : '') + '>Кийинки →</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ext-deck-bar">' +
+          '<span>Кошумча PDF, Google Slides же Canva презентациясын тиркөө уячасы</span>' +
+          '<button type="button" class="btn-outline btn-sm" id="btn-toggle-ext">' + (savedExt ? 'Шилтемени көрүү' : 'Презентация кошуу') + '</button>' +
+          '<div class="ext-deck-drawer" id="ext-deck-drawer"' + (savedExt ? '' : ' hidden') + '>' +
+            '<input type="url" id="ext-deck-url" placeholder="Google Slides, Canva же PDF шилтемесин чаптаңыз..." value="' + esc(savedExt) + '" />' +
+            '<button type="button" class="btn-primary btn-sm" id="btn-save-ext">Сактоо</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
 
-    const toggleExt = el.querySelector('#btn-toggle-ext');
-    const drawer = el.querySelector('#ext-deck-drawer');
-    if (toggleExt && drawer) toggleExt.addEventListener('click', () => { drawer.hidden = !drawer.hidden; });
-
-    const saveExt = el.querySelector('#btn-save-ext');
-    if (saveExt) {
-      saveExt.addEventListener('click', () => {
-        const val = (el.querySelector('#ext-deck-url').value || '').trim();
-        state.externalDecks[mod.id] = val;
-        saveState();
-        renderSlidesStop(mod);
-        showToast(val ? 'Презентация шилтемеси сакталды' : 'Шилтеме тазаланды');
-      });
-    }
-
-    bindGoStopButtons(el);
-  }
-
-  function changeSlide(mod, nextIdx) {
-    if (nextIdx < 0 || nextIdx >= mod.slides.length) return;
-    state.slideIdx[mod.id] = nextIdx;
-    markStopVisited(mod.id, 'slides');
-    saveState();
-    renderSlidesStop(mod);
-    renderStopNav(mod);
-    renderJourneyRail();
-    updateProgressUI();
-  }
-
-  // STOP 3: МЕКТЕПТЕГИ ОКУЯ
-  function renderCaseStop(mod) {
-    const el = document.getElementById('panel-case');
-    if (!el) return;
-
+    // 4. Section 3: Мектептеги окуя
     const c = mod.interactiveCase;
     const chosenId = state.caseChoice[mod.id] || null;
     const chosenObj = c.choices.find(ch => ch.id === chosenId) || null;
     const letters = ['А', 'Б', 'В'];
 
-    const choicesHtml = c.choices.map((ch, i) => {
-      let cls = 'case-choice-btn';
-      if (chosenId === ch.id) cls += ch.isBest ? ' is-selected-best' : ' is-selected-warn';
-      return '<button type="button" class="' + cls + '" data-case-choice="' + esc(ch.id) + '">' +
-        '<span class="case-letter">' + letters[i] + '</span>' +
-        '<span>' + esc(ch.label) + '</span>' +
-      '</button>';
-    }).join('');
-
-    const feedbackHtml = chosenObj
-      ? '<div class="case-feedback ' + (chosenObj.isBest ? 'is-best' : 'is-warn') + '">' +
-          '<h4>' + (chosenObj.isBest ? '✓ Мыкты педагогикалык чечим (' + esc(chosenObj.tag) + ')' : 'Ойлонуп көрөлү (' + esc(chosenObj.tag) + ')') + '</h4>' +
-          '<p>' + esc(chosenObj.feedback) + '</p>' +
-          '<div class="case-golden">✦ Алтын эреже: ' + esc(c.goldenRule) + '</div>' +
-        '</div>'
-      : '';
-
-    el.innerHTML =
-      '<div class="editorial-card">' +
-        '<div class="card-kicker">3-аялдама · Жандуу кейс</div>' +
-        '<h3>' + esc(c.title) + '</h3>' +
-        '<div class="case-banner">' +
-          '<span class="case-pill">Реалдуу кырдаал</span>' +
+    const caseHtml =
+      '<section class="lesson-section" id="sec-case">' +
+        '<div class="sec-head"><span class="sec-num">3</span><h2 class="sec-title">Мектептеги окуя</h2></div>' +
+        '<p class="sec-sub">' + esc(c.title) + ' — мугалим катары кайсы кадамды тандайсыз?</p>' +
+        '<div class="case-box">' +
           '<div class="case-context">' + esc(c.context) + '</div>' +
-          '<p class="case-scenario-text">' + esc(c.scenario) + '</p>' +
+          '<p class="case-scenario">' + esc(c.scenario) + '</p>' +
         '</div>' +
-        '<p class="lb-time" style="margin-bottom:12px;">Мугалим катары кайсы кадамды тандайсыз? Бир жоопту басып, талдоосун көрүңүз:</p>' +
-        '<div class="case-choices">' + choicesHtml + '</div>' +
-        feedbackHtml +
-        '<div class="stop-footer-row">' +
-          '<button type="button" class="btn-ghost" data-go-stop="slides">← Слайддарга кайтуу</button>' +
-          '<button type="button" class="btn-primary" data-go-stop="check">4-аялдама: Өзүн-өзү текшерүү →</button>' +
+        '<div class="case-choices">' +
+          c.choices.map((ch, i) => {
+            let cls = 'case-btn';
+            if (chosenId === ch.id) cls += ch.isBest ? ' is-best' : ' is-warn';
+            return '<button type="button" class="' + cls + '" data-case-choice="' + esc(ch.id) + '">' +
+              '<span class="case-letter">' + letters[i] + '</span>' +
+              '<span>' + esc(ch.label) + '</span>' +
+            '</button>';
+          }).join('') +
         '</div>' +
-      '</div>';
+        (chosenObj
+          ? '<div class="case-feedback ' + (chosenObj.isBest ? 'is-best' : 'is-warn') + '">' +
+              '<h4>' + (chosenObj.isBest ? '✓ Туура педагогикалык чечим (' + esc(chosenObj.tag) + ')' : 'Талдап көрөлү (' + esc(chosenObj.tag) + ')') + '</h4>' +
+              '<p>' + esc(chosenObj.feedback) + '</p>' +
+              '<div class="case-golden">✦ Алтын эреже: ' + esc(c.goldenRule) + '</div>' +
+            '</div>'
+          : '') +
+      '</section>';
 
-    el.querySelectorAll('[data-case-choice]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.caseChoice[mod.id] = btn.getAttribute('data-case-choice');
-        markStopVisited(mod.id, 'case');
-        saveState();
-        renderCaseStop(mod);
-        renderStopNav(mod);
-        renderJourneyRail();
-        updateProgressUI();
-      });
-    });
-
-    bindGoStopButtons(el);
-  }
-
-  // STOP 4: ӨЗҮН-ӨЗҮ ТЕКШЕРҮҮ + ЧӨНТӨК КОНСПЕКТ + ЭСКЕРМЕ
-  function renderCheckStop(mod) {
-    const el = document.getElementById('panel-check');
-    if (!el) return;
-
+    // 5. Section 4: Өзүн-өзү текшерүү + Кыска конспект + Эскерме
     const ansMap = state.quizAnswers[mod.id] || {};
-    let answeredCount = 0;
-    let correctCount = 0;
-
-    const quizHtml = mod.miniQuiz.map((q, qIdx) => {
+    let answered = 0;
+    let correct = 0;
+    const quizCardsHtml = mod.miniQuiz.map((q, qIdx) => {
       const picked = ansMap[qIdx];
       const hasPicked = typeof picked === 'number';
       if (hasPicked) {
-        answeredCount++;
-        if (picked === q.correct) correctCount++;
+        answered++;
+        if (picked === q.correct) correct++;
       }
-
-      const optsHtml = q.choices.map((ch, cIdx) => {
-        let cls = 'quiz-opt';
-        if (hasPicked) {
-          if (cIdx === q.correct) cls += ' is-correct';
-          else if (cIdx === picked) cls += ' is-wrong';
-        }
-        return '<button type="button" class="' + cls + '" data-q="' + qIdx + '" data-c="' + cIdx + '">' + esc(ch) + '</button>';
-      }).join('');
-
       return '<div class="quiz-card">' +
         '<div class="quiz-q">' + (qIdx + 1) + '. ' + esc(q.q) + '</div>' +
-        '<div class="quiz-options">' + optsHtml + '</div>' +
+        '<div class="quiz-opts">' +
+          q.choices.map((ch, cIdx) => {
+            let cls = 'quiz-opt';
+            if (hasPicked) {
+              if (cIdx === q.correct) cls += ' is-correct';
+              else if (cIdx === picked) cls += ' is-wrong';
+            }
+            return '<button type="button" class="' + cls + '" data-q="' + qIdx + '" data-c="' + cIdx + '">' + esc(ch) + '</button>';
+          }).join('') +
+        '</div>' +
         (hasPicked ? '<div class="quiz-exp"><strong>Түшүндүрмө:</strong> ' + esc(q.exp) + '</div>' : '') +
       '</div>';
     }).join('');
 
-    const scoreBanner = answeredCount === mod.miniQuiz.length
+    const scoreBar = answered === mod.miniQuiz.length
       ? '<div class="quiz-score-bar">' +
-          '<span><strong>Жыйынтык:</strong> ' + correctCount + ' / ' + mod.miniQuiz.length + ' туура жооп — ' +
-            (correctCount >= 3 ? 'эң сонун өздөштүрдүңүз!' : 'дагы бир карап чыксаңыз бекемделет.') +
+          '<span><strong>Жыйынтык:</strong> ' + correct + ' / ' + mod.miniQuiz.length + ' туура жооп — ' +
+            (correct >= 3 ? 'эң сонун!' : 'дагы бир карап чыксаңыз бекемделет.') +
           '</span>' +
-          '<button type="button" class="deck-btn" id="btn-retry-quiz">Кайра текшерүү</button>' +
+          '<button type="button" class="deck-fs-btn" id="btn-retry-quiz">Кайра текшерүү</button>' +
         '</div>'
       : '';
 
+    const takeawayPoints = [c.goldenRule, ...mod.tips.slice(0, 3)];
     const noteVal = state.notes[mod.id] || '';
-    const promptText = (mod.reflection && mod.reflection[0]) || 'Бул сабактан өз классыңыз үчүн кайсы 1 ыкманы эртең эле колдоносуз?';
-    const takeawayPoints = [mod.interactiveCase.goldenRule, ...mod.tips.slice(0, 3)];
+    const promptText = (mod.reflection && mod.reflection[0]) || 'Бул сабактан өз классыңыз үчүн кайсы 1 ыкманы колдоносуз?';
 
-    el.innerHTML =
-      '<div class="editorial-card">' +
-        '<div class="card-kicker">4-аялдама · Жумшак мини-текшерүү</div>' +
-        '<h3>Өзүңүздү текшерип көрүңүз</h3>' +
-        '<p class="lb-time" style="margin-bottom:14px;">Бул экзамен эмес — баа коюлбайт, ар бир жооптон кийин дароо түшүндүрмө чыгат.</p>' +
-        scoreBanner +
-        '<div class="quiz-list">' + quizHtml + '</div>' +
-      '</div>' +
-
-      '<div class="takeaway-box" id="takeaway-box">' +
-        '<div class="takeaway-head">' +
-          '<div>' +
-            '<span class="section-eyebrow">Чөнтөк конспект</span>' +
-            '<h3>' + esc(mod.roman) + ' модуль: Сабакта керектүү эрежелер</h3>' +
+    const checkHtml =
+      '<section class="lesson-section" id="sec-check">' +
+        '<div class="sec-head"><span class="sec-num">4</span><h2 class="sec-title">Өзүн-өзү текшерүү жана кыска конспект</h2></div>' +
+        '<p class="sec-sub">Экзамен эмес — жооп бергенде дароо түшүндүрмөсү чыгат.</p>' +
+        scoreBar +
+        '<div class="quiz-list">' + quizCardsHtml + '</div>' +
+        '<div class="takeaway-card">' +
+          '<div class="takeaway-head">' +
+            '<div><span class="map-eyebrow">Кыска конспект</span><h4>' + esc(mod.roman) + ' модуль: Сабакта керектүү эрежелер</h4></div>' +
+            '<div class="takeaway-actions">' +
+              '<button type="button" class="btn-outline btn-sm" id="btn-copy-takeaway">Көчүрүү</button>' +
+              '<button type="button" class="btn-outline btn-sm" id="btn-print-takeaway">Басып чыгаруу</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="takeaway-actions">' +
-            '<button type="button" class="btn-outline btn-sm" id="btn-copy-takeaway">Көчүрүү</button>' +
-            '<button type="button" class="btn-outline btn-sm" id="btn-print-takeaway">Басып чыгаруу</button>' +
-          '</div>' +
+          '<ul class="clean-points">' + takeawayPoints.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
         '</div>' +
-        '<ul class="idea-points">' + takeawayPoints.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' +
-      '</div>' +
+        '<div class="notes-card">' +
+          '<span class="map-eyebrow">Жеке эскерме</span>' +
+          '<p class="notes-prompt"><em>' + esc(promptText) + '</em></p>' +
+          '<textarea class="notes-textarea" id="mod-notes" placeholder="Өзүңүз үчүн кыска жазуу калтырыңыз — автоматтык сакталат...">' + esc(noteVal) + '</textarea>' +
+          '<div class="notes-status" id="notes-status">' + (noteVal ? '✓ Сакталып турат' : '') + '</div>' +
+        '</div>' +
+      '</section>';
 
-      '<div class="notes-box">' +
-        '<span class="section-eyebrow">Менин эскермем</span>' +
-        '<h3>Жеке байкоо жана план</h3>' +
-        '<p class="notes-prompt">Ойлонуу үчүн суроо: <em>' + esc(promptText) + '</em></p>' +
-        '<textarea class="notes-textarea" id="mod-notes" placeholder="Өзүңүз үчүн кыска эскертме жазып коюңуз — браузерде автоматтык сакталат...">' + esc(noteVal) + '</textarea>' +
-        '<div class="notes-status" id="notes-status">' + (noteVal ? '✓ Эскермеңиз сакталып турат' : '') + '</div>' +
+    // 6. Pager
+    const prevMod = COURSE.modules[mod.index - 1] || null;
+    const nextMod = COURSE.modules[mod.index + 1] || null;
+    const pagerHtml =
+      '<div class="lesson-pager">' +
+        (prevMod ? '<button type="button" class="btn-outline" id="btn-prev-mod">← ' + esc(prevMod.roman) + ': ' + esc(prevMod.shortTitle) + '</button>' : '<span></span>') +
+        (nextMod
+          ? '<button type="button" class="btn-primary" id="btn-next-mod">Кийинки сабакка өтүү: ' + esc(nextMod.roman) + ' · ' + esc(nextMod.shortTitle) + ' →</button>'
+          : '<button type="button" class="btn-primary" id="btn-finish-cert">Бардык сабактар бүттү — Сертификат ✓</button>') +
       '</div>';
 
-    el.querySelectorAll('.quiz-opt').forEach(btn => {
+    paper.innerHTML = headHtml + coreHtml + slidesHtml + caseHtml + checkHtml + pagerHtml;
+    bindLessonEvents(mod, curSlide, takeawayPoints);
+  }
+
+  function bindLessonEvents(mod, curSlide, takeawayPoints) {
+    const paper = document.getElementById('lesson-paper');
+    if (!paper) return;
+
+    const prevSlide = paper.querySelector('#btn-slide-prev');
+    const nextSlide = paper.querySelector('#btn-slide-next');
+    if (prevSlide) prevSlide.addEventListener('click', () => changeSlide(mod, curSlide - 1));
+    if (nextSlide) nextSlide.addEventListener('click', () => changeSlide(mod, curSlide + 1));
+
+    const fsBtn = paper.querySelector('#btn-deck-fs');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', () => {
+        isDeckFullscreen = !isDeckFullscreen;
+        renderLesson();
+      });
+    }
+
+    paper.querySelectorAll('[data-slide-dot]').forEach(dot => {
+      dot.addEventListener('click', () => changeSlide(mod, Number(dot.getAttribute('data-slide-dot'))));
+    });
+
+    const toggleExt = paper.querySelector('#btn-toggle-ext');
+    const drawer = paper.querySelector('#ext-deck-drawer');
+    if (toggleExt && drawer) toggleExt.addEventListener('click', () => { drawer.hidden = !drawer.hidden; });
+
+    const saveExt = paper.querySelector('#btn-save-ext');
+    if (saveExt) {
+      saveExt.addEventListener('click', () => {
+        const val = (paper.querySelector('#ext-deck-url').value || '').trim();
+        state.externalDecks[mod.id] = val;
+        saveState();
+        showToast(val ? 'Презентация шилтемеси сакталды' : 'Шилтеме тазаланды');
+        renderLesson();
+      });
+    }
+
+    paper.querySelectorAll('[data-case-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.caseChoice[mod.id] = btn.getAttribute('data-case-choice');
+        saveState();
+        renderAllKeepScroll();
+      });
+    });
+
+    paper.querySelectorAll('.quiz-opt').forEach(btn => {
       btn.addEventListener('click', () => {
         const qIdx = Number(btn.getAttribute('data-q'));
         const cIdx = Number(btn.getAttribute('data-c'));
         if (!state.quizAnswers[mod.id]) state.quizAnswers[mod.id] = {};
         state.quizAnswers[mod.id][qIdx] = cIdx;
-        markStopVisited(mod.id, 'check');
         saveState();
-        renderCheckStop(mod);
-        renderStopNav(mod);
-        renderJourneyRail();
-        updateProgressUI();
+        renderAllKeepScroll();
       });
     });
 
-    const retryBtn = el.querySelector('#btn-retry-quiz');
+    const retryBtn = paper.querySelector('#btn-retry-quiz');
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
         state.quizAnswers[mod.id] = {};
         saveState();
-        renderCheckStop(mod);
-        renderStopNav(mod);
-        renderJourneyRail();
-        updateProgressUI();
+        renderAllKeepScroll();
       });
     }
 
-    const copyBtn = el.querySelector('#btn-copy-takeaway');
+    const copyBtn = paper.querySelector('#btn-copy-takeaway');
     if (copyBtn) {
       copyBtn.addEventListener('click', () => {
         const text = mod.roman + ' модуль — ' + mod.title + '\n\n' + takeawayPoints.map(p => '• ' + p).join('\n');
@@ -628,89 +433,66 @@
       });
     }
 
-    const printBtn = el.querySelector('#btn-print-takeaway');
+    const printBtn = paper.querySelector('#btn-print-takeaway');
     if (printBtn) printBtn.addEventListener('click', () => window.print());
 
-    const textarea = el.querySelector('#mod-notes');
-    const statusEl = el.querySelector('#notes-status');
-    if (textarea) {
-      textarea.addEventListener('input', () => {
-        state.notes[mod.id] = textarea.value;
+    const ta = paper.querySelector('#mod-notes');
+    const st = paper.querySelector('#notes-status');
+    if (ta) {
+      ta.addEventListener('input', () => {
+        state.notes[mod.id] = ta.value;
         saveState();
-        if (statusEl) statusEl.textContent = '✓ Сакталды';
+        if (st) st.textContent = '✓ Сакталды';
       });
     }
+
+    const pMod = paper.querySelector('#btn-prev-mod');
+    const nMod = paper.querySelector('#btn-next-mod');
+    const fCert = paper.querySelector('#btn-finish-cert');
+    if (pMod) pMod.addEventListener('click', () => selectModule(mod.index - 1, true));
+    if (nMod) nMod.addEventListener('click', () => selectModule(mod.index + 1, true));
+    if (fCert) fCert.addEventListener('click', openCertModal);
   }
 
-  function renderModulePager(mod) {
-    const pager = document.getElementById('module-pager');
-    if (!pager) return;
-    const prevMod = COURSE.modules[mod.index - 1] || null;
-    const nextMod = COURSE.modules[mod.index + 1] || null;
-
-    pager.innerHTML =
-      (prevMod ? '<button type="button" class="btn-outline" id="btn-prev-mod">← ' + esc(prevMod.roman) + ': ' + esc(prevMod.shortTitle) + '</button>' : '<span></span>') +
-      (nextMod
-        ? '<button type="button" class="btn-secondary" id="btn-next-mod">Кийинки сабак: ' + esc(nextMod.roman) + ' · ' + esc(nextMod.shortTitle) + ' →</button>'
-        : '<button type="button" class="btn-primary" id="btn-finish-cert">Курс бүттү — Сертификатка өтүү ✓</button>');
-
-    const pBtn = pager.querySelector('#btn-prev-mod');
-    const nBtn = pager.querySelector('#btn-next-mod');
-    const fBtn = pager.querySelector('#btn-finish-cert');
-    if (pBtn) pBtn.addEventListener('click', () => selectModule(mod.index - 1, 'core', true));
-    if (nBtn) nBtn.addEventListener('click', () => selectModule(mod.index + 1, 'core', true));
-    if (fBtn) fBtn.addEventListener('click', openCertModal);
-  }
-
-  function bindGoStopButtons(root) {
-    root.querySelectorAll('[data-go-stop]').forEach(btn => {
-      btn.addEventListener('click', () => selectStop(btn.getAttribute('data-go-stop'), true));
-    });
-  }
-
-  function selectStop(stop, scrollToWorkspace) {
-    if (STOPS.indexOf(stop) === -1) return;
-    isDeckFullscreen = false;
-    const mod = COURSE.modules[state.activeModule];
-    state.activeStop = stop;
-    markStopVisited(mod.id, stop);
+  function changeSlide(mod, nextIdx) {
+    if (nextIdx < 0 || nextIdx >= mod.slides.length) return;
+    state.slideIdx[mod.id] = nextIdx;
     saveState();
-    renderStopNav(mod);
-    renderJourneyRail();
-    updateProgressUI();
-    if (scrollToWorkspace) {
-      const ws = document.getElementById('stop-nav');
-      if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    renderAllKeepScroll();
   }
 
-  function selectModule(idx, stop, scrollToWorkspace) {
+  function renderAllKeepScroll() {
+    const y = window.scrollY;
+    renderCourseMap();
+    renderLesson();
+    updateProgressUI();
+    window.scrollTo(0, y);
+  }
+
+  function selectModule(idx, scrollTop) {
     if (idx < 0 || idx >= COURSE.modules.length) return;
     isDeckFullscreen = false;
     state.activeModule = idx;
-    state.activeStop = stop || 'core';
-    const mod = COURSE.modules[idx];
-    markStopVisited(mod.id, state.activeStop);
+    state.visitedMods[COURSE.modules[idx].id] = true;
     saveState();
-    renderAll();
-    if (scrollToWorkspace) {
-      const ws = document.getElementById('lesson-workspace');
-      if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    renderCourseMap();
+    renderLesson();
+    updateProgressUI();
+    if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderAll() {
-    const mod = COURSE.modules[state.activeModule] || COURSE.modules[0];
-    applyActiveModuleTheme(mod.index);
-    renderJourneyRail();
-    renderLessonBanner(mod);
-    renderStopNav(mod);
-    renderCoreStop(mod);
-    renderSlidesStop(mod);
-    renderCaseStop(mod);
-    renderCheckStop(mod);
-    renderModulePager(mod);
-    updateProgressUI();
+  function openMobileMap() {
+    const map = document.getElementById('course-map');
+    const bg = document.getElementById('map-backdrop');
+    if (map) map.classList.add('is-open');
+    if (bg) bg.hidden = false;
+  }
+
+  function closeMobileMap() {
+    const map = document.getElementById('course-map');
+    const bg = document.getElementById('map-backdrop');
+    if (map) map.classList.remove('is-open');
+    if (bg) bg.hidden = true;
   }
 
   function openGlossaryModal() {
@@ -725,31 +507,38 @@
 
   function openCertModal() {
     const modal = document.getElementById('modal-cert');
-    const statusBox = document.getElementById('cert-status-box');
-    const nameIn = document.getElementById('cert-name');
-    const schoolIn = document.getElementById('cert-school');
+    const box = document.getElementById('cert-status-box');
+    const nIn = document.getElementById('cert-name');
+    const sIn = document.getElementById('cert-school');
     const msg = document.getElementById('cert-saved-msg');
     if (!modal) return;
-    const doneMods = COURSE.modules.filter(isModuleComplete).length;
-    if (statusBox) {
-      statusBox.textContent = 'Учурдагы прогресс: ' + doneMods + ' / ' + COURSE.modules.length + ' сабак аяктады. Катталууну азыр же бардык сабактар бүткөндө толтурсаңыз болот.';
-    }
-    if (nameIn) nameIn.value = state.certProfile.name || '';
-    if (schoolIn) schoolIn.value = state.certProfile.school || '';
+    const done = COURSE.modules.filter(isModuleDone).length;
+    if (box) box.textContent = 'Учурдагы жыйынтык: ' + done + ' / ' + COURSE.modules.length + ' сабак аяктады.';
+    if (nIn) nIn.value = state.certProfile.name || '';
+    if (sIn) sIn.value = state.certProfile.school || '';
     if (msg) msg.hidden = true;
     modal.hidden = false;
   }
 
-  function initEvents() {
-    document.querySelectorAll('.stop-pill').forEach(pill => {
-      pill.addEventListener('click', () => selectStop(pill.getAttribute('data-stop'), false));
-    });
+  function init() {
+    state.visitedMods[COURSE.modules[state.activeModule].id] = true;
+    saveState();
+    renderCourseMap();
+    renderLesson();
+    updateProgressUI();
 
     const gBtn = document.getElementById('btn-glossary');
     if (gBtn) gBtn.addEventListener('click', openGlossaryModal);
 
     const cBtn = document.getElementById('btn-cert');
     if (cBtn) cBtn.addEventListener('click', openCertModal);
+
+    const openMap = document.getElementById('btn-open-map');
+    const closeMap = document.getElementById('btn-close-map');
+    const mapBg = document.getElementById('map-backdrop');
+    if (openMap) openMap.addEventListener('click', openMobileMap);
+    if (closeMap) closeMap.addEventListener('click', closeMobileMap);
+    if (mapBg) mapBg.addEventListener('click', closeMobileMap);
 
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -762,20 +551,21 @@
       bg.addEventListener('click', e => { if (e.target === bg) bg.hidden = true; });
     });
 
-    const certForm = document.getElementById('cert-form');
-    if (certForm) {
-      certForm.addEventListener('submit', e => {
+    const form = document.getElementById('cert-form');
+    if (form) {
+      form.addEventListener('submit', e => {
         e.preventDefault();
-        const name = (document.getElementById('cert-name').value || '').trim();
-        const school = (document.getElementById('cert-school').value || '').trim();
-        state.certProfile = { name, school };
+        state.certProfile = {
+          name: (document.getElementById('cert-name').value || '').trim(),
+          school: (document.getElementById('cert-school').value || '').trim()
+        };
         saveState();
         const msg = document.getElementById('cert-saved-msg');
         if (msg) {
-          msg.textContent = name ? '✓ Маалымат сакталды: ' + name : '✓ Өзгөртүү сакталды';
+          msg.textContent = state.certProfile.name ? '✓ Сакталды: ' + state.certProfile.name : '✓ Сакталды';
           msg.hidden = false;
         }
-        showToast('Каттоо маалыматы сакталды');
+        showToast('Маалымат сакталды');
       });
     }
 
@@ -783,30 +573,28 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         state = defaultState();
+        state.visitedMods[COURSE.modules[0].id] = true;
         saveState();
-        markStopVisited(COURSE.modules[0].id, 'core');
-        renderAll();
-        showToast('Прогресс баштапкы абалга келтирилди');
+        renderCourseMap();
+        renderLesson();
+        updateProgressUI();
+        showToast('Прогресс тазаланды');
       });
     }
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && isDeckFullscreen) {
         isDeckFullscreen = false;
-        renderSlidesStop(COURSE.modules[state.activeModule]);
+        renderAllKeepScroll();
         return;
       }
-      if (state.activeStop !== 'slides') return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       const mod = COURSE.modules[state.activeModule];
-      const idx = state.slideIdx[mod.id] || 0;
-      if (e.key === 'ArrowRight') changeSlide(mod, idx + 1);
-      if (e.key === 'ArrowLeft') changeSlide(mod, idx - 1);
+      const cur = state.slideIdx[mod.id] || 0;
+      if (e.key === 'ArrowRight') changeSlide(mod, cur + 1);
+      if (e.key === 'ArrowLeft') changeSlide(mod, cur - 1);
     });
   }
 
-  renderHeroAndFooter();
-  markStopVisited(COURSE.modules[state.activeModule].id, state.activeStop);
-  initEvents();
-  renderAll();
+  init();
 })();
