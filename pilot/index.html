@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Инклюзивдик билим берүү — Жандуу окуу пилоту | ЧОББИ</title>
+  <meta name="description" content="Чүй облустук билим берүү институтунун эркин, катталуусуз, 4 аялдамалуу жандуу сабак пилоту: Инклюзивдик билим берүү." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pilot.css" />
+</head>
+<body>
+  <a class="skip-link" href="#lesson-workspace">Сабакка өтүү</a>
+
+  <!-- Top Editorial Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#17352E"/>
+            <path d="M18 8L26 18L18 28L10 18L18 8Z" stroke="#E5C07B" stroke-width="1.8"/>
+            <circle cx="18" cy="18" r="3.2" fill="#C85A32"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-org">ЧОББИ · Эркин окуу</span>
+          <span class="brand-sub">4-аялдамалуу жандуу сабак (Пилот)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="overall-pill" id="overall-pill" aria-live="polite">
+          <span class="overall-dot"></span>
+          <span id="overall-progress-text">0 / 6 сабак бүттү</span>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="btn-glossary">Сөздүк</button>
+        <button type="button" class="btn-outline btn-sm" id="btn-cert">Сертификатка катталуу</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="kicker-badge">Катталуусуз дароо баштоо</span>
+            <span class="kicker-meta" id="hero-meta">6 сабак · ~100 мүнөт · Прогресс автоматтык сакталат</span>
+          </div>
+          <h1 class="hero-title" id="hero-title">Инклюзивдик билим берүү</h1>
+          <p class="hero-lead" id="hero-lead"></p>
+          <div class="hero-cta-row">
+            <a href="#lesson-workspace" class="btn-primary" id="btn-start-now">Окууну улантуу →</a>
+            <span class="hero-note">Ар бир сабак 4 жөнөкөй аялдамадан турат: Өзөгү · Слайд · Окуя · Текшерүү</span>
+          </div>
+        </div>
+        <aside class="hero-method-card" aria-label="4 аялдамалуу ыкма">
+          <div class="method-card-head">
+            <span class="method-label">Жаңы ыкма</span>
+            <h2>4-аялдамалуу жандуу сабак</h2>
+          </div>
+          <ol class="method-steps">
+            <li><span class="ms-num">01</span><div><strong>Өзөгү</strong><p>3 мүнөттө негизги идея жана эрежелер</p></div></li>
+            <li><span class="ms-num">02</span><div><strong>Слайд-конспект</strong><p>Интерактивдүү презентация жана схемалар</p></div></li>
+            <li><span class="ms-num">03</span><div><strong>Мектептеги окуя</strong><p>Чыныгы кейс, тандоо жана педагогикалык талдоо</p></div></li>
+            <li><span class="ms-num">04</span><div><strong>Текшерүү + Эскерме</strong><p>Жумшак мини-текшерүү жана чөнтөк конспект</p></div></li>
+          </ol>
+        </aside>
+      </div>
+
+      <!-- Subtle Kyrgyz-modern geometric divider -->
+      <div class="kyrgyz-divider" aria-hidden="true">
+        <svg viewBox="0 0 920 18" preserveAspectRatio="none" width="100%" height="18">
+          <line x1="0" y1="9" x2="395" y2="9" stroke="#DDD3C5" stroke-width="1"/>
+          <path d="M412 9 L421 2 L430 9 L421 16 Z" fill="none" stroke="#B68938" stroke-width="1.3"/>
+          <path d="M446 9 L460 2 L474 9 L460 16 Z" fill="#C85A32" fill-opacity="0.14" stroke="#C85A32" stroke-width="1.4"/>
+          <circle cx="460" cy="9" r="2.2" fill="#C85A32"/>
+          <path d="M490 9 L499 2 L508 9 L499 16 Z" fill="none" stroke="#B68938" stroke-width="1.3"/>
+          <line x1="525" y1="9" x2="920" y2="9" stroke="#DDD3C5" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Horizontal Learning Journey ("Окуу жолу") -->
+  <section class="journey-section" aria-label="Окуу жолу">
+    <div class="container">
+      <div class="journey-head">
+        <div>
+          <span class="section-eyebrow">Окуу жолу · 6 модуль</span>
+          <h2 class="journey-title">Каалаган сабактан эркин баштаңыз</h2>
+        </div>
+        <div class="journey-bar-wrap">
+          <div class="journey-bar-track" aria-hidden="true">
+            <div class="journey-bar-fill" id="journey-bar-fill" style="width: 0%"></div>
+          </div>
+          <span class="journey-pct" id="journey-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="journey-rail" id="journey-rail" role="tablist" aria-label="Курстун модулдары">
+        <!-- Populated by pilot.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Focused Single-Column Editorial Workspace -->
+  <main class="workspace" id="lesson-workspace">
+    <div class="container workspace-narrow">
+
+      <!-- Active Lesson Header -->
+      <div class="lesson-banner" id="lesson-banner">
+        <!-- Populated by pilot.js -->
+      </div>
+
+      <!-- Sticky 4-Stop Navigation Pill Bar -->
+      <nav class="stop-nav" id="stop-nav" aria-label="Сабактын 4 аялдамасы">
+        <button type="button" class="stop-pill is-active" data-stop="core">
+          <span class="stop-idx">1</span>
+          <span class="stop-name">Өзөгү</span>
+          <span class="stop-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="stop-pill" data-stop="slides">
+          <span class="stop-idx">2</span>
+          <span class="stop-name">Слайд-конспект</span>
+          <span class="stop-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="stop-pill" data-stop="case">
+          <span class="stop-idx">3</span>
+          <span class="stop-name">Мектептеги окуя</span>
+          <span class="stop-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="stop-pill" data-stop="check">
+          <span class="stop-idx">4</span>
+          <span class="stop-name">Текшерүү + Эскерме</span>
+          <span class="stop-check" aria-hidden="true">✓</span>
+        </button>
+      </nav>
+
+      <!-- STOP 1: ӨЗӨГҮ -->
+      <section class="stop-panel is-visible" id="panel-core" data-panel="core">
+        <!-- Populated by pilot.js -->
+      </section>
+
+      <!-- STOP 2: СЛАЙД-КОНСПЕКТ -->
+      <section class="stop-panel" id="panel-slides" data-panel="slides">
+        <!-- Populated by pilot.js -->
+      </section>
+
+      <!-- STOP 3: МЕКТЕПТЕГИ ОКУЯ -->
+      <section class="stop-panel" id="panel-case" data-panel="case">
+        <!-- Populated by pilot.js -->
+      </section>
+
+      <!-- STOP 4: ӨЗҮН-ӨЗҮ ТЕКШЕРҮҮ + ЭСКЕРМЕ -->
+      <section class="stop-panel" id="panel-check" data-panel="check">
+        <!-- Populated by pilot.js -->
+      </section>
+
+      <!-- Module Footer Navigation -->
+      <div class="module-pager" id="module-pager">
+        <!-- Populated by pilot.js -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Чүй облустук билим берүү институту (ЧОББИ)</strong>
+        <p class="footer-sub" id="footer-legal"></p>
+      </div>
+      <div class="footer-meta">
+        <span>Пилоттук үлгү · Катталуусуз эркин окуу</span>
+        <button type="button" class="btn-text" id="btn-reset-progress">Прогрессти тазалоо</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Glossary Modal -->
+  <div class="modal-backdrop" id="modal-glossary" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="glossary-title">
+      <div class="modal-head">
+        <div>
+          <span class="section-eyebrow">Кыска маалымдама</span>
+          <h3 id="glossary-title">Инклюзия сөздүгү</h3>
+        </div>
+        <button type="button" class="icon-close" data-close="modal-glossary" aria-label="Жабуу">✕</button>
+      </div>
+      <div class="modal-body" id="glossary-list"></div>
+    </div>
+  </div>
+
+  <!-- Optional Certificate Registration Modal -->
+  <div class="modal-backdrop" id="modal-cert" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+      <div class="modal-head">
+        <div>
+          <span class="section-eyebrow">Ыктыярдуу кадам</span>
+          <h3 id="cert-title">Сертификат алгыңыз келсе гана катталыңыз</h3>
+        </div>
+        <button type="button" class="icon-close" data-close="modal-cert" aria-label="Жабуу">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Окуунун өзү толугу менен ачык жана акысыз. Бардык 6 сабакты окуп бүткөндөн кийин расмий ЧОББИ сертификатын алуу үчүн гана аты-жөнүңүздү киргизесиз.</p>
+        <div class="cert-status-box" id="cert-status-box"></div>
+        <form id="cert-form" class="cert-form">
+          <label>
+            <span>Аты-жөнүңүз (сертификатка жазылгандай)</span>
+            <input type="text" id="cert-name" placeholder="Мисалы: Асанова Айгүл Бакытовна" />
+          </label>
+          <label>
+            <span>Мектебиңиз жана районуңуз</span>
+            <input type="text" id="cert-school" placeholder="Мисалы: Сокулук району, №1 орто мектеби" />
+          </label>
+          <div class="cert-actions">
+            <button type="submit" class="btn-primary">Маалыматты сактоо</button>
+            <button type="button" class="btn-ghost" data-close="modal-cert">Кийинчерээк</button>
+          </div>
+          <p class="cert-saved-msg" id="cert-saved-msg" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="pilot-data.js"></script>
+  <script src="pilot.js"></script>
+</body>
+</html>
