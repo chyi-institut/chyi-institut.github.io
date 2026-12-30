@@ -184,8 +184,9 @@ const russian = {
   servicesTitle: 'Удобные сервисы',
   serviceScheduleTitle: 'План-график курсов',
   serviceScheduleSub: 'Онлайн-курсы и расписание обучения',
-  serviceNormativeTitle: 'Нормативная база и руководство',
-  serviceNormativeSub: 'Официальные документы и правила работы',
+  serviceGuideSub: 'Инструкции по работе с сайтом',
+  serviceNormativeTitle: 'Нормативная база',
+  serviceNormativeSub: 'Законы, приказы и стандарты',
   advantagesTitle: 'Преимущества института',
   advReformTitle: '12-летнее образование',
   advReformSub: 'Поддержка по новым стандартам «Алтын Казык»',
@@ -1074,7 +1075,7 @@ schoolDialog.addEventListener('close', () => schoolDialogOpener?.focus({ prevent
 const coursesDialog = document.querySelector('#courses-dialog');
 const coursesHeroButton = document.querySelector('.hero-actions [data-open-courses]');
 const scheduleDialog = document.querySelector('#schedule');
-const scheduleHeroLink = document.querySelector('.hero-actions a[href="#schedule"]');
+const scheduleHeroLink = document.querySelector('.hero-actions a[href="#schedule"]') || document.querySelector('.services-list a[href="#schedule"]') || document.querySelector('a[href="#schedule"]');
 const scheduleContent = scheduleDialog.querySelector('.courses-dialog-body');
 let coursesDialogOpener;
 let scheduleDialogOpener;
@@ -1096,7 +1097,7 @@ function openCoursesDialog(opener, focusId) {
 }
 
 function openScheduleDialog(opener = scheduleHeroLink) {
-  scheduleDialogOpener = opener;
+  scheduleDialogOpener = opener || scheduleHeroLink || document.querySelector('.search-open');
   if (!scheduleDialog.open) {
     scheduleDialog.showModal();
     scheduleContent.scrollTop = 0;

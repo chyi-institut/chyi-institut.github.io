@@ -986,7 +986,7 @@ body.home-redesign .gallery-copy p {
 body.home-redesign .gallery-card .photo-carousel {
   width: 100%;
   max-width: 520px;
-  justify-self: end;
+  justify-self: stretch;
   background: var(--hr-bg);
   border-radius: var(--hr-radius-lg);
   padding: 14px;
@@ -1523,5 +1523,44 @@ body.home-redesign .home-hero-section {
   }
   body.home-redesign .directions-section {
     padding-top: 10px;
+  }
+}
+
+/* ===== v3 compact footer and mobile cabinet link ===== */
+body.home-redesign .footer-grid-compact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  padding-bottom: 1.5rem;
+  align-items: start;
+}
+body.home-redesign .footer-grid-compact > div:first-child {
+  grid-column: auto;
+}
+body.home-redesign .footer-grid-compact > div:last-child {
+  justify-self: stretch;
+  width: auto;
+  padding-left: clamp(1rem, 4vw, 3.5rem);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+@media (max-width: 1120px) {
+  body.home-redesign .site-header .main-nav .nav-cabinet {
+    margin-top: 4px;
+    background: #fff1b8;
+    color: #2e1e72;
+    font-weight: 700;
+  }
+}
+@media (max-width: 640px) {
+  body.home-redesign .footer-grid-compact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  body.home-redesign .footer-grid-compact > div:last-child {
+    justify-self: stretch;
+    width: auto;
+    padding-left: 0;
+    padding-top: 1.25rem;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
   }
 }
