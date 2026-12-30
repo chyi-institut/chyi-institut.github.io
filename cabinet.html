@@ -29,7 +29,7 @@
   <script src="qr.js?v=c3portal1" defer></script>
   <script src="portal.js?v=20261213cert" defer></script>
   <script src="cabinet.js?v=20261213cert" defer></script>
-  <script src="role-cabinets.js?v=20261230rc1" defer></script>
+  <script src="role-cabinets.js?v=20261230rc2" defer></script>
 </head>
 <body class="portal-page" data-page-title-ky="Менин курстарым · Чүй облустук билим берүү институту" data-page-title-ru="Мои курсы · Чуйский областной институт образования" data-page-description-ky="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат." data-page-description-ru="Личный кабинет учителя: профиль АИС «Мугалим», 20 курсов и сертификат.">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -83,18 +83,19 @@
           <span class="role-tab-title">🏛 Администрация</span>
           <span class="role-tab-sub">Мониторинг, журнал жана отчёттор</span>
         </button>
-        <button type="button" class="role-tab" role="tab" data-role="teacher" aria-selected="true">
-          <span class="role-tab-title">👩‍🏫 Мугалимдер</span>
-          <span class="role-tab-sub">АИС профили, 20 курс жана сертификат</span>
+        <button type="button" class="role-tab" role="tab" data-role="teacher" aria-selected="false">
+          <span class="role-tab-title">👩‍🏫 Тренерлер</span>
+          <span class="role-tab-sub">ЧОББИде иштеген тренерлер: журнал, курстар</span>
         </button>
-        <button type="button" class="role-tab" role="tab" data-role="listener" aria-selected="false">
+        <button type="button" class="role-tab" role="tab" data-role="listener" aria-selected="true">
           <span class="role-tab-title">🎓 Угуучулар</span>
-          <span class="role-tab-sub">Деңгээл тести, справка жана окуу</span>
+          <span class="role-tab-sub">Мектеп мугалимдери: АИС профили, курстар, сертификат</span>
         </button>
       </div>
     </div>
     <div id="role-panel-admin" class="role-panel" hidden></div>
-    <div id="role-panel-teacher" class="role-panel">
+    <div id="role-panel-teacher" class="role-panel" hidden></div>
+    <div id="role-panel-listener" class="role-panel">
     <section class="wrap portal-section no-print" aria-labelledby="profile-title">
       <div class="section-head">
         <div class="section-head-help"><h2 id="profile-title" data-t="profileTitle">АИС «Мугалим» профили</h2><a class="help-link" href="guide.html#certificate" title="Колдонмо: сертификат алуу" aria-label="Колдонмо: сертификат алуу">?</a></div>
@@ -193,7 +194,6 @@
       </div>
     </section>
     </div>
-    <div id="role-panel-listener" class="role-panel" hidden></div>
     <noscript><p class="wrap">Бул барак JavaScript менен иштейт. / Эта страница работает с JavaScript.</p></noscript>
   </main>
   <footer class="footer">

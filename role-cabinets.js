@@ -3,7 +3,7 @@
 
   var ADMIN_CODE_DEFAULT = '2026';
   var ADMIN_AUTH_KEY = 'chyi_admin_unlocked';
-  var LISTENER_PROFILE_KEY = 'chyi_listener_profile';
+  var TRAINER_PROFILE_KEY = 'chyi_trainer_profile';
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -37,7 +37,7 @@
     var liveCourses = allCourses.filter(function (c) { return !!c.href; });
 
     var portalProfile = readJSON('chyi_portal_profile_v1', null) || readJSON('chyi_teacher_profile', null);
-    var listenerProfile = readJSON(LISTENER_PROFILE_KEY, null);
+    var trainerProfile = readJSON(TRAINER_PROFILE_KEY, null);
     var rows = [];
 
     for (var i = 0; i < localStorage.length; i++) {
@@ -47,7 +47,7 @@
         var val = readJSON(k, null);
         if (val && val.proctorResult) {
           rows.push({
-            name: (portalProfile && portalProfile.name) || (listenerProfile && listenerProfile.name) || 'Угуучу',
+            name: (portalProfile && portalProfile.name) || 'Угуучу (мектеп мугалими)',
             course: '12 жылдык окуу (Тест)',
             score: val.proctorResult.pct + '% (' + val.proctorResult.score + '/' + val.proctorResult.total + ')',
             status: val.proctorResult.levelLabel || (val.proctorResult.passed ? 'Өттү' : 'Өткөн жок'),
@@ -63,7 +63,7 @@
       courseCount: allCourses.length,
       liveCount: liveCourses.length,
       portalProfile: portalProfile,
-      listenerProfile: listenerProfile,
+      trainerProfile: trainerProfile,
       rows: rows
     };
   }
@@ -218,90 +218,85 @@
     });
   }
 
-  function renderListenerPanel(mount) {
+  function renderTrainerPanel(mount) {
     var lang = getLang();
-    var profile = readJSON(LISTENER_PROFILE_KEY, { name: '', org: '', direction: '', contact: '' });
+    var profile = readJSON(TRAINER_PROFILE_KEY, { name: '', dept: '', subject: '', roleTitle: '' });
     var stats = collectLocalStats();
 
     var t = lang === 'ru' ? {
-      title: 'Кабинет слушателя',
-      lead: 'Заполните данные слушателя, пройдите диагностический тест уровня и отслеживайте свои справки и сертификаты.',
-      nameLbl: 'ФИО слушателя',
-      orgLbl: 'Школа / Учреждение',
-      dirLbl: 'Направление / Предмет',
-      contactLbl: 'Телефон или Email',
-      saveBtn: 'Сохранить данные',
-      savedMsg: 'Данные слушателя сохранены.',
-      testCardTitle: 'Диагностический тест уровня (51%+)',
-      testCardDesc: 'Онлайн-тест с камерой для определения уровня и получения официальной справки.',
-      testBtn: 'Пройти тест уровня →',
-      coursesCardTitle: 'Онлайн-курсы института',
-      coursesCardDesc: 'Откройте направления обучения и выберите нужный курс.',
-      coursesBtn: 'Выбрать курс →',
-      resultsTitle: 'Мои результаты и справки',
-      empty: 'Вы ещё не проходили тестирование на этом устройстве.'
+      title: 'Кабинет тренера ЧОИО',
+      lead: 'Рабочее пространство преподавателей и тренеров Чуйского областного института образования: журнал, учебные модули и мониторинг слушателей.',
+      nameLbl: 'ФИО тренера',
+      deptLbl: 'Кафедра / Отдел ЧОИО',
+      subjLbl: 'Преподаваемый предмет / направление',
+      roleLbl: 'Должность',
+      saveBtn: 'Сохранить профиль тренера',
+      savedMsg: 'Профиль тренера сохранён.',
+      qJournalTitle: 'Электронный журнал тренера',
+      qJournalDesc: 'Учёт посещаемости слушателей, учебной нагрузки и экзаменов.',
+      qJournalBtn: 'Открыть журнал →',
+      qCoursesTitle: 'Учебные материалы и 21 курс',
+      qCoursesDesc: 'Просмотр лекций, методик, практических заданий и тестов по направлениям.',
+      qCoursesBtn: 'Открыть курсы →',
+      qTestTitle: 'Диагностический тест уровня (51%+)',
+      qTestDesc: 'Пробный тест с веб-камерой и выдачей справки для слушателей.',
+      qTestBtn: 'Открыть тест →',
+      qMonTitle: 'Мониторинг и рейтинг районов',
+      qMonDesc: 'Сводка прохождения курсов школьными учителями по районам.',
+      qMonBtn: 'Смотреть мониторинг →'
     } : {
-      title: 'Угуучунун жеке кабинети',
-      lead: 'Угуучунун маалыматын толтуруп, деңгээл аныктоочу тесттен өтүңүз жана справка, сертификаттарыңызды көзөмөлдөңүз.',
-      nameLbl: 'Угуучунун аты-жөнү',
-      orgLbl: 'Мектеп / Мекеме',
-      dirLbl: 'Багыт / Предмет',
-      contactLbl: 'Телефон же Email',
-      saveBtn: 'Маалыматты сактоо',
-      savedMsg: 'Угуучунун маалыматы сакталды.',
-      testCardTitle: 'Деңгээл аныктоочу тест (51%+)',
-      testCardDesc: 'Веб-камера көзөмөлү менен онлайн-тест тапшырып, расмий справка алыңыз.',
-      testBtn: 'Тестти тапшыруу →',
-      coursesCardTitle: 'Институттун онлайн курстары',
-      coursesCardDesc: 'Окуу багыттарын ачып, өзүңүзгө керектүү курсту тандаңыз.',
-      coursesBtn: 'Курс тандоо →',
-      resultsTitle: 'Менин жыйынтыктарым жана справкаларым',
-      empty: 'Бул түзмөктө азырынча тест тапшырыла элек.'
+      title: 'ЧОББИ тренеринин жеке кабинети',
+      lead: 'Чүй облустук билим берүү институтунда иштеген тренерлер жана окутуучулар үчүн жумушчу бөлүм: журнал, окуу модулдары жана угуучулардын мониторинги.',
+      nameLbl: 'Тренердин аты-жөнү',
+      deptLbl: 'ЧОББИ кафедрасы / бөлүмү',
+      subjLbl: 'Окуткан предмети / багыты',
+      roleLbl: 'Кызматы',
+      saveBtn: 'Тренер профилин сактоо',
+      savedMsg: 'Тренердин профили сакталды.',
+      qJournalTitle: 'Тренердин электрондук журналы',
+      qJournalDesc: 'Угуучулардын катышуусун, окуу жүктөмүн жана экзамендерди жүргүзүү.',
+      qJournalBtn: 'Журналды ачуу →',
+      qCoursesTitle: 'Окуу материалдары (' + stats.courseCount + ' курс)',
+      qCoursesDesc: 'Багыттар боюнча лекцияларды, усулдук колдонмолорду жана тесттерди көрүү.',
+      qCoursesBtn: 'Курстарды ачуу →',
+      qTestTitle: 'Деңгээл аныктоочу тест (51%+)',
+      qTestDesc: 'Угуучулар үчүн веб-камера көзөмөлү бар тест жана справка берүү үлгүсү.',
+      qTestBtn: 'Тестти көрүү →',
+      qMonTitle: 'Райондук мониторинг жана рейтинг',
+      qMonDesc: 'Мектеп мугалимдеринин (угуучулардын) курстардан өтүү статистикасы.',
+      qMonBtn: 'Мониторингди көрүү →'
     };
-
-    var resHtml = stats.rows.length
-      ? stats.rows.map(function (r) {
-          return '<div class="role-quick-card">' +
-            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">' +
-              '<strong>' + esc(r.course) + '</strong>' +
-              '<span class="role-badge ' + (r.passed ? 'ok' : 'bad') + '">' + esc(r.score) + '</span>' +
-            '</div>' +
-            '<p>' + esc(r.status + ' · ' + r.date) + '</p>' +
-            '<a class="button secondary" href="courses/12-zhyldyk-okuu.html">' + esc(t.testBtn) + '</a>' +
-          '</div>';
-        }).join('')
-      : '<div class="portal-card"><p style="margin:0">' + esc(t.empty) + '</p></div>';
 
     mount.innerHTML =
       '<section class="wrap portal-section">' +
         '<div class="section-head"><h2 style="margin-top:0">' + esc(t.title) + '</h2><p>' + esc(t.lead) + '</p></div>' +
-        '<form id="listenerProfileForm" class="portal-card" style="margin-bottom:18px">' +
+        '<form id="trainerProfileForm" class="portal-card" style="margin-bottom:18px">' +
           '<div class="field-grid">' +
-            '<label><span>' + esc(t.nameLbl) + '</span><input id="lName" required value="' + esc(profile.name) + '"></label>' +
-            '<label><span>' + esc(t.orgLbl) + '</span><input id="lOrg" required value="' + esc(profile.org) + '"></label>' +
-            '<label><span>' + esc(t.dirLbl) + '</span><input id="lDir" value="' + esc(profile.direction) + '"></label>' +
-            '<label><span>' + esc(t.contactLbl) + '</span><input id="lContact" value="' + esc(profile.contact) + '"></label>' +
+            '<label><span>' + esc(t.nameLbl) + '</span><input id="tName" required value="' + esc(profile.name) + '"></label>' +
+            '<label><span>' + esc(t.deptLbl) + '</span><input id="tDept" required value="' + esc(profile.dept) + '"></label>' +
+            '<label><span>' + esc(t.subjLbl) + '</span><input id="tSubj" value="' + esc(profile.subject) + '"></label>' +
+            '<label><span>' + esc(t.roleLbl) + '</span><input id="tRole" value="' + esc(profile.roleTitle) + '"></label>' +
           '</div>' +
-          '<div class="portal-actions"><button class="button primary" type="submit">' + esc(t.saveBtn) + '</button><p id="listenerStatus" role="status"></p></div>' +
+          '<div class="portal-actions"><button class="button primary" type="submit">' + esc(t.saveBtn) + '</button><p id="trainerStatus" role="status"></p></div>' +
         '</form>' +
         '<div class="role-grid">' +
-          '<div class="role-quick-card"><h3>' + esc(t.testCardTitle) + '</h3><p>' + esc(t.testCardDesc) + '</p><a class="button primary" href="courses/12-zhyldyk-okuu.html">' + esc(t.testBtn) + '</a></div>' +
-          '<div class="role-quick-card"><h3>' + esc(t.coursesCardTitle) + '</h3><p>' + esc(t.coursesCardDesc) + '</p><a class="button secondary" href="index.html#directions">' + esc(t.coursesBtn) + '</a></div>' +
+          '<div class="role-quick-card"><h3>' + esc(t.qJournalTitle) + '</h3><p>' + esc(t.qJournalDesc) + '</p><a class="button primary" href="journal.html">' + esc(t.qJournalBtn) + '</a></div>' +
+          '<div class="role-quick-card"><h3>' + esc(t.qCoursesTitle) + '</h3><p>' + esc(t.qCoursesDesc) + '</p><a class="button secondary" href="index.html#directions">' + esc(t.qCoursesBtn) + '</a></div>' +
+          '<div class="role-quick-card"><h3>' + esc(t.qTestTitle) + '</h3><p>' + esc(t.qTestDesc) + '</p><a class="button secondary" href="courses/12-zhyldyk-okuu.html">' + esc(t.qTestBtn) + '</a></div>' +
+          '<div class="role-quick-card"><h3>' + esc(t.qMonTitle) + '</h3><p>' + esc(t.qMonDesc) + '</p><a class="button secondary" href="index.html#training-monitoring">' + esc(t.qMonBtn) + '</a></div>' +
         '</div>' +
-        '<h3>' + esc(t.resultsTitle) + '</h3>' +
-        '<div class="role-grid">' + resHtml + '</div>' +
       '</section>';
 
-    document.getElementById('listenerProfileForm').addEventListener('submit', function (e) {
+    document.getElementById('trainerProfileForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var next = {
-        name: (document.getElementById('lName').value || '').trim(),
-        org: (document.getElementById('lOrg').value || '').trim(),
-        direction: (document.getElementById('lDir').value || '').trim(),
-        contact: (document.getElementById('lContact').value || '').trim()
+        name: (document.getElementById('tName').value || '').trim(),
+        dept: (document.getElementById('tDept').value || '').trim(),
+        subject: (document.getElementById('tSubj').value || '').trim(),
+        roleTitle: (document.getElementById('tRole').value || '').trim()
       };
-      localStorage.setItem(LISTENER_PROFILE_KEY, JSON.stringify(next));
-      document.getElementById('listenerStatus').textContent = t.savedMsg;
+      localStorage.setItem(TRAINER_PROFILE_KEY, JSON.stringify(next));
+      document.getElementById('trainerStatus').textContent = t.savedMsg;
     });
   }
 
@@ -312,18 +307,18 @@
       teacher: document.getElementById('role-panel-teacher'),
       listener: document.getElementById('role-panel-listener')
     };
-    if (!tabs.length || !panels.teacher) return;
+    if (!tabs.length || !panels.listener) return;
 
     function updateTabLabels() {
       var lang = getLang();
       var labels = lang === 'ru' ? {
         admin: ['🏛 Администрация', 'Мониторинг, журнал и отчёты'],
-        teacher: ['👩‍🏫 Учителя', 'Профиль АИС, 20 курсов и сертификат'],
-        listener: ['🎓 Слушатели', 'Тест уровня, справка и обучение']
+        teacher: ['👩‍🏫 Тренеры', 'Тренеры ЧОИО: журнал и курсы'],
+        listener: ['🎓 Слушатели', 'Учителя школ: АИС профиль, курсы и сертификат']
       } : {
         admin: ['🏛 Администрация', 'Мониторинг, журнал жана отчёттор'],
-        teacher: ['👩‍🏫 Мугалимдер', 'АИС профили, 20 курс жана сертификат'],
-        listener: ['🎓 Угуучулар', 'Деңгээл тести, справка жана окуу']
+        teacher: ['👩‍🏫 Тренерлер', 'ЧОББИде иштеген тренерлер: журнал, курстар'],
+        listener: ['🎓 Угуучулар', 'Мектеп мугалимдери: АИС профили, курстар, сертификат']
       };
       tabs.forEach(function (btn) {
         var r = btn.getAttribute('data-role');
@@ -335,7 +330,7 @@
     }
 
     function activateRole(role) {
-      var active = panels[role] ? role : 'teacher';
+      var active = panels[role] ? role : 'listener';
       tabs.forEach(function (btn) {
         btn.setAttribute('aria-selected', btn.getAttribute('data-role') === active ? 'true' : 'false');
       });
@@ -343,7 +338,7 @@
         if (panels[key]) panels[key].hidden = (key !== active);
       });
       if (active === 'admin' && panels.admin) renderAdminPanel(panels.admin);
-      if (active === 'listener' && panels.listener) renderListenerPanel(panels.listener);
+      if (active === 'teacher' && panels.teacher) renderTrainerPanel(panels.teacher);
     }
 
     tabs.forEach(function (btn) {
@@ -364,7 +359,7 @@
 
     var urlRole = new URLSearchParams(global.location.search).get('role');
     updateTabLabels();
-    activateRole(panels[urlRole] ? urlRole : 'teacher');
+    activateRole(panels[urlRole] ? urlRole : 'listener');
   }
 
   if (document.readyState === 'loading') {
