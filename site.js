@@ -1084,8 +1084,48 @@ function isCoursesHash(hash) {
   return hash === '#online-courses' || hash.startsWith('#dept-') || hash.startsWith('#course-');
 }
 
+function applyCoursesDepartmentFilter(deptHash) {
+  const list = coursesDialog.querySelector('#online-course-list');
+  if (!list) return;
+  const cards = [...list.querySelectorAll('.department-card')];
+  const targetId = deptHash && deptHash.startsWith('#dept-') ? deptHash.slice(1) : null;
+  let resetBtn = coursesDialog.querySelector('#show-all-depts-btn');
+  if (!resetBtn) {
+    resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.id = 'show-all-depts-btn';
+    resetBtn.className = 'pill-outline-btn';
+    resetBtn.style.marginBottom = '14px';
+    resetBtn.addEventListener('click', () => applyCoursesDepartmentFilter(null));
+    list.parentElement.insertBefore(resetBtn, list);
+  }
+  resetBtn.textContent = language === 'ru' ? '← Показать все направления' : '← Бардык багыттарды көрсөтүү';
+
+  if (targetId && cards.some((card) => card.id === targetId)) {
+    for (const card of cards) {
+      const match = card.id === targetId;
+      card.hidden = !match;
+      card.style.display = match ? '' : 'none';
+    }
+    list.classList.add('is-filtered');
+    list.style.gridTemplateColumns = 'minmax(0, 1fr)';
+    resetBtn.hidden = false;
+    resetBtn.style.display = '';
+  } else {
+    for (const card of cards) {
+      card.hidden = false;
+      card.style.display = '';
+    }
+    list.classList.remove('is-filtered');
+    list.style.gridTemplateColumns = '';
+    resetBtn.hidden = true;
+    resetBtn.style.display = 'none';
+  }
+}
+
 function openCoursesDialog(opener, focusId) {
   coursesDialogOpener = opener ?? coursesHeroButton;
+  applyCoursesDepartmentFilter(focusId && focusId.startsWith('#dept-') ? focusId : null);
   if (!coursesDialog.open) coursesDialog.showModal();
   updateMenu(false);
   const target = focusId ? coursesDialog.querySelector(focusId) : null;
