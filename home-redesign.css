@@ -2528,3 +2528,328 @@ body.home-redesign #courses-dialog .department-card.tone-3 .department-subject:n
     flex: 0 0 100%;
   }
 }
+
+/* ===== Inside3: soft 3D course illustrations, vivid gradients ===== */
+body.home-redesign #courses-dialog .subject-card-head { display: none; }
+body.home-redesign #courses-dialog .subject-card-art3d {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 128px;
+  height: 118px;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px rgba(40, 24, 90, .18));
+  transition: transform .25s ease;
+}
+body.home-redesign #courses-dialog a.subject-card:hover .subject-card-art3d {
+  transform: translateY(-4px) scale(1.05) rotate(-2deg);
+}
+
+/* per-course gradients: [top-left light, bottom-right deeper, accent] */
+body.home-redesign #courses-dialog .course-kyrgyz { --g1:#f3efff; --g2:#d9ccff; --g3:#b9a3ff; }
+body.home-redesign #courses-dialog .course-english { --g1:#eef4ff; --g2:#d3e2ff; --g3:#a9c6ff; }
+body.home-redesign #courses-dialog .course-russian { --g1:#fff0f5; --g2:#ffd9e6; --g3:#ffb3cd; }
+body.home-redesign #courses-dialog .course-taryh { --g1:#fff6e6; --g2:#ffe6bd; --g3:#ffd08a; }
+body.home-redesign #courses-dialog .course-koom { --g1:#fff1ea; --g2:#ffdccb; --g3:#ffbf9f; }
+body.home-redesign #courses-dialog .course-religion { --g1:#f8f0ff; --g2:#ead8fb; --g3:#d3b3f2; }
+body.home-redesign #courses-dialog .course-matematika { --g1:#fff9e3; --g2:#ffefb0; --g3:#ffe07a; }
+body.home-redesign #courses-dialog .course-informatika { --g1:#eaf8ff; --g2:#cdeeff; --g3:#9fdcff; }
+body.home-redesign #courses-dialog .course-fizika { --g1:#f1eeff; --g2:#ddd6ff; --g3:#bfb2ff; }
+body.home-redesign #courses-dialog .course-chemistry { --g1:#e9fbf7; --g2:#c9f2e8; --g3:#9be3d2; }
+body.home-redesign #courses-dialog .course-biology { --g1:#f0fbe9; --g2:#d8f3c6; --g3:#b6e69a; }
+body.home-redesign #courses-dialog .course-geography { --g1:#eafafd; --g2:#c9f0f7; --g3:#9fe0ee; }
+body.home-redesign #courses-dialog .course-denetarbiya { --g1:#fff3ea; --g2:#ffdfc9; --g3:#ffc39c; }
+body.home-redesign #courses-dialog .course-surot { --g1:#fff0fa; --g2:#fbd8f1; --g3:#f4b3e2; }
+body.home-redesign #courses-dialog .course-muzyka { --g1:#f5efff; --g2:#e4d6ff; --g3:#cbb3ff; }
+body.home-redesign #courses-dialog .course-pre-military { --g1:#eef2fb; --g2:#d6dff3; --g3:#b3c3e8; }
+body.home-redesign #courses-dialog .course-bashtalgyych { --g1:#eefaf1; --g2:#d3f1dc; --g3:#abe3bd; }
+body.home-redesign #courses-dialog .course-preschool { --g1:#fff6e8; --g2:#ffe7c2; --g3:#ffd28f; }
+body.home-redesign #courses-dialog .course-inclusion { --g1:#fff0f6; --g2:#ffd9e8; --g3:#ffb6d2; }
+body.home-redesign #courses-dialog .course-libraries { --g1:#f4f0ff; --g2:#e2d9ff; --g3:#c7b8ff; }
+body.home-redesign #courses-dialog .course-12-zhyldyk { --g1:#fbf4ff; --g2:#efe0ff; --g3:#dcc0ff; }
+
+body.home-redesign #courses-dialog .subject-card,
+body.home-redesign #courses-dialog .department-subject:nth-child(3n + 2) > .subject-card:not(.is-soon),
+body.home-redesign #courses-dialog .department-subject:nth-child(3n) > .subject-card:not(.is-soon),
+body.home-redesign #courses-dialog .subject-card.is-soon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.75);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 55%),
+    linear-gradient(150deg, var(--g1, #f3efff) 0%, var(--g2, #e2d9ff) 58%, var(--g3, #c7b8ff) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 2px 4px rgba(38,25,96,.05),
+    0 14px 30px rgba(38,25,96,.10);
+}
+body.home-redesign #courses-dialog .subject-card::before {
+  height: 0;
+  background: none;
+}
+body.home-redesign #courses-dialog .subject-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: auto;
+  right: -34px;
+  bottom: -46px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.75), rgba(255,255,255,.18) 70%);
+  pointer-events: none;
+}
+body.home-redesign #courses-dialog .department-subject:nth-child(3n + 2) > .subject-card::after {
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.75), rgba(255,255,255,.18) 70%);
+}
+body.home-redesign #courses-dialog a.subject-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 20px 40px rgba(38,25,96,.18);
+  border-color: #fff;
+}
+body.home-redesign #courses-dialog .department-card .subject-card-title {
+  color: #1b1540;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+body.home-redesign #courses-dialog .department-card .subject-card-lead {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: #3a3458;
+}
+body.home-redesign #courses-dialog .subject-card-cta {
+  background: #fff;
+  border: 1px solid rgba(46,30,114,.10);
+  color: #2e1e72;
+  box-shadow: 0 6px 14px rgba(46,30,114,.14);
+}
+body.home-redesign #courses-dialog a.subject-card:hover .subject-card-cta {
+  background: #3b2888;
+  border-color: #3b2888;
+  color: #fff;
+}
+
+/* Desktop card layout: text left, big illustration right */
+@media (min-width: 45.01rem) {
+  body.home-redesign #courses-dialog .subject-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 132px;
+    grid-template-areas:
+      "title art"
+      "lead art"
+      "cta art";
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    column-gap: 10px;
+    row-gap: 8px;
+    min-height: 196px;
+    padding: 22px 16px 20px 22px;
+    border-radius: 24px;
+  }
+  body.home-redesign #courses-dialog .subject-card-art3d {
+    grid-area: art;
+    align-self: center;
+    width: 132px;
+    height: 132px;
+  }
+  body.home-redesign #courses-dialog .department-card .subject-card-title { grid-area: title; margin: 0; font-size: 1.16rem; }
+  body.home-redesign #courses-dialog .department-card .subject-card-lead { grid-area: lead; align-self: start; }
+  body.home-redesign #courses-dialog .subject-card-cta { grid-area: cta; margin-top: 6px; }
+  body.home-redesign #courses-dialog .subject-card::after { right: -40px; bottom: -60px; }
+}
+
+/* Mobile: compact two-column cards */
+@media (max-width: 45rem) {
+  body.home-redesign #courses-dialog .department-subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  body.home-redesign #courses-dialog .subject-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 0;
+    padding: 12px 12px 12px;
+    border-radius: 20px;
+  }
+  body.home-redesign #courses-dialog .subject-card-art3d {
+    order: -1;
+    align-self: center;
+    width: 100%;
+    height: 92px;
+    margin-bottom: 2px;
+  }
+  body.home-redesign #courses-dialog .department-card .subject-card-title {
+    margin: 0;
+    font-size: .98rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  body.home-redesign #courses-dialog .department-card .subject-card-lead {
+    font-size: .8rem;
+    line-height: 1.4;
+  }
+  body.home-redesign #courses-dialog .subject-card-cta {
+    margin-top: auto;
+    min-height: 38px;
+    padding: 6px 12px;
+    font-size: .78rem;
+  }
+  body.home-redesign #courses-dialog .subject-card::after {
+    top: -30px;
+    right: -30px;
+    bottom: auto;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+  }
+}
+@media (max-width: 340px) {
+  body.home-redesign #courses-dialog .department-subjects { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Header: deeper, more dimensional */
+body.home-redesign #courses-dialog .courses-dialog-header {
+  background:
+    radial-gradient(60% 140% at 0% 100%, rgba(167, 139, 250, .45) 0%, rgba(167,139,250,0) 60%),
+    radial-gradient(50% 120% at 80% -20%, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(120deg, #2c1c70 0%, #432fa0 48%, #5b41bd 100%);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.12), 0 10px 24px rgba(30, 18, 80, .18);
+}
+body.home-redesign #courses-dialog .courses-dialog-header::before {
+  box-shadow: 0 10px 24px rgba(255, 200, 40, .35), inset -6px -6px 14px rgba(200, 140, 0, .18);
+}
+body.home-redesign #courses-dialog .courses-dialog-header::after {
+  box-shadow: inset 6px 6px 14px rgba(90, 60, 200, .18);
+}
+body.home-redesign #courses-dialog .courses-dialog-header h2 {
+  text-shadow: 0 2px 10px rgba(20, 10, 60, .25);
+}
+
+/* Department banner: richer depth */
+body.home-redesign #courses-dialog .dept-banner {
+  border: 1px solid rgba(255,255,255,.8);
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(115deg, #fff 0%, var(--in-soft) 40%, var(--in-mid) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 12px 28px rgba(46, 30, 114, .10);
+}
+body.home-redesign #courses-dialog .dept-banner::before {
+  background: radial-gradient(circle at 40% 40%, rgba(255,255,255,.7), rgba(255,255,255,.15) 72%);
+  border-radius: 50%;
+  width: 260px;
+  height: 260px;
+  right: -40px;
+  bottom: -110px;
+}
+body.home-redesign #courses-dialog .dept-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -30px;
+  top: -50px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.45);
+  pointer-events: none;
+}
+body.home-redesign #courses-dialog .dept-banner-art {
+  filter: drop-shadow(0 12px 14px rgba(46, 30, 114, .18));
+}
+body.home-redesign #courses-dialog .dept-banner-count {
+  box-shadow: 0 4px 10px rgba(200, 150, 0, .22);
+}
+@media (max-width: 45rem) {
+  body.home-redesign #courses-dialog .dept-banner::before {
+    width: 150px;
+    height: 150px;
+    right: -30px;
+    bottom: -70px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.home-redesign #courses-dialog .subject-card-art3d { transition: none; }
+  body.home-redesign #courses-dialog a.subject-card:hover .subject-card-art3d { transform: none; }
+}
+
+/* Inside3 fixes: compact CTA, larger desktop illustration */
+body.home-redesign #courses-dialog .subject-card-cta {
+  justify-self: start;
+  align-self: end;
+  width: max-content;
+  max-width: 100%;
+  white-space: nowrap;
+}
+@media (min-width: 45.01rem) {
+  body.home-redesign #courses-dialog .subject-card {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    min-height: 210px;
+  }
+  body.home-redesign #courses-dialog .subject-card-art3d {
+    width: 150px;
+    height: 150px;
+  }
+}
+
+/* Inside3 desktop: illustration on top, full-width text below */
+@media (min-width: 45.01rem) {
+  body.home-redesign #courses-dialog .subject-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 0;
+    padding: 18px 20px 20px;
+  }
+  body.home-redesign #courses-dialog .subject-card-art3d {
+    order: -1;
+    align-self: center;
+    width: 100%;
+    height: 138px;
+    margin-bottom: 6px;
+  }
+  body.home-redesign #courses-dialog .department-card .subject-card-title { margin: 0; }
+  body.home-redesign #courses-dialog .subject-card-cta { margin-top: auto; align-self: flex-start; }
+  body.home-redesign #courses-dialog .subject-card::after {
+    top: -70px;
+    right: -50px;
+    bottom: auto;
+    width: 230px;
+    height: 230px;
+  }
+}
+
+/* Inside3: banner depth */
+body.home-redesign #courses-dialog .department-card.tone-1 { --bn1:#efe9ff; --bn2:#d9ccff; }
+body.home-redesign #courses-dialog .department-card.tone-2 { --bn1:#f8ecfc; --bn2:#ecd2f6; }
+body.home-redesign #courses-dialog .department-card.tone-3 { --bn1:#fff4d9; --bn2:#ffe6ad; }
+body.home-redesign #courses-dialog .department-card.tone-4 { --bn1:#fdecf8; --bn2:#f6d3ee; }
+body.home-redesign #courses-dialog .department-card.tone-5 { --bn1:#e9f3fd; --bn2:#d0e4f8; }
+body.home-redesign #courses-dialog .department-card.tone-6 { --bn1:#e8f7ef; --bn2:#ccecdc; }
+body.home-redesign #courses-dialog .dept-banner {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(59,40,136,.10) 1.2px, transparent 0) 0 0 / 16px 16px,
+    radial-gradient(60% 140% at 100% 100%, var(--bn2, #d9ccff) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(115deg, #ffffff 0%, var(--bn1, #efe9ff) 55%, var(--bn2, #d9ccff) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -10px 24px rgba(59,40,136,.05),
+    0 14px 30px rgba(46, 30, 114, .12);
+}
+body.home-redesign #courses-dialog .department-card .dept-banner-copy h3 {
+  color: #221a52;
+}
+body.home-redesign #courses-dialog .courses-dept-switch button.is-active {
+  background: linear-gradient(135deg, #4a34ad, #2e1e72);
+  box-shadow: 0 8px 18px rgba(46, 30, 114, .28), inset 0 1px 0 rgba(255,255,255,.25);
+}

@@ -479,6 +479,18 @@ function dialogCourseIcon(course) {
   return wrap;
 }
 
+function courseArtImage(course) {
+  const img = document.createElement('img');
+  img.className = 'subject-card-art3d';
+  img.src = 'assets/home/courses/c-' + course.id + '.webp?v=20261231in3';
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.width = 320;
+  img.height = 320;
+  return img;
+}
+
 function renderDepartmentSubject(course, idx = 0) {
   const item = document.createElement('li');
   item.id = `course-${course.id}`;
@@ -489,7 +501,7 @@ function renderDepartmentSubject(course, idx = 0) {
   if (isLiveCourse(course)) {
     item.className = `department-subject is-live subject-card-item ${toneClass}`;
     const card = document.createElement('a');
-    card.className = `subject-card ${toneClass}`;
+    card.className = `subject-card ${toneClass} course-${course.id}`;
     card.href = course.href;
     card.setAttribute('aria-label', courseOpenLabel(titleText));
 
@@ -512,12 +524,12 @@ function renderDepartmentSubject(course, idx = 0) {
     foot.className = 'subject-card-cta';
     foot.append(language === 'ru' ? 'Перейти к курсу' : 'Курска өтүү', courseIcon('i-chevron').querySelector('svg'));
 
-    card.append(head, title, ...(leadText ? [lead] : []), foot);
+    card.append(head, title, ...(leadText ? [lead] : []), foot, courseArtImage(course));
     item.append(card);
   } else {
     item.className = `department-subject is-soon subject-card-item ${toneClass}`;
     const card = document.createElement('div');
-    card.className = `subject-card is-soon ${toneClass}`;
+    card.className = `subject-card is-soon ${toneClass} course-${course.id}`;
 
     const head = document.createElement('div');
     head.className = 'subject-card-head';
@@ -532,7 +544,7 @@ function renderDepartmentSubject(course, idx = 0) {
     title.className = 'subject-card-title';
     title.textContent = titleText;
 
-    card.append(head, title);
+    card.append(head, title, courseArtImage(course));
     item.append(card);
   }
   return item;
