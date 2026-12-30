@@ -474,7 +474,12 @@ function renderDepartmentSubject(course, idx = 0) {
     foot.className = 'subject-card-cta';
     foot.append(language === 'ru' ? 'Перейти к курсу' : 'Курска өтүү', courseIcon('i-chevron').querySelector('svg'));
 
-    card.append(head, title, ...(leadText ? [lead] : []), foot);
+    const art = document.createElement('span');
+    art.className = 'subject-card-art';
+    art.setAttribute('aria-hidden', 'true');
+    art.append(courseIcon(course.icon || 'i-book').querySelector('svg'));
+
+    card.append(head, title, ...(leadText ? [lead] : []), foot, art);
     item.append(card);
   } else {
     item.className = `department-subject is-soon subject-card-item ${toneClass}`;
