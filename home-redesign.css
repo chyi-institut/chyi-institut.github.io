@@ -2049,3 +2049,482 @@ body.home-redesign #courses-dialog a.subject-card:hover .subject-card-cta {
   }
   body.home-redesign #courses-dialog .dept-banner-copy { padding-right: 64px; }
 }
+
+/* ===== Refined courses dialog ===== */
+body.home-redesign #courses-dialog .courses-dialog-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 22px 26px;
+  background: linear-gradient(115deg, #3b2888 0%, #4b34a8 65%, #563cb5 100%);
+}
+body.home-redesign #courses-dialog .courses-dialog-header::before,
+body.home-redesign #courses-dialog .courses-dialog-header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+body.home-redesign #courses-dialog .courses-dialog-header::before {
+  top: 0;
+  right: 112px;
+  width: 82px;
+  height: 82px;
+  border-radius: 0 0 0 100%;
+  background: #ffd84a;
+  opacity: .88;
+}
+body.home-redesign #courses-dialog .courses-dialog-header::after {
+  bottom: 0;
+  right: 194px;
+  width: 68px;
+  height: 68px;
+  border-radius: 100% 0 0 0;
+  background: #c4b5fd;
+  opacity: .85;
+}
+body.home-redesign #courses-dialog .courses-dialog-header .section-head,
+body.home-redesign #courses-dialog .courses-close {
+  position: relative;
+  z-index: 2;
+}
+body.home-redesign #courses-dialog .courses-dialog-header .section-head {
+  padding-right: 210px;
+}
+body.home-redesign #courses-dialog .courses-dialog-header h2 {
+  letter-spacing: -.025em;
+}
+
+body.home-redesign #courses-dialog .courses-dialog-body {
+  padding: 20px 22px 26px;
+}
+body.home-redesign #courses-dialog #online-course-list.department-list {
+  gap: 32px;
+}
+body.home-redesign #courses-dialog #online-course-list .department-card,
+body.home-redesign #courses-dialog #online-course-list.is-filtered .department-card {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+body.home-redesign #courses-dialog .department-card.tone-1 { --in-main:#5b3fc0; --in-alt:#7657d4; --in-dark:#3d278f; --in-soft:#eee8ff; --in-mid:#ded3ff; }
+body.home-redesign #courses-dialog .department-card.tone-2 { --in-main:#8747ae; --in-alt:#9b5cbd; --in-dark:#69358e; --in-soft:#f5eafa; --in-mid:#ead5f3; }
+body.home-redesign #courses-dialog .department-card.tone-3 { --in-main:#94600c; --in-alt:#a86e12; --in-dark:#784d0a; --in-soft:#fff3d6; --in-mid:#f6e4b7; }
+body.home-redesign #courses-dialog .department-card.tone-4 { --in-main:#a44391; --in-alt:#b858a3; --in-dark:#833174; --in-soft:#fbeafa; --in-mid:#f2d5ef; }
+body.home-redesign #courses-dialog .department-card.tone-5 { --in-main:#356aa8; --in-alt:#477fba; --in-dark:#28558c; --in-soft:#e8f2fc; --in-mid:#d3e5f7; }
+body.home-redesign #courses-dialog .department-card.tone-6 { --in-main:#287c66; --in-alt:#368e75; --in-dark:#1e6553; --in-soft:#e5f5ed; --in-mid:#cceadd; }
+
+body.home-redesign #courses-dialog .dept-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  align-items: center;
+  gap: 24px;
+  min-height: 148px;
+  padding: 0 28px 0 30px;
+  border: 1px solid var(--in-mid);
+  border-radius: 24px;
+  background: linear-gradient(110deg, #fff 0%, var(--in-soft) 38%, var(--in-mid) 100%);
+  box-shadow: 0 8px 22px rgba(46, 30, 114, .06);
+}
+body.home-redesign #courses-dialog .dept-banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 240px;
+  height: 100%;
+  border-radius: 100% 0 0 0;
+  background: rgba(255,255,255,.42);
+  pointer-events: none;
+}
+body.home-redesign #courses-dialog .dept-banner-icon { display: none; }
+body.home-redesign #courses-dialog .dept-banner-copy {
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  justify-content: start;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+  padding: 22px 0;
+}
+body.home-redesign #courses-dialog .department-card .dept-banner-copy h3 {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+body.home-redesign #courses-dialog .department-card .dept-banner-copy p {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  font-size: .96rem;
+  line-height: 1.5;
+  color: #383252;
+}
+body.home-redesign #courses-dialog .dept-banner-count {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  padding: 5px 12px;
+  background: #ffd84a;
+  color: #2e1e72;
+  white-space: nowrap;
+}
+body.home-redesign #courses-dialog .dept-banner-art {
+  width: 184px;
+  height: 140px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 18px;
+  align-self: center;
+}
+
+body.home-redesign #courses-dialog .department-subjects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 16px 2px 4px;
+}
+body.home-redesign #courses-dialog .department-subjects > .department-subject {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body.home-redesign #courses-dialog .subject-card {
+  --tile: var(--in-main);
+  --tile-dark: var(--in-dark);
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 210px;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--in-mid);
+  border-radius: 22px;
+  background: linear-gradient(165deg, #fff 0%, #fff 35%, var(--in-soft) 100%);
+  box-shadow: 0 2px 4px rgba(38,25,96,.04), 0 10px 24px rgba(38,25,96,.08);
+}
+body.home-redesign #courses-dialog .subject-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--tile), var(--tile-dark));
+  pointer-events: none;
+}
+body.home-redesign #courses-dialog .subject-card::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: 104px;
+  height: 88px;
+  border-radius: 0 0 0 100%;
+  background: var(--in-soft);
+  pointer-events: none;
+  z-index: 0;
+}
+body.home-redesign #courses-dialog .department-subject:nth-child(3n + 2) > .subject-card:not(.is-soon) {
+  --tile: var(--in-alt);
+  background: linear-gradient(160deg, var(--in-soft) 0%, #fff 100%);
+}
+body.home-redesign #courses-dialog .department-subject:nth-child(3n + 2) > .subject-card::after {
+  background: rgba(255,255,255,.7);
+}
+body.home-redesign #courses-dialog .department-subject:nth-child(3n) > .subject-card:not(.is-soon) {
+  --tile: var(--in-dark);
+  background: linear-gradient(150deg, #fff 0%, var(--in-soft) 60%, var(--in-mid) 140%);
+}
+body.home-redesign #courses-dialog .subject-card-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 18px 18px 18px 6px;
+  background: linear-gradient(145deg, var(--tile), var(--tile-dark));
+  box-shadow: 0 7px 14px color-mix(in srgb, var(--tile) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+  color: #fff;
+}
+body.home-redesign #courses-dialog .subject-card-icon svg {
+  width: 29px;
+  height: 29px;
+  stroke: #fff;
+  fill: none;
+  stroke-width: 1.8;
+}
+body.home-redesign #courses-dialog .department-card .subject-card-title {
+  margin: 4px 0 0;
+  font-size: 1.12rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+body.home-redesign #courses-dialog .department-card .subject-card-lead {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  max-width: none;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: #494360;
+}
+body.home-redesign #courses-dialog .subject-card-cta {
+  margin-top: auto;
+  min-height: 42px;
+  padding: 8px 17px;
+  box-shadow: 0 4px 10px rgba(120,90,0,.10);
+}
+body.home-redesign #courses-dialog .subject-card.is-soon {
+  background: linear-gradient(160deg, #fff, var(--in-soft));
+}
+body.home-redesign #courses-dialog a.subject-card:hover {
+  box-shadow: 0 16px 32px rgba(38,25,96,.15);
+  border-color: var(--in-alt);
+}
+body.home-redesign #courses-dialog a.subject-card:focus-visible {
+  outline: 3px solid #3b2888;
+  outline-offset: 1px;
+}
+
+@media (min-width: 721px) {
+  body.home-redesign #courses-dialog .courses-dept-switch {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+    padding: 12px 22px;
+  }
+  body.home-redesign #courses-dialog .courses-dept-switch button {
+    min-height: 40px;
+    padding: 7px 11px;
+    font-size: .82rem;
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+@media (max-width: 1000px) {
+  body.home-redesign #courses-dialog .courses-dialog-header .section-head {
+    padding-right: 0;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-header::before {
+    right: 76px;
+    width: 36px;
+    height: 36px;
+    opacity: .7;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-header::after {
+    right: 112px;
+    width: 20px;
+    height: 20px;
+    opacity: .55;
+  }
+}
+@media (max-width: 900px) {
+  body.home-redesign #courses-dialog .department-subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.home-redesign #courses-dialog .dept-banner {
+    grid-template-columns: minmax(0,1fr) 130px;
+    gap: 12px;
+    padding: 0 18px 0 22px;
+  }
+  body.home-redesign #courses-dialog .dept-banner-art { width: 126px; height: 110px; }
+}
+@media (max-width: 45rem) {
+  body.home-redesign #courses-dialog .courses-dialog-header {
+    padding: max(14px, env(safe-area-inset-top)) 14px 14px 16px;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-header .section-head {
+    padding-right: 28px;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-header::before {
+    right: 66px;
+    width: 30px;
+    height: 30px;
+    opacity: .88;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-header::after {
+    right: 66px;
+    bottom: 0;
+    width: 30px;
+    height: 30px;
+    opacity: .85;
+  }
+  body.home-redesign #courses-dialog .courses-dialog-body { padding: 14px 14px 22px; }
+  body.home-redesign #courses-dialog #online-course-list.department-list { gap: 24px; }
+  body.home-redesign #courses-dialog .dept-banner {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 82px;
+    gap: 10px;
+    align-items: stretch;
+    min-height: 0;
+    padding: 16px;
+    border-radius: 20px;
+  }
+  body.home-redesign #courses-dialog .dept-banner::before {
+    width: 130px;
+  }
+  body.home-redesign #courses-dialog .dept-banner-copy {
+    display: contents;
+  }
+  body.home-redesign #courses-dialog .department-card .dept-banner-copy h3 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    font-size: 1.4rem;
+  }
+  body.home-redesign #courses-dialog .dept-banner-count {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+  }
+  body.home-redesign #courses-dialog .department-card .dept-banner-copy p {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 2px 0 0;
+    font-size: .91rem;
+    line-height: 1.45;
+  }
+  body.home-redesign #courses-dialog .dept-banner-art {
+    position: static;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+    width: 82px;
+    height: 70px;
+    border-radius: 12px;
+    opacity: 1;
+  }
+  body.home-redesign #courses-dialog .department-subjects {
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+    padding: 12px 1px 4px;
+  }
+  body.home-redesign #courses-dialog .subject-card {
+    display: grid;
+    grid-template-columns: 50px minmax(0,1fr);
+    grid-template-areas:
+      "icon title"
+      "lead lead"
+      "cta cta";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 10px;
+    min-height: 0;
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+  body.home-redesign #courses-dialog .subject-card-icon {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+    border-radius: 16px 16px 16px 5px;
+  }
+  body.home-redesign #courses-dialog .subject-card-icon svg { width: 26px; height: 26px; }
+  body.home-redesign #courses-dialog .department-card .subject-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+  body.home-redesign #courses-dialog .subject-card::after {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    width: 90px;
+    height: 68px;
+    border-radius: 100% 0 0 0;
+  }
+  body.home-redesign #courses-dialog .subject-card-cta {
+    min-height: 44px;
+    margin-top: 2px;
+  }
+  body.home-redesign #courses-dialog .subject-card.is-soon {
+    grid-template-areas: "icon title";
+  }
+  body.home-redesign #courses-dialog .subject-card-head {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+body.home-redesign:has(#courses-dialog[open]) #chyiFaqFab,
+body.home-redesign:has(#courses-dialog[open]) #chyiFaqPanel {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.home-redesign #courses-dialog .subject-card,
+  body.home-redesign #courses-dialog .subject-card-cta { transition: none; }
+  body.home-redesign #courses-dialog a.subject-card:hover { transform: none; }
+}
+
+/* Keep department counts compact and fit all desktop switcher buttons */
+body.home-redesign #courses-dialog .dept-banner-copy {
+  grid-template-columns: auto auto;
+}
+body.home-redesign #courses-dialog .dept-banner-count {
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+}
+@media (min-width: 721px) {
+  body.home-redesign #courses-dialog {
+    width: min(86rem, calc(100% - 2rem));
+  }
+  body.home-redesign #courses-dialog .courses-dept-switch {
+    justify-content: center;
+  }
+}
+@media (min-width: 1360px) {
+  body.home-redesign #courses-dialog .courses-dept-switch {
+    gap: 5px;
+    padding-inline: 16px;
+  }
+  body.home-redesign #courses-dialog .courses-dept-switch button {
+    padding: 7px 9px;
+    font-size: .8rem;
+    white-space: nowrap;
+  }
+}
+body.home-redesign #courses-dialog .department-card.tone-3 {
+  --in-main: #e8b923;
+  --in-alt: #f1c535;
+  --in-dark: #ffd84a;
+}
+body.home-redesign #courses-dialog .department-card.tone-3 .subject-card-icon {
+  background: linear-gradient(145deg, #ffdf61, #f2c42e);
+  box-shadow: 0 7px 14px rgba(180,132,10,.20);
+}
+body.home-redesign #courses-dialog .department-card.tone-3 .subject-card-icon svg {
+  stroke: #392568;
+}
+body.home-redesign #courses-dialog .department-card.tone-3 .department-subject:nth-child(3n) > .subject-card .subject-card-icon {
+  background: linear-gradient(145deg, #f5cc3b, #e9b923);
+}
+
+@media (min-width: 720.02px) {
+  body.home-redesign #courses-dialog .dept-banner-copy {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  body.home-redesign #courses-dialog .department-card .dept-banner-copy h3 { order: 0; }
+  body.home-redesign #courses-dialog .dept-banner-count { order: 1; }
+  body.home-redesign #courses-dialog .department-card .dept-banner-copy p {
+    order: 2;
+    flex: 0 0 100%;
+  }
+}

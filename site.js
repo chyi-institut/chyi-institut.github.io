@@ -439,6 +439,46 @@ function courseOpenLabel(title) {
   return language === 'ru' ? `Перейти к курсу «${title}»` : `${title} курсуна өтүү`;
 }
 
+const dialogCourseIcons = {
+  "kyrgyz": "<path d=\"M20 4c-8 1-13 5-14 11l-2 5 5-2c6-1 10-6 11-14Z\"/><path d=\"M4 20 15 9m-3 1 3-3\"/>",
+  "english": "<path d=\"M3 5h13a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-5 4v-4H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z\"/><path d=\"M7 9h.01M11 9h.01M15 9h.01M20 9h1a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-2v3l-5-3h-3\"/>",
+  "russian": "<path d=\"M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1V5Z\"/><path d=\"M12 6v14M6 9h3M6 13h3M15 9h3M15 13h3\"/>",
+  "taryh": "<path d=\"M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3\"/><path d=\"m9 18 3-3 3 3\"/>",
+  "koom": "<circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2\"/><circle cx=\"17.5\" cy=\"8\" r=\"2.5\"/><path d=\"M17 14a5 5 0 0 1 4 5v1\"/>",
+  "religion": "<path d=\"M2 9 12 3l10 6H2ZM3 21h18M5 17h14M6 10v7M10 10v7M14 10v7M18 10v7\"/>",
+  "matematika": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01\"/>",
+  "informatika": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4M10 7l-3 3 3 3m4-6 3 3-3 3\"/>",
+  "fizika": "<circle cx=\"12\" cy=\"12\" r=\"1.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4\" transform=\"rotate(120 12 12)\"/>",
+  "chemistry": "<path d=\"M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3\"/><path d=\"M7 15h10M11 18h.01M14 12h.01\"/>",
+  "biology": "<path d=\"M6 2c0 7 12 5 12 10s-12 3-12 10M18 2c0 7-12 5-12 10s12 3 12 10\"/><path d=\"M7 5h10M8.5 9h7M8.5 15h7M7 19h10\"/>",
+  "geography": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10Z\"/>",
+  "denetarbiya": "<path d=\"M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12M6 5h2v14H6M18 5h-2v14h2\"/>",
+  "surot": "<path d=\"M12 2a10 10 0 1 0 0 20c2 0 2-2 1-3s0-3 2-3h3c3 0 4-2 4-4 0-6-4-10-10-10Z\"/><circle cx=\"7\" cy=\"11\" r=\".8\"/><circle cx=\"9\" cy=\"6.5\" r=\".8\"/><circle cx=\"15\" cy=\"6.5\" r=\".8\"/><circle cx=\"18\" cy=\"11\" r=\".8\"/>",
+  "muzyka": "<path d=\"M9 18V5l12-3v13M9 9l12-3\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"2.5\"/><ellipse cx=\"18\" cy=\"15\" rx=\"3\" ry=\"2.5\"/>",
+  "pre-military": "<path d=\"M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6l-9-4Z\"/><path d=\"m12 7 1.5 3 3.3.5-2.4 2.3.6 3.2-3-1.6-3 1.6.6-3.2L7.2 10.5l3.3-.5L12 7Z\"/>",
+  "bashtalgyych": "<rect x=\"2\" y=\"12\" width=\"9\" height=\"9\" rx=\"1\"/><rect x=\"13\" y=\"12\" width=\"9\" height=\"9\" rx=\"1\"/><rect x=\"7.5\" y=\"2\" width=\"9\" height=\"9\" rx=\"1\"/><path d=\"m4.5 19 2-5 2 5M5.3 17h2.5M16 14v5h3.5M10 4v5h3c2 0 2-2.5 0-2.5h-3\"/>",
+  "preschool": "<path d=\"M4 4h5a2 2 0 1 1 4 0h5v5a2 2 0 1 1 0 4v6h-5a2 2 0 1 0-4 0H4v-6h2a2 2 0 1 0 0-4H4V4Z\"/>",
+  "inclusion": "<path d=\"M12 21 4.5 13.5a5 5 0 0 1 7.5-6.6 5 5 0 0 1 7.5 6.6L12 21Z\"/><circle cx=\"12\" cy=\"8.8\" r=\"1\"/><path d=\"M8.5 12h7M12 11v3l-2 3m2-3 2 3\"/>",
+  "libraries": "<path d=\"M3 3h4v17H3zM9 3h4v17H9zM15 5l3-1 4 15-3 1L15 5ZM2 21h20M3 7h4M9 16h4\"/>",
+  "12-zhyldyk": "<path d=\"m2 9 10-5 10 5-10 5L2 9Z\"/><path d=\"M6 11v6c4 3 8 3 12 0v-6M22 9v7\"/>"
+};
+
+function dialogCourseIcon(course) {
+  const drawing = dialogCourseIcons[course.id];
+  if (!drawing) return courseIcon(course.icon || 'i-book');
+  const wrap = document.createElement('span');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.innerHTML = drawing;
+  wrap.append(svg);
+  return wrap;
+}
+
 function renderDepartmentSubject(course, idx = 0) {
   const item = document.createElement('li');
   item.id = `course-${course.id}`;
@@ -455,7 +495,7 @@ function renderDepartmentSubject(course, idx = 0) {
 
     const head = document.createElement('div');
     head.className = 'subject-card-head';
-    const icon = courseIcon(course.icon || 'i-book');
+    const icon = dialogCourseIcon(course);
     icon.className = 'subject-card-icon';
     head.append(icon);
 
@@ -466,6 +506,7 @@ function renderDepartmentSubject(course, idx = 0) {
     const lead = document.createElement('p');
     lead.className = 'subject-card-lead';
     lead.textContent = leadText;
+    lead.title = leadText;
 
     const foot = document.createElement('span');
     foot.className = 'subject-card-cta';
@@ -480,7 +521,7 @@ function renderDepartmentSubject(course, idx = 0) {
 
     const head = document.createElement('div');
     head.className = 'subject-card-head';
-    const icon = courseIcon(course.icon || 'i-book');
+    const icon = dialogCourseIcon(course);
     icon.className = 'subject-card-icon';
     const tag = document.createElement('span');
     tag.className = 'soon-tag subject-card-badge';
