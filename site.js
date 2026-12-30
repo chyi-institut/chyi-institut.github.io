@@ -439,26 +439,63 @@ function courseOpenLabel(title) {
   return language === 'ru' ? `Перейти к курсу «${title}»` : `${title} курсуна өтүү`;
 }
 
-function renderDepartmentSubject(course) {
+function renderDepartmentSubject(course, idx = 0) {
   const item = document.createElement('li');
   item.id = `course-${course.id}`;
+  const toneClass = `tone-${(idx % 6) + 1}`;
+  const titleText = course.title[language];
+  const leadText = course.lead?.[language] || '';
+
   if (isLiveCourse(course)) {
-    item.className = 'department-subject is-live';
-    const button = document.createElement('a');
-    button.className = 'button secondary';
-    button.href = course.href;
-    const label = courseOpenLabel(course.title[language]);
-    button.append(label, courseIcon('i-chevron').querySelector('svg'));
-    button.setAttribute('aria-label', label);
-    item.append(button);
+    item.className = `department-subject is-live subject-card-item ${toneClass}`;
+    const card = document.createElement('a');
+    card.className = `subject-card ${toneClass}`;
+    card.href = course.href;
+    card.setAttribute('aria-label', courseOpenLabel(titleText));
+
+    const head = document.createElement('div');
+    head.className = 'subject-card-head';
+    const icon = courseIcon(course.icon || 'i-book');
+    icon.className = 'subject-card-icon';
+    const badge = document.createElement('span');
+    badge.className = 'subject-card-badge is-live';
+    badge.textContent = language === 'ru' ? 'Онлайн' : 'Онлайн';
+    head.append(icon, badge);
+
+    const title = document.createElement('h4');
+    title.className = 'subject-card-title';
+    title.textContent = titleText;
+
+    const lead = document.createElement('p');
+    lead.className = 'subject-card-lead';
+    lead.textContent = leadText;
+
+    const foot = document.createElement('span');
+    foot.className = 'subject-card-cta';
+    foot.append(language === 'ru' ? 'Перейти к курсу' : 'Курска өтүү', courseIcon('i-chevron').querySelector('svg'));
+
+    card.append(head, title, ...(leadText ? [lead] : []), foot);
+    item.append(card);
   } else {
-    item.className = 'department-subject is-soon';
-    const name = document.createElement('span');
-    name.textContent = course.title[language];
+    item.className = `department-subject is-soon subject-card-item ${toneClass}`;
+    const card = document.createElement('div');
+    card.className = `subject-card is-soon ${toneClass}`;
+
+    const head = document.createElement('div');
+    head.className = 'subject-card-head';
+    const icon = courseIcon(course.icon || 'i-book');
+    icon.className = 'subject-card-icon';
     const tag = document.createElement('span');
-    tag.className = 'soon-tag';
+    tag.className = 'soon-tag subject-card-badge';
     tag.textContent = translations[language].courseSoon;
-    item.append(name, tag);
+    head.append(icon, tag);
+
+    const title = document.createElement('h4');
+    title.className = 'subject-card-title';
+    title.textContent = titleText;
+
+    card.append(head, title);
+    item.append(card);
   }
   return item;
 }
@@ -518,7 +555,7 @@ function renderInstituteCourses() {
 
     const subjects = document.createElement('ul');
     subjects.className = 'department-subjects';
-    subjects.append(...dept.courses.map(renderDepartmentSubject));
+    subjects.append(...dept.courses.map((c, idx) => renderDepartmentSubject(c, idx)));
 
     article.setAttribute('aria-labelledby', title.id);
     article.append(courseIcon(dept.icon), title, lead, subjects);
