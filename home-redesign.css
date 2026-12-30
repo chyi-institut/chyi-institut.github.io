@@ -1405,3 +1405,123 @@ body.home-redesign .advantage-item small {
     display: none;
   }
 }
+
+
+/* ===== v2 cleanup & polish ===== */
+
+/* Direction illustrations: backgrounds removed, sit naturally on the card tint */
+body.home-redesign .direction-art {
+  height: 104px;
+  padding: 0 10px 8px;
+  align-items: flex-end;
+}
+body.home-redesign .direction-art img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 6px 8px rgba(46, 30, 114, 0.12));
+}
+
+/* Assistant button matches the violet theme (homepage only) */
+body.home-redesign .chyi-faq-fab {
+  background: linear-gradient(135deg, #4a34ad 0%, #2e1e72 100%);
+  box-shadow: 0 10px 24px rgba(46, 30, 114, 0.32);
+}
+body.home-redesign .chyi-faq-head {
+  background: linear-gradient(135deg, #4a34ad 0%, #2e1e72 100%);
+}
+body.home-redesign .chyi-faq-send,
+body.home-redesign .chyi-faq-link {
+  background: #3b2888;
+}
+body.home-redesign .chyi-faq-chip {
+  border-color: #d9d2f5;
+  background: #f3f0ff;
+  color: #3b2888;
+}
+body.home-redesign .chyi-faq-chip:hover {
+  background: #e9e3ff;
+}
+
+/* Ministry badge moved to the footer */
+body.home-redesign .footer-ministry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+body.home-redesign .footer-ministry .source-mark {
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #fff;
+}
+body.home-redesign .footer .footer-location {
+  display: flex;
+  margin-top: 10px;
+}
+
+/* Slightly tighter rhythm between the top blocks */
+body.home-redesign .home-hero-section {
+  padding-top: clamp(14px, 2vw, 22px);
+}
+
+@media (max-width: 720px) {
+  body.home-redesign .home-hero-section {
+    padding-top: 12px;
+    padding-bottom: 14px;
+  }
+  body.home-redesign .hero-copy {
+    padding: 22px 20px 18px;
+  }
+  body.home-redesign .hero-copy h1 {
+    margin-bottom: 10px;
+  }
+  body.home-redesign .hero-copy .hero-lead {
+    margin-bottom: 18px;
+  }
+  body.home-redesign .hero-copy .hero-actions {
+    gap: 10px;
+  }
+  body.home-redesign .hero-collage {
+    min-height: 250px;
+  }
+  body.home-redesign .collage-photo-man {
+    min-height: 176px;
+    margin-bottom: 62px;
+  }
+  body.home-redesign .collage-bottom-strip {
+    height: 62px;
+  }
+  body.home-redesign .collage-yellow-arc {
+    height: 62px;
+  }
+  body.home-redesign .collage-tile-bulb {
+    width: 62px;
+    height: 62px;
+    margin-bottom: 8px;
+  }
+  body.home-redesign .collage-photo-woman {
+    height: 156px;
+  }
+  body.home-redesign .collage-top-right {
+    height: 92px;
+  }
+  body.home-redesign .collage-tile-grad {
+    width: 84px;
+    height: 78px;
+  }
+  body.home-redesign .direction-art {
+    height: 86px;
+    padding: 0 8px 6px;
+  }
+  body.home-redesign .directions-section {
+    padding-top: 10px;
+  }
+}

@@ -41,12 +41,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
   <link rel="stylesheet" href="styles.css?v=20261216faq">
-  <link rel="stylesheet" href="home-redesign.css?v=20261230redesign">
+  <link rel="stylesheet" href="home-redesign.css?v=20261230v2">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=df29c246" defer></script>
   <script src="courses.js?v=20261212" defer></script>
-  <script src="site.js?v=20261230redesign" defer></script>
+  <script src="site.js?v=20261230v2" defer></script>
 </head>
 <body class="home-redesign">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -79,22 +79,7 @@
   </svg>
 
   <a class="skip" href="#main" data-t="skip">Негизги мазмунга өтүү</a>
-  <div class="utility" id="top">
-    <!-- The previously shared carousel fragment now opens at the page start. -->
-    <div class="wrap utility-inner" id="carousel-photos">
-      <a class="location-link" href="#address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span data-t="address">Дарек</span></a>
-      <nav class="utility-portal" aria-label="Кабинет жана текшерүү" data-label="portalNav">
-        <a href="cabinet.html" data-t="myCourses">Менин курстарым</a>
-        <a href="journal.html" data-t="elJournal">Электрондук журнал</a>
-        <a href="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
-        <a href="normative.html" data-t="normativeNav">Ченемдик база</a>
-        <a href="guide.html" data-t="guideNav">Колдонмо</a>
-      </nav>
-      <a class="marked-label" href="https://edu.gov.kg/"><img class="source-mark" src="ministry-logo.svg?v=20bc2d0f" width="32" height="30" alt=""><span data-t="ministry">КР Агартуу министрлиги</span></a>
-    </div>
-  </div>
-
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Чүй облустук билим берүү институту" data-label="brandName">
         <img src="institute-logo.jpg?v=067db548" alt="" width="44" height="44">
@@ -134,7 +119,6 @@
       <div class="wrap">
         <div class="hero-banner">
           <div class="hero-copy">
-            <p class="hero-eyebrow" data-t="heroLabel">Педагогдор үчүн</p>
             <h1 id="hero-title" data-t="heroTitle">Педагогдор үчүн заманбап окутуу</h1>
             <p class="hero-lead" data-t="heroLead">Актуалдуу курстар, тажрыйбалуу окутуучулар, 12 жылдык билим берүү жана ыңгайлуу онлайн формат.</p>
             <div class="hero-actions">
@@ -622,6 +606,7 @@
       <div class="footer-grid">
         <div>
           <a class="brand" href="#top" data-label="brandName" aria-label="Чүй облустук билим берүү институту"><img src="institute-logo.jpg?v=067db548" width="47" height="47" alt=""><span data-t="brand">Чүй облустук<br>билим берүү институту</span></a>
+          <a class="footer-ministry marked-label" href="https://edu.gov.kg/"><img class="source-mark" src="ministry-logo.svg?v=20bc2d0f" width="32" height="30" alt=""><span data-t="ministry">КР Агартуу министрлиги</span></a>
           <a class="footer-location location-link" href="#address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span data-t="streetAddress">г. Бишкек, Широкая 1Б</span></a>
         </div>
         <div>
