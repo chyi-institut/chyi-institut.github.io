@@ -442,7 +442,7 @@ function courseOpenLabel(title) {
 function renderDepartmentSubject(course, idx = 0) {
   const item = document.createElement('li');
   item.id = `course-${course.id}`;
-  const toneClass = `tone-${(idx % 6) + 1}`;
+  const toneClass = `tone-${course.deptTone || ((idx % 6) + 1)}`;
   const titleText = course.title[language];
   const leadText = course.lead?.[language] || '';
 
@@ -457,10 +457,7 @@ function renderDepartmentSubject(course, idx = 0) {
     head.className = 'subject-card-head';
     const icon = courseIcon(course.icon || 'i-book');
     icon.className = 'subject-card-icon';
-    const badge = document.createElement('span');
-    badge.className = 'subject-card-badge is-live';
-    badge.textContent = language === 'ru' ? 'Онлайн' : 'Онлайн';
-    head.append(icon, badge);
+    head.append(icon);
 
     const title = document.createElement('h4');
     title.className = 'subject-card-title';
@@ -474,12 +471,7 @@ function renderDepartmentSubject(course, idx = 0) {
     foot.className = 'subject-card-cta';
     foot.append(language === 'ru' ? 'Перейти к курсу' : 'Курска өтүү', courseIcon('i-chevron').querySelector('svg'));
 
-    const art = document.createElement('span');
-    art.className = 'subject-card-art';
-    art.setAttribute('aria-hidden', 'true');
-    art.append(courseIcon(course.icon || 'i-book').querySelector('svg'));
-
-    card.append(head, title, ...(leadText ? [lead] : []), foot, art);
+    card.append(head, title, ...(leadText ? [lead] : []), foot);
     item.append(card);
   } else {
     item.className = `department-subject is-soon subject-card-item ${toneClass}`;
@@ -543,27 +535,67 @@ function registerInstituteCourses() {
   }
 }
 
+const departmentArt = {
+  philology: 'assets/home/dir-philology.webp',
+  humanities: 'assets/home/dir-humanities.webp',
+  exact: 'assets/home/dir-exact.webp',
+  arts: 'assets/home/dir-arts.webp',
+  primary: 'assets/home/dir-primary.webp',
+  support: 'assets/home/dir-support.webp',
+};
+
 function renderInstituteCourses() {
   const list = document.querySelector('#online-course-list');
   if (!list) return;
-  list.replaceChildren(...instituteDepartments.map((dept) => {
+  list.replaceChildren(...instituteDepartments.map((dept, deptIndex) => {
+    const tone = (deptIndex % 6) + 1;
     const article = document.createElement('article');
-    article.className = 'course-card department-card';
-    article.id = `dept-${dept.id}`;
+    article.className = 'course-card department-card tone-' + tone;
+    article.id = 'dept-' + dept.id;
+
+    const banner = document.createElement('div');
+    banner.className = 'dept-banner';
+
+    const icon = courseIcon(dept.icon);
+    icon.classList.add('dept-banner-icon');
+
+    const copy = document.createElement('div');
+    copy.className = 'dept-banner-copy';
 
     const title = document.createElement('h3');
-    title.id = `dept-${dept.id}-title`;
+    title.id = 'dept-' + dept.id + '-title';
     title.textContent = dept.title[language];
 
     const lead = document.createElement('p');
     lead.textContent = dept.lead[language];
 
+    const count = document.createElement('span');
+    count.className = 'dept-banner-count';
+    const outerCount = document.querySelector('.direction-card[href="#dept-' + dept.id + '"] .direction-meta');
+    count.textContent = outerCount ? outerCount.textContent.trim() : String(dept.courses.length);
+
+    copy.append(title, lead, count);
+    banner.append(icon, copy);
+
+    const artSrc = departmentArt[dept.id];
+    if (artSrc) {
+      const art = document.createElement('img');
+      art.className = 'dept-banner-art';
+      art.src = artSrc;
+      art.alt = '';
+      art.width = 480;
+      art.height = 360;
+      art.loading = 'lazy';
+      art.decoding = 'async';
+      banner.append(art);
+    }
+
     const subjects = document.createElement('ul');
     subjects.className = 'department-subjects';
-    subjects.append(...dept.courses.map((c, idx) => renderDepartmentSubject(c, idx)));
+    subjects.append(...dept.courses.map((c, idx) => renderDepartmentSubject(Object.assign({}, c, { deptTone: tone }), idx)));
 
     article.setAttribute('aria-labelledby', title.id);
-    article.append(courseIcon(dept.icon), title, lead, subjects);
+    article.append(banner, subjects);
     return article;
   }));
 }
@@ -717,6 +749,11 @@ function applyLanguage(nextLanguage) {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   }
   renderInstituteCourses();
+  const openCoursesDialog = document.querySelector('#courses-dialog');
+  if (openCoursesDialog?.open) {
+    applyCoursesDepartmentFilter(openCoursesDialog.dataset.deptFilter ? '#' + openCoursesDialog.dataset.deptFilter : null);
+  } else if (openCoursesDialog?.querySelector('#courses-dept-switch')) {
+      }
   renderCourseSchedule();
   renderReform();
   renderPhotoPlaybackLabel();
@@ -1126,49 +1163,92 @@ function isCoursesHash(hash) {
   return hash === '#online-courses' || hash.startsWith('#dept-') || hash.startsWith('#course-');
 }
 
+let coursesDepartmentFilter = null;
+syncCoursesDepartmentSwitcher();
+
+function ensureCoursesDepartmentSwitcher() {
+  let nav = coursesDialog.querySelector('#courses-dept-switch');
+  if (nav) return nav;
+  nav = document.createElement('nav');
+  nav.id = 'courses-dept-switch';
+  nav.className = 'courses-dept-switch';
+  const header = coursesDialog.querySelector('.courses-dialog-header');
+  header.after(nav);
+  nav.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-dept]');
+    if (!button) return;
+    const dept = button.dataset.dept;
+    applyCoursesDepartmentFilter(dept ? '#' + dept : null);
+    const body = coursesDialog.querySelector('.courses-dialog-body');
+    if (body) body.scrollTop = 0;
+    button.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  return nav;
+}
+
+function syncCoursesDepartmentSwitcher() {
+  if (!coursesDialog) return;
+  const nav = ensureCoursesDepartmentSwitcher();
+  nav.setAttribute('aria-label', language === 'ru' ? 'Направления обучения' : 'Окуу багыттары');
+  const items = [{ id: '', title: language === 'ru' ? 'Все направления' : 'Бардык багыттар' }].concat(
+    instituteDepartments.map((dept, index) => ({
+      id: 'dept-' + dept.id,
+      title: dept.title[language],
+      tone: (index % 6) + 1,
+    }))
+  );
+  const existing = [...nav.querySelectorAll('button[data-dept]')];
+  if (existing.length !== items.length) {
+    nav.replaceChildren(...items.map((item) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.dept = item.id;
+      if (item.tone) button.classList.add('tone-' + item.tone);
+      button.textContent = item.title;
+      return button;
+    }));
+  } else {
+    existing.forEach((button, index) => {
+      button.textContent = items[index].title;
+    });
+  }
+  const activeId = coursesDialog.dataset.deptFilter || '';
+  for (const button of nav.querySelectorAll('button[data-dept]')) {
+    const active = button.dataset.dept === activeId;
+    button.setAttribute('aria-pressed', String(active));
+    button.classList.toggle('is-active', active);
+  }
+}
+
 function applyCoursesDepartmentFilter(deptHash) {
   const list = coursesDialog.querySelector('#online-course-list');
   if (!list) return;
   const cards = [...list.querySelectorAll('.department-card')];
   const targetId = deptHash && deptHash.startsWith('#dept-') ? deptHash.slice(1) : null;
-  let resetBtn = coursesDialog.querySelector('#show-all-depts-btn');
-  if (!resetBtn) {
-    resetBtn = document.createElement('button');
-    resetBtn.type = 'button';
-    resetBtn.id = 'show-all-depts-btn';
-    resetBtn.className = 'pill-outline-btn';
-    resetBtn.style.marginBottom = '14px';
-    resetBtn.addEventListener('click', () => applyCoursesDepartmentFilter(null));
-    list.parentElement.insertBefore(resetBtn, list);
-  }
-  resetBtn.textContent = language === 'ru' ? '← Показать все направления' : '← Бардык багыттарды көрсөтүү';
+  const matched = Boolean(targetId && cards.some((card) => card.id === targetId));
+  coursesDepartmentFilter = matched ? targetId : null;
+  coursesDialog.dataset.deptFilter = coursesDepartmentFilter || '';
 
-  if (targetId && cards.some((card) => card.id === targetId)) {
-    for (const card of cards) {
-      const match = card.id === targetId;
-      card.hidden = !match;
-      card.style.display = match ? '' : 'none';
-    }
-    list.classList.add('is-filtered');
-    list.style.gridTemplateColumns = 'minmax(0, 1fr)';
-    resetBtn.hidden = false;
-    resetBtn.style.display = '';
-  } else {
-    for (const card of cards) {
-      card.hidden = false;
-      card.style.display = '';
-    }
-    list.classList.remove('is-filtered');
-    list.style.gridTemplateColumns = '';
-    resetBtn.hidden = true;
-    resetBtn.style.display = 'none';
+  const oldReset = coursesDialog.querySelector('#show-all-depts-btn');
+  if (oldReset) oldReset.remove();
+
+  for (const card of cards) {
+    const match = !matched || card.id === targetId;
+    card.hidden = !match;
+    card.style.display = match ? '' : 'none';
   }
+  list.classList.toggle('is-filtered', matched);
+  list.style.gridTemplateColumns = '';
+  syncCoursesDepartmentSwitcher();
+  const activeChip = coursesDialog.querySelector('#courses-dept-switch button.is-active');
+  if (coursesDialog.open) activeChip?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
 function openCoursesDialog(opener, focusId) {
   coursesDialogOpener = opener ?? coursesHeroButton;
   applyCoursesDepartmentFilter(focusId && focusId.startsWith('#dept-') ? focusId : null);
   if (!coursesDialog.open) coursesDialog.showModal();
+  coursesDialog.querySelector('#courses-dept-switch button.is-active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   updateMenu(false);
   const target = focusId ? coursesDialog.querySelector(focusId) : null;
   if (target) {
