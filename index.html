@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eaf6ff">
+  <meta name="theme-color" content="#3b2888">
   <meta name="description" content="Чүй облустук билим берүү институту. Педагогдор үчүн квалификацияны жогорулатуу курстары, 12 жылдык билим берүү («Алтын Казык») жана усулдук материалдар.">
   <meta property="og:title" content="Чүй облустук билим берүү институту">
   <meta property="og:description" content="Чүй облустук билим берүү институту. Педагогдор үчүн квалификацияны жогорулатуу курстары, 12 жылдык билим берүү («Алтын Казык») жана усулдук материалдар.">
@@ -36,15 +36,19 @@
       requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
     });
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
   <link rel="stylesheet" href="styles.css?v=20261216faq">
+  <link rel="stylesheet" href="home-redesign.css?v=20261230redesign">
   <script src="district-map.js" defer></script>
   <script src="district-schools.js?v=7eeeae35" defer></script>
   <script src="district-training.js?v=df29c246" defer></script>
   <script src="courses.js?v=20261212" defer></script>
-  <script src="site.js?v=20261216faq" defer></script>
+  <script src="site.js?v=20261230redesign" defer></script>
 </head>
-<body>
+<body class="home-redesign">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
@@ -89,25 +93,25 @@
       <a class="marked-label" href="https://edu.gov.kg/"><img class="source-mark" src="ministry-logo.svg?v=20bc2d0f" width="32" height="30" alt=""><span data-t="ministry">КР Агартуу министрлиги</span></a>
     </div>
   </div>
+
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Чүй облустук билим берүү институту" data-label="brandName">
-        <img src="institute-logo.jpg?v=067db548" alt="" width="47" height="47">
+        <img src="institute-logo.jpg?v=067db548" alt="" width="44" height="44">
         <span data-t="brand">Чүй облустук<br>билим берүү институту</span>
       </a>
       <nav class="main-nav" id="main-nav" aria-label="Башкы меню" data-label="mainNav">
-        <a href="#districts" data-open-schools aria-haspopup="dialog" aria-controls="school-dialog" data-t="districtList">Райондор</a>
         <a href="#online-courses" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog" data-t="courses">Окутуу</a>
+        <a href="#districts" data-open-schools aria-haspopup="dialog" aria-controls="school-dialog" data-t="districtList">Райондор</a>
         <a href="#altyn-kazyk" data-t="reformNav">12 жыл</a>
         <a href="#materials" data-t="materials">Материалдар</a>
         <a href="#news" data-t="news">Жаңылыктар</a>
-        <a href="#about" data-t="about">Институт жөнүндө</a>
         <a href="#contact" data-t="contact">Байланыш</a>
         <a class="nav-portal" href="cabinet.html" data-t="myCourses">Менин курстарым</a>
         <a class="nav-portal" href="journal.html" data-t="elJournal">Электрондук журнал</a>
         <a class="nav-portal" href="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
-        <a href="normative.html" data-t="normativeNav">Ченемдик база</a>
-        <a href="guide.html" data-t="guideNav">Колдонмо</a>
+        <a class="nav-portal" href="normative.html" data-t="normativeNav">Ченемдик база</a>
+        <a class="nav-portal" href="guide.html" data-t="guideNav">Колдонмо</a>
       </nav>
       <div class="header-actions">
         <button class="icon-button search-open" type="button" aria-label="Сайттан издөө" data-label="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -115,44 +119,316 @@
           <button type="button" data-language="ky" aria-pressed="true" lang="ky" aria-label="Кыргызча">КЫР</button>
           <button type="button" data-language="ru" aria-pressed="false" lang="ru" aria-label="Русский">РУС</button>
         </div>
+        <a class="cabinet-pill" href="cabinet.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5.5 19.5c1.3-3.2 3.8-4.7 6.5-4.7s5.2 1.5 6.5 4.7"/></svg>
+          <span data-t="personalCabinet">Жеке кабинет</span>
+        </a>
         <button class="icon-button menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Менюну ачуу" data-label="menuOpen"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="district-hero" aria-labelledby="hero-title">
-      <div class="wrap district-hero-inner">
-        <div class="hero-intro">
-          <div>
-            <p class="eyebrow" data-t="heroLabel">Педагогдор үчүн</p>
-            <h1 id="hero-title" data-t="heroTitle">Чүй облустук билим берүү институту</h1>
-            <p class="hero-lead" data-t="heroLead">Чүй облусунун педагогдору үчүн квалификацияны жогорулатуу курстары, усулдук материалдар жана билим берүү жаңылыктары.</p>
+    <!-- 1. HERO BANNER (Violet rounded card + geometric educator photo collage) -->
+    <section class="home-hero-section" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <p class="hero-eyebrow" data-t="heroLabel">Педагогдор үчүн</p>
+            <h1 id="hero-title" data-t="heroTitle">Педагогдор үчүн заманбап окутуу</h1>
+            <p class="hero-lead" data-t="heroLead">Актуалдуу курстар, тажрыйбалуу окутуучулар, 12 жылдык билим берүү жана ыңгайлуу онлайн формат.</p>
             <div class="hero-actions">
-              <button class="button primary" type="button" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog"><svg class="icon" aria-hidden="true"><use href="#i-grad"/></svg><span data-t="onlineCourses">Онлайн курстар</span></button>
-              <a class="button secondary" href="#schedule" aria-haspopup="dialog" aria-controls="schedule"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span data-t="courseSchedule">План-график</span></a>
+              <button class="btn-yellow-pill" type="button" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog">
+                <span data-t="chooseCourse">Курсту тандоо</span>
+                <span class="arrow-icon" aria-hidden="true">→</span>
+              </button>
+              <a class="btn-glass-pill" href="#schedule" aria-haspopup="dialog" aria-controls="schedule">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <span data-t="courseSchedule">План-график</span>
+              </a>
             </div>
+          </div>
+
+          <div class="hero-collage">
+            <div class="collage-col-left">
+              <div class="collage-quarter-lavender" aria-hidden="true"></div>
+              <div class="collage-photo-man">
+                <img src="assets/home/hero-teacher-man.webp" width="640" height="853" alt="Чүй облусунун педагогу" data-alt="heroManAlt" fetchpriority="high">
+              </div>
+              <div class="collage-bottom-strip" aria-hidden="true">
+                <div class="collage-yellow-arc"></div>
+                <div class="collage-tile-bulb">
+                  <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.1 1.2 1.2 2.1h4.6c.1-.9.5-1.6 1.2-2.1A6 6 0 0 0 12 3Z"/><path d="M12 8v3"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="collage-col-right">
+              <div class="collage-top-right" aria-hidden="true">
+                <div class="collage-tile-grad">
+                  <svg viewBox="0 0 24 24"><path d="M2 10 12 5l10 5-10 5-10-5Z"/><path d="M6 12v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V12"/><path d="M22 10v5"/></svg>
+                </div>
+                <div class="collage-yellow-quarter-tr"></div>
+              </div>
+              <div class="collage-photo-woman-wrap">
+                <div class="collage-photo-woman">
+                  <img src="assets/home/hero-teacher-woman.webp" width="640" height="480" alt="Окуу курсундагы мугалим" data-alt="heroWomanAlt" fetchpriority="high">
+                </div>
+                <div class="collage-lavender-corner-br" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. DIRECTIONS ROW ("Окуу багыттары" — 6 real departments from courses.js) -->
+    <section class="directions-section" id="directions" aria-labelledby="directions-title">
+      <div class="wrap">
+        <div class="section-bar">
+          <h2 id="directions-title" data-t="directionsTitle">Окуу багыттары</h2>
+          <button class="pill-outline-btn" type="button" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog">
+            <span data-t="allCourses">Бардык курстар</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="directions-grid">
+          <a class="direction-card tone-1" href="#dept-philology">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M8 7.5h8M8 11.5h5"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirPhilology">Филология</h3>
+                <span class="direction-meta" data-t="dirPhilologyCount">3 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-philology.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+
+          <a class="direction-card tone-2" href="#dept-humanities">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirHumanities">Гуманитардык илимдер</h3>
+                <span class="direction-meta" data-t="dirHumanitiesCount">3 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-humanities.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+
+          <a class="direction-card tone-3" href="#dept-exact">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M2 19.5h20"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirExact">Так илимдер</h3>
+                <span class="direction-meta" data-t="dirExactCount">6 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-exact.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+
+          <a class="direction-card tone-4" href="#dept-arts">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.1"/><circle cx="12" cy="7.5" r="1.1"/><circle cx="15.5" cy="10" r="1.1"/><path d="M14.5 15.5a2 2 0 0 1 2-2H18"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirArts">Искусство жана дене тарбия</h3>
+                <span class="direction-meta" data-t="dirArtsCount">4 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-arts.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+
+          <a class="direction-card tone-5" href="#dept-primary">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="2.8"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3.5 19c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><path d="M15 14.8c2 .2 3.8 1.4 4.5 4.2"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirPrimary">Башталгыч класстар жана бала бакча</h3>
+                <span class="direction-meta" data-t="dirPrimaryCount">2 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-primary.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+
+          <a class="direction-card tone-6" href="#dept-support">
+            <div class="direction-card-head">
+              <span class="direction-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M9 8h6M9 12h4"/></svg>
+              </span>
+              <div>
+                <h3 data-t="dirSupport">Инклюзия жана китепкана</h3>
+                <span class="direction-meta" data-t="dirSupportCount">3 курс</span>
+              </div>
+            </div>
+            <div class="direction-art">
+              <img src="assets/home/dir-support.webp" width="480" height="360" alt="" loading="lazy">
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TWO-COLUMN SERVICES & ADVANTAGES BLOCK (matching reference) -->
+    <section class="services-advantages-section" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="services-advantages-grid">
+          <div class="services-card">
+            <div>
+              <h2 id="services-title" data-t="servicesTitle">Ыңгайлуу кызматтар</h2>
+              <ul class="services-list">
+                <li>
+                  <a href="#schedule" aria-haspopup="dialog" aria-controls="schedule">
+                    <span class="service-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></svg>
+                    </span>
+                    <span class="service-text">
+                      <strong data-t="serviceScheduleTitle">Курстардын план-графиги</strong>
+                      <small data-t="serviceScheduleSub">Онлайн курстар жана окуу даталары</small>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="cabinet.html">
+                    <span class="service-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 19.5c1.3-3.2 3.8-4.7 6.5-4.7s5.2 1.5 6.5 4.7"/></svg>
+                    </span>
+                    <span class="service-text">
+                      <strong data-t="myCourses">Менин курстарым</strong>
+                      <small data-t="myCoursesLead">Профиль, курстар жана сертификат</small>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="journal.html">
+                    <span class="service-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h6M9 16h6"/></svg>
+                    </span>
+                    <span class="service-text">
+                      <strong data-t="elJournal">Электрондук журнал</strong>
+                      <small data-t="elJournalLead">Жоктоо, жүктөм жана экзамен</small>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="verify.html">
+                    <span class="service-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="m9.5 13.5-1.5 7 4-2 4 2-1.5-7"/><path d="m10 9 1.5 1.5L14.5 7.5"/></svg>
+                    </span>
+                    <span class="service-text">
+                      <strong data-t="verifyCert">Сертификатты текшерүү</strong>
+                      <small data-t="verifyCertLead">Номер же QR-код боюнча</small>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="normative.html">
+                    <span class="service-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16.5H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M9 8h7M9 12h5"/></svg>
+                    </span>
+                    <span class="service-text">
+                      <strong data-t="serviceNormativeTitle">Ченемдик база жана колдонмо</strong>
+                      <small data-t="serviceNormativeSub">Расмий документтер жана иштөө эрежелери</small>
+                    </span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="advantages-card">
+            <div class="advantages-accent-corner" aria-hidden="true"></div>
+            <div class="advantages-top">
+              <h2 data-t="advantagesTitle">Институттун артыкчылыктары</h2>
+              <div class="advantages-items">
+                <div class="advantage-item">
+                  <span class="advantage-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6 4h12l4 5-10 11L2 9l4-5Z"/><path d="M2 9h20M12 20 8.5 9 10 4m4 0 1.5 5L12 20"/></svg>
+                  </span>
+                  <div>
+                    <strong data-t="advReformTitle">12 жылдык билим берүү</strong>
+                    <small data-t="advReformSub">«Алтын Казык» жаңы стандарттары боюнча колдоо</small>
+                  </div>
+                </div>
+                <div class="advantage-item">
+                  <span class="advantage-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+                  </span>
+                  <div>
+                    <strong data-t="advCoursesTitle">Актуалдуу курстар</strong>
+                    <small data-t="advCoursesSub">6 багыт боюнча 21 предметтик программа</small>
+                  </div>
+                </div>
+                <div class="advantage-item">
+                  <span class="advantage-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M15 14.8c2 .2 3.8 1.4 4.5 4.2"/></svg>
+                  </span>
+                  <div>
+                    <strong data-t="advFormatTitle">Ыңгайлуу онлайн формат</strong>
+                    <small data-t="advFormatSub">Модулдар, тесттер жана электрондук сертификат</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="advantages-photo-strip">
+              <img src="assets/home/advantages-desk.webp" width="960" height="540" alt="Окуу китептери жана ноутбук коюлган иш столу" data-alt="advantagesDeskAlt" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PHOTO CAROUSEL (Preserved real 2026 teacher photos) -->
+    <section class="gallery-section" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <div class="gallery-card">
+          <div class="gallery-copy">
+            <p class="eyebrow" data-t="galleryEyebrow">Сүрөт галереясы</p>
+            <h2 id="gallery-title" data-t="galleryTitle">Чүйдүн мыкты педагогдору жана иш-чаралар</h2>
+            <p data-t="galleryLead">«Жылдын мыкты мугалими – 2026» сынагынын жеңүүчүлөрү жана Билим берүү кызматкерлеринин күнүнөн эскерүү сүрөттөрү.</p>
+            <a class="pill-outline-btn" href="#news">
+              <span data-t="news">Жаңылыктар</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
           <section class="photo-carousel" aria-label="Сүрөт слайдери" data-label="carouselLabel">
             <div class="carousel-viewport" id="carousel-slides">
               <figure class="carousel-slide">
-                <img src="2026-best-history-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Сокулук районунан мыкты тарых мугалими Зарина Жаныбековна Абдрахманова." data-alt="slideHistoryAlt" fetchpriority="high">
+                <img src="2026-best-history-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Сокулук районунан мыкты тарых мугалими Зарина Жаныбековна Абдрахманова." data-alt="slideHistoryAlt" loading="lazy">
                 <figcaption data-t="slideHistory">Зарина Абдрахманова · Мыкты тарых мугалими</figcaption>
               </figure>
               <figure class="carousel-slide" hidden>
-                <img src="2026-education-workers-day.jpg" width="1280" height="1280" alt="2026-жылдын 5-октябрында Бишкекте өткөн Билим берүү кызматкерлеринин күнүндөгү топтук сүрөт." data-alt="slideWorkersDayAlt" fetchpriority="low">
+                <img src="2026-education-workers-day.jpg" width="1280" height="1280" alt="2026-жылдын 5-октябрында Бишкекте өткөн Билим берүү кызматкерлеринин күнүндөгү топтук сүрөт." data-alt="slideWorkersDayAlt" loading="lazy">
                 <figcaption data-t="slideWorkersDay">Билим берүү кызматкерлеринин күнү</figcaption>
               </figure>
               <figure class="carousel-slide" hidden>
-                <img src="2026-education-ceremony.jpg" width="1280" height="1280" alt="Бишкектеги Билим берүү кызматкерлеринин күнүндө сахнанын алдында турган үч мугалим." data-alt="slideCeremonyAlt" fetchpriority="low">
+                <img src="2026-education-ceremony.jpg" width="1280" height="1280" alt="Бишкектеги Билим берүү кызматкерлеринин күнүндө сахнанын алдында турган үч мугалим." data-alt="slideCeremonyAlt" loading="lazy">
                 <figcaption data-t="slideCeremony">Бишкектеги салтанаттан эскерүү сүрөтү</figcaption>
               </figure>
               <figure class="carousel-slide" hidden>
-                <img src="2026-best-physics-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Москва районунан мыкты физика жана астрономия мугалими Азамат Атагельдиевич Джаманкулов." data-alt="slidePhysicsAlt" fetchpriority="low">
+                <img src="2026-best-physics-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Москва районунан мыкты физика жана астрономия мугалими Азамат Атагельдиевич Джаманкулов." data-alt="slidePhysicsAlt" loading="lazy">
                 <figcaption data-t="slidePhysics">Азамат Джаманкулов · Мыкты физика жана астрономия мугалими</figcaption>
               </figure>
               <figure class="carousel-slide" hidden>
-                <img src="2026-best-art-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Кемин районунан көркөм сүрөт боюнча мыкты мугалим Алтынай Тариеловна Көчөрбаева." data-alt="slideArtAlt" fetchpriority="low">
+                <img src="2026-best-art-teacher.jpg" width="1280" height="1280" alt="Жылдын мыкты мугалими – 2026. Кемин районунан көркөм сүрөт боюнча мыкты мугалим Алтынай Тариеловна Көчөрбаева." data-alt="slideArtAlt" loading="lazy">
                 <figcaption data-t="slideArt">Алтынай Көчөрбаева · Көркөм сүрөт боюнча мыкты мугалим</figcaption>
               </figure>
             </div>
@@ -167,7 +443,13 @@
             </div>
           </section>
         </div>
-        <div class="district-grid" id="districts">
+      </div>
+    </section>
+
+    <!-- 5. DISTRICTS MAP & SCHOOL DIRECTORY -->
+    <section class="districts-section" id="districts" aria-labelledby="district-panel-title">
+      <div class="wrap">
+        <div class="district-grid">
           <figure class="district-figure">
             <figcaption>
               <h2 data-t="mapTitle">Чүй облусунун картасы</h2>
@@ -193,6 +475,7 @@
       </div>
     </section>
 
+    <!-- 6. DISTRICT TRAINING MONITORING -->
     <section class="wrap training-overview" id="training-monitoring" aria-labelledby="training-overview-title">
       <div class="section-head">
         <p class="eyebrow" data-t="trainingYear">2026–2027-окуу жылы</p>
@@ -214,6 +497,7 @@
       <p class="training-footnote" data-t="trainingPlanScope">Орундар план-графиктеги ар бир курс боюнча кошулуп эсептелди. Планда Чүй району менен Токмок шаары чогуу берилген. Бул топ үчүн курстардын суммасы 318, план-графиктин жыйынтык сабында 297 орун көрсөтүлгөн.</p>
     </section>
 
+    <!-- 7. 12-YEAR EDUCATION ("АЛТЫН КАЗЫК") -->
     <section class="reform-section section" id="altyn-kazyk" aria-labelledby="reform-title">
       <div class="wrap">
         <div class="section-head">
@@ -246,32 +530,7 @@
       </div>
     </section>
 
-    <section class="wrap shortcuts" aria-labelledby="quick-title">
-      <h2 id="quick-title" data-t="quick">Керектүү шилтемелер</h2>
-      <div class="quick-grid">
-        <a class="quick-card" href="#online-courses" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog">
-          <span class="icon-tile alt"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></span>
-          <span><strong data-t="onlineCourses">Онлайн курстар</strong><small data-t="quickOnline">Институттун курстары</small></span>
-        </a>
-        <a class="quick-card" href="#textbooks">
-          <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
-          <span><strong data-t="textbooks">Электрондук китептер</strong><small data-t="quickBooks">Окуу китептери жана колдонмолор</small></span>
-        </a>
-        <a class="quick-card" href="cabinet.html">
-          <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg></span>
-          <span><strong data-t="myCourses">Менин курстарым</strong><small data-t="myCoursesLead">Профиль, курстар жана сертификат</small></span>
-        </a>
-        <a class="quick-card" href="journal.html">
-          <span class="icon-tile alt"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
-          <span><strong data-t="elJournal">Электрондук журнал</strong><small data-t="elJournalLead">Жоктоо, жүктөм жана экзамен</small></span>
-        </a>
-        <a class="quick-card" href="verify.html">
-          <span class="icon-tile alt"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
-          <span><strong data-t="verifyCert">Сертификатты текшерүү</strong><small data-t="verifyCertLead">Номер же QR-код боюнча</small></span>
-        </a>
-      </div>
-    </section>
-
+    <!-- 8. MATERIALS -->
     <section class="wrap section resources" id="materials" aria-labelledby="materials-title">
       <div class="section-head">
         <p class="eyebrow" data-t="materials">Материалдар</p>
@@ -292,6 +551,7 @@
       </div>
     </section>
 
+    <!-- 9. NEWS -->
     <section class="news-section section" id="news" aria-labelledby="news-title">
       <div class="wrap">
         <div class="section-head">
@@ -326,7 +586,7 @@
       </div>
     </section>
 
-
+    <!-- 10. ABOUT -->
     <section class="about section" id="about" aria-labelledby="about-title">
       <div class="wrap about-grid">
         <div class="section-head">
@@ -340,6 +600,7 @@
       </div>
     </section>
 
+    <!-- 11. ADDRESS -->
     <section class="section address-section" id="address" aria-labelledby="address-title" tabindex="-1">
       <div class="wrap address-grid">
         <div class="section-head">
@@ -368,6 +629,8 @@
           <a class="marked-label" href="cabinet.html"><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg><span data-t="myCourses">Менин курстарым</span></a>
           <a class="marked-label" href="journal.html"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="elJournal">Электрондук журнал</span></a>
           <a class="marked-label" href="verify.html"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span data-t="verifyCert">Сертификатты текшерүү</span></a>
+          <a class="marked-label" href="normative.html"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="normativeNav">Ченемдик база</span></a>
+          <a class="marked-label" href="guide.html"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span data-t="guideNav">Колдонмо</span></a>
           <a class="marked-label" href="#online-courses" data-open-courses aria-haspopup="dialog" aria-controls="courses-dialog"><svg class="icon" aria-hidden="true"><use href="#i-grad"/></svg><span data-t="onlineCourses">Онлайн курстар</span></a>
           <a class="marked-label" href="#altyn-kazyk"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span data-t="reformFooter">12 жылдык билим берүү</span></a>
           <a class="marked-label" href="#materials"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-t="materials">Материалдар</span></a>

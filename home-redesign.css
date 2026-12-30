@@ -1,0 +1,1407 @@
+/* Homepage redesign — scoped to body.home-redesign so shared pages stay intact */
+body.home-redesign {
+  --hr-bg: #f6f6fc;
+  --hr-surface: #ffffff;
+  --hr-violet: #3b2888;
+  --hr-violet-deep: #2e1e72;
+  --hr-violet-mid: #573fd4;
+  --hr-lavender: #9c7cf7;
+  --hr-lavender-soft: #eeebff;
+  --hr-yellow: #ffc71f;
+  --hr-yellow-hover: #ffd13f;
+  --hr-ink: #171236;
+  --hr-ink-soft: #565078;
+  --hr-border: rgba(59, 40, 136, 0.1);
+  --hr-shadow-sm: 0 4px 16px rgba(38, 25, 96, 0.06);
+  --hr-shadow-md: 0 14px 36px rgba(38, 25, 96, 0.1);
+  --hr-shadow-hero: 0 22px 54px rgba(46, 30, 114, 0.22);
+  --hr-radius-xl: 28px;
+  --hr-radius-lg: 22px;
+  --hr-radius-md: 16px;
+  --hr-pill: 999px;
+
+  /* Map base styles.css tokens for seamless harmonization */
+  --bg: var(--hr-bg);
+  --surface: var(--hr-surface);
+  --ink: var(--hr-ink);
+  --muted: var(--hr-ink-soft);
+  --accent: var(--hr-violet);
+  --accent-strong: var(--hr-violet-deep);
+  --line: var(--hr-border);
+
+  background: var(--hr-bg);
+  color: var(--hr-ink);
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+body.home-redesign .wrap {
+  max-width: 1220px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 28px);
+}
+
+/* Slim top utility strip */
+body.home-redesign .utility {
+  background: #efedfa;
+  border-bottom: 1px solid rgba(59, 40, 136, 0.08);
+  font-size: 0.8rem;
+  color: var(--hr-ink-soft);
+}
+
+body.home-redesign .utility-inner {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 5px;
+}
+
+body.home-redesign .utility a {
+  color: var(--hr-ink-soft);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.16s ease;
+}
+
+body.home-redesign .utility a:hover {
+  color: var(--hr-violet);
+}
+
+body.home-redesign .utility-portal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Clean white rounded-feel sticky header matching reference */
+body.home-redesign .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(59, 40, 136, 0.08);
+  box-shadow: 0 2px 14px rgba(38, 25, 96, 0.04);
+}
+
+body.home-redesign .header-inner {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+}
+
+body.home-redesign .site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--hr-ink);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.94rem;
+  line-height: 1.18;
+  flex-shrink: 0;
+}
+
+body.home-redesign .site-header .brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgba(59, 40, 136, 0.14);
+}
+
+body.home-redesign .site-header .main-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+body.home-redesign .site-header .main-nav a {
+  color: var(--hr-ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+body.home-redesign .site-header .main-nav a:hover {
+  color: var(--hr-violet);
+  border-bottom-color: var(--hr-yellow);
+}
+
+body.home-redesign .site-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+body.home-redesign .site-header .icon-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--hr-border);
+  background: var(--hr-surface);
+  color: var(--hr-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+body.home-redesign .site-header .icon-button:hover {
+  background: var(--hr-lavender-soft);
+  border-color: var(--hr-violet);
+  color: var(--hr-violet);
+}
+
+body.home-redesign .site-header .languages {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f1effb;
+  border: 1px solid var(--hr-border);
+}
+
+body.home-redesign .site-header .languages button {
+  border: 0;
+  background: transparent;
+  color: var(--hr-ink-soft);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+body.home-redesign .site-header .languages button[aria-pressed="true"] {
+  background: var(--hr-violet);
+  color: #ffffff;
+}
+
+/* Outlined pill "Жеке кабинет" button matching reference */
+body.home-redesign .cabinet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--hr-pill);
+  border: 1.5px solid rgba(59, 40, 136, 0.34);
+  background: #ffffff;
+  color: var(--hr-ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+body.home-redesign .cabinet-pill:hover {
+  border-color: var(--hr-violet);
+  background: var(--hr-lavender-soft);
+  color: var(--hr-violet);
+  transform: translateY(-1px);
+}
+
+body.home-redesign .cabinet-pill .icon {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+}
+
+/* =========================================================
+   HERO BANNER (Deep violet rounded showcase + photo collage)
+   ========================================================= */
+body.home-redesign .home-hero-section {
+  padding-top: clamp(18px, 2.4vw, 28px);
+  padding-bottom: clamp(22px, 3vw, 36px);
+}
+
+body.home-redesign .hero-banner {
+  position: relative;
+  border-radius: var(--hr-radius-xl);
+  background: linear-gradient(128deg, #432ea0 0%, #372488 52%, #2c1b6f 100%);
+  color: #ffffff;
+  box-shadow: var(--hr-shadow-hero);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  align-items: stretch;
+  min-height: 410px;
+}
+
+body.home-redesign .hero-copy {
+  padding: clamp(28px, 4vw, 52px) clamp(24px, 3.5vw, 44px) clamp(28px, 4vw, 48px) clamp(26px, 4.2vw, 54px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+body.home-redesign .hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin: 0 0 16px;
+  padding: 6px 14px;
+  border-radius: var(--hr-pill);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f3efff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+body.home-redesign .hero-copy h1 {
+  margin: 0 0 16px;
+  color: #ffffff;
+  font-size: clamp(1.95rem, 3.45vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+body.home-redesign .hero-copy .hero-lead {
+  margin: 0 0 28px;
+  color: rgba(242, 239, 255, 0.9);
+  font-size: clamp(0.96rem, 1.15vw, 1.08rem);
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+body.home-redesign .hero-copy .hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+body.home-redesign .btn-yellow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border: 0;
+  border-radius: var(--hr-pill);
+  background: var(--hr-yellow);
+  color: var(--hr-ink);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(255, 199, 31, 0.32);
+  transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.home-redesign .btn-yellow-pill:hover {
+  background: var(--hr-yellow-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(255, 199, 31, 0.42);
+}
+
+body.home-redesign .btn-yellow-pill .arrow-icon {
+  font-size: 1.15em;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+
+body.home-redesign .btn-yellow-pill:hover .arrow-icon {
+  transform: translateX(3px);
+}
+
+body.home-redesign .btn-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: var(--hr-pill);
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+body.home-redesign .btn-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+body.home-redesign .btn-glass-pill .icon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+/* Right-side geometric photo & icon collage matching reference */
+body.home-redesign .hero-collage {
+  position: relative;
+  min-height: 410px;
+  background: #f3f1fc;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+}
+
+/* Left violet curve overlay transitioning smoothly from left panel */
+body.home-redesign .hero-collage::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: #33207e;
+  z-index: 1;
+}
+
+body.home-redesign .collage-col-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 0 0 18%;
+}
+
+body.home-redesign .collage-quarter-lavender {
+  position: absolute;
+  left: -4px;
+  bottom: 96px;
+  width: 120px;
+  height: 120px;
+  background: var(--hr-lavender);
+  border-radius: 120px 0 0 0;
+  z-index: 2;
+}
+
+body.home-redesign .collage-photo-man {
+  position: relative;
+  z-index: 3;
+  height: 78%;
+  min-height: 310px;
+  margin-bottom: 92px;
+  border-radius: 96px 0 0 0;
+  overflow: hidden;
+  background: #e9e7f5;
+  box-shadow: -8px 10px 28px rgba(32, 18, 86, 0.22);
+}
+
+body.home-redesign .collage-photo-man img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+
+body.home-redesign .collage-bottom-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background: #311f7b;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+body.home-redesign .collage-yellow-arc {
+  width: 112px;
+  height: 92px;
+  background: var(--hr-yellow);
+  border-radius: 0 0 92px 0;
+  margin-right: 12px;
+}
+
+body.home-redesign .collage-tile-bulb {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 14px;
+  margin-right: 8px;
+  border-radius: 22px;
+  background: var(--hr-yellow);
+  color: var(--hr-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(28, 17, 74, 0.24);
+  z-index: 5;
+}
+
+body.home-redesign .collage-tile-bulb svg {
+  width: 42px;
+  height: 42px;
+  stroke: var(--hr-ink);
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.home-redesign .collage-col-right {
+  position: relative;
+  z-index: 2;
+  background: #f5f4fc;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body.home-redesign .collage-top-right {
+  position: relative;
+  height: 152px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+body.home-redesign .collage-tile-grad {
+  width: 132px;
+  height: 128px;
+  background: linear-gradient(145deg, #5d44de, #462eb8);
+  border-radius: 0 0 26px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(70, 46, 184, 0.26);
+}
+
+body.home-redesign .collage-tile-grad svg {
+  width: 52px;
+  height: 52px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.home-redesign .collage-yellow-quarter-tr {
+  width: 72px;
+  height: 108px;
+  margin-top: 44px;
+  background: var(--hr-yellow);
+  border-radius: 80px 0 0 0;
+}
+
+body.home-redesign .collage-photo-woman-wrap {
+  position: relative;
+  flex: 1;
+  padding: 0 16px 16px 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+body.home-redesign .collage-photo-woman {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 242px;
+  border-radius: 78px 18px 22px 18px;
+  overflow: hidden;
+  background: #eceaf8;
+  box-shadow: 0 12px 26px rgba(38, 25, 96, 0.14);
+}
+
+body.home-redesign .collage-photo-woman img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+body.home-redesign .collage-lavender-corner-br {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 96px;
+  height: 104px;
+  background: var(--hr-lavender);
+  border-radius: 84px 0 0 0;
+  z-index: 2;
+}
+
+/* =========================================================
+   DIRECTIONS ROW ("Окуу багыттары" + 6 rounded pastel cards)
+   ========================================================= */
+body.home-redesign .directions-section {
+  padding-block: clamp(16px, 2.5vw, 28px) clamp(24px, 3vw, 36px);
+}
+
+body.home-redesign .section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+body.home-redesign .section-bar h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--hr-ink);
+}
+
+body.home-redesign .pill-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--hr-pill);
+  border: 1.5px solid var(--hr-border);
+  background: var(--hr-surface);
+  color: var(--hr-ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--hr-shadow-sm);
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+body.home-redesign .pill-outline-btn:hover {
+  border-color: var(--hr-violet);
+  color: var(--hr-violet);
+  transform: translateY(-1px);
+}
+
+body.home-redesign .directions-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+body.home-redesign .direction-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: var(--hr-radius-lg);
+  padding: 18px 16px 0;
+  text-decoration: none;
+  color: var(--hr-ink);
+  background: var(--card-bg, #f0ecff);
+  border: 1px solid rgba(59, 40, 136, 0.06);
+  box-shadow: 0 6px 18px rgba(38, 25, 96, 0.05);
+  overflow: hidden;
+  min-height: 226px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+body.home-redesign .direction-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px rgba(59, 40, 136, 0.13);
+  border-color: rgba(59, 40, 136, 0.22);
+}
+
+body.home-redesign .direction-card.tone-1 { --card-bg: linear-gradient(180deg, #f3f0ff 0%, #eae3ff 100%); }
+body.home-redesign .direction-card.tone-2 { --card-bg: linear-gradient(180deg, #f8f1fc 0%, #efe2f7 100%); }
+body.home-redesign .direction-card.tone-3 { --card-bg: linear-gradient(180deg, #fcf6eb 0%, #f6ebd7 100%); }
+body.home-redesign .direction-card.tone-4 { --card-bg: linear-gradient(180deg, #f9eff9 0%, #f1dff4 100%); }
+body.home-redesign .direction-card.tone-5 { --card-bg: linear-gradient(180deg, #f0f6fc 0%, #e4eff9 100%); }
+body.home-redesign .direction-card.tone-6 { --card-bg: linear-gradient(180deg, #eff8f5 0%, #e2f2ec 100%); }
+
+body.home-redesign .direction-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.home-redesign .direction-icon {
+  width: 34px;
+  height: 34px;
+  color: var(--hr-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.home-redesign .direction-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke: var(--hr-ink);
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.home-redesign .direction-card h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--hr-ink);
+}
+
+body.home-redesign .direction-meta {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--hr-violet);
+  opacity: 0.85;
+}
+
+body.home-redesign .direction-art {
+  margin: 12px -16px 0;
+  height: 98px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+body.home-redesign .direction-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  mix-blend-mode: multiply;
+  transition: transform 0.25s ease;
+}
+
+body.home-redesign .direction-card:hover .direction-art img {
+  transform: scale(1.05);
+}
+
+/* =========================================================
+   TWO-COLUMN SERVICES & ADVANTAGES BLOCK (matching reference)
+   ========================================================= */
+body.home-redesign .services-advantages-section {
+  padding-bottom: clamp(32px, 4vw, 52px);
+}
+
+body.home-redesign .services-advantages-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+body.home-redesign .services-card {
+  border-radius: var(--hr-radius-xl);
+  background: linear-gradient(155deg, #3c288f 0%, #2d1c71 100%);
+  color: #ffffff;
+  padding: clamp(26px, 3vw, 36px);
+  box-shadow: var(--hr-shadow-hero);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body.home-redesign .services-card h2 {
+  margin: 0 0 22px;
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+body.home-redesign .services-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.home-redesign .services-list a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  text-decoration: none;
+  transition: background 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+}
+
+body.home-redesign .services-list a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 199, 31, 0.55);
+  transform: translateX(4px);
+}
+
+body.home-redesign .service-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.home-redesign .service-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.home-redesign .service-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body.home-redesign .service-text strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+body.home-redesign .service-text small {
+  font-size: 0.8rem;
+  color: rgba(236, 232, 255, 0.78);
+  line-height: 1.3;
+}
+
+/* Right light card: Advantages + books/laptop photo strip */
+body.home-redesign .advantages-card {
+  position: relative;
+  border-radius: var(--hr-radius-xl);
+  background: var(--hr-surface);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+body.home-redesign .advantages-accent-corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 66px;
+  height: 108px;
+  background: var(--hr-yellow);
+  border-radius: 0 0 0 90px;
+  pointer-events: none;
+}
+
+body.home-redesign .advantages-top {
+  padding: clamp(26px, 3vw, 34px) clamp(24px, 3vw, 34px) 22px;
+  position: relative;
+  z-index: 1;
+}
+
+body.home-redesign .advantages-card h2 {
+  margin: 0 0 24px;
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  font-weight: 800;
+  color: var(--hr-ink);
+  letter-spacing: -0.02em;
+  padding-right: 54px;
+}
+
+body.home-redesign .advantages-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+body.home-redesign .advantage-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 10px 8px;
+}
+
+body.home-redesign .advantage-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--hr-lavender-soft);
+  color: var(--hr-violet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.home-redesign .advantage-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--hr-violet);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.home-redesign .advantage-item strong {
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--hr-ink);
+}
+
+body.home-redesign .advantage-item small {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--hr-ink-soft);
+}
+
+body.home-redesign .advantages-photo-strip {
+  width: 100%;
+  height: 205px;
+  overflow: hidden;
+  border-top: 1px solid rgba(59, 40, 136, 0.06);
+}
+
+body.home-redesign .advantages-photo-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  display: block;
+}
+
+/* =========================================================
+   REMAINING HOMEPAGE SECTIONS (Harmonized violet/yellow style)
+   ========================================================= */
+body.home-redesign .section,
+body.home-redesign .training-overview,
+body.home-redesign .gallery-section,
+body.home-redesign .districts-section {
+  padding-block: clamp(32px, 4.5vw, 56px);
+}
+
+body.home-redesign .section-head .eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--hr-pill);
+  background: var(--hr-lavender-soft);
+  color: var(--hr-violet);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+body.home-redesign .section-head h2 {
+  color: var(--hr-ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+body.home-redesign .button.primary {
+  background: var(--hr-violet);
+  color: #ffffff;
+  border-color: var(--hr-violet);
+  border-radius: var(--hr-pill);
+  font-weight: 700;
+}
+
+body.home-redesign .button.primary:hover {
+  background: var(--hr-violet-deep);
+  border-color: var(--hr-violet-deep);
+}
+
+body.home-redesign .button.secondary {
+  background: #ffffff;
+  color: var(--hr-ink);
+  border: 1.5px solid rgba(59, 40, 136, 0.24);
+  border-radius: var(--hr-pill);
+  font-weight: 700;
+}
+
+body.home-redesign .button.secondary:hover {
+  background: var(--hr-lavender-soft);
+  border-color: var(--hr-violet);
+  color: var(--hr-violet);
+}
+
+/* Photo gallery carousel section */
+body.home-redesign .gallery-card {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-xl);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-md);
+  padding: clamp(22px, 3vw, 34px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: center;
+}
+
+body.home-redesign .gallery-copy h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-weight: 800;
+  color: var(--hr-ink);
+  letter-spacing: -0.02em;
+}
+
+body.home-redesign .gallery-copy p {
+  margin: 0 0 18px;
+  color: var(--hr-ink-soft);
+}
+
+body.home-redesign .gallery-card .photo-carousel {
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+  background: var(--hr-bg);
+  border-radius: var(--hr-radius-lg);
+  padding: 14px;
+  border: 1px solid var(--hr-border);
+}
+
+body.home-redesign .gallery-card .carousel-slide img {
+  border-radius: 14px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* Districts & map */
+body.home-redesign .districts-section .district-grid {
+  margin-top: 0;
+  gap: 22px;
+}
+
+body.home-redesign .district-figure,
+body.home-redesign .district-panel {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-xl);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+  padding: clamp(20px, 2.6vw, 28px);
+}
+
+body.home-redesign .district-options button {
+  border-radius: var(--hr-pill);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+body.home-redesign .district-options button[aria-pressed="true"] {
+  background: var(--hr-violet);
+  border-color: var(--hr-violet);
+  color: #ffffff;
+}
+
+/* Training monitoring table */
+body.home-redesign .training-table-wrap {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+  overflow-x: auto;
+}
+
+body.home-redesign .training-table thead th {
+  background: #f1effb;
+  color: var(--hr-ink);
+  font-weight: 800;
+}
+
+/* 12-year reform section */
+body.home-redesign .reform-section {
+  background: linear-gradient(180deg, #f0edfb 0%, #f6f6fc 100%);
+  border-block: 1px solid var(--hr-border);
+}
+
+body.home-redesign .reform-facts li {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+  padding: 20px;
+}
+
+body.home-redesign .grade-tabs button {
+  border-radius: var(--hr-pill);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+body.home-redesign .grade-tabs button[aria-selected="true"] {
+  background: var(--hr-violet);
+  border-color: var(--hr-violet);
+  color: #ffffff;
+}
+
+body.home-redesign .grade-panel {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+}
+
+/* Materials & News */
+body.home-redesign .resource {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.home-redesign .resource:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 40, 136, 0.28);
+  box-shadow: var(--hr-shadow-md);
+}
+
+body.home-redesign .news-section {
+  background: transparent;
+}
+
+body.home-redesign .news-card {
+  background: var(--hr-surface);
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.home-redesign .news-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--hr-shadow-md);
+}
+
+body.home-redesign .news-card time {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--hr-pill);
+  background: var(--hr-lavender-soft);
+  color: var(--hr-violet);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+/* About & Address */
+body.home-redesign .about {
+  background: var(--hr-surface);
+  border-top: 1px solid var(--hr-border);
+}
+
+body.home-redesign .address-map {
+  border-radius: var(--hr-radius-lg);
+  border: 1px solid var(--hr-border);
+  box-shadow: var(--hr-shadow-sm);
+}
+
+/* Deep violet footer matching palette */
+body.home-redesign .footer {
+  background: linear-gradient(155deg, #32207c 0%, #24165e 100%);
+  color: rgba(242, 239, 255, 0.88);
+  border-top: 0;
+}
+
+body.home-redesign .footer .brand,
+body.home-redesign .footer h2,
+body.home-redesign .footer a {
+  color: #ffffff;
+}
+
+body.home-redesign .footer a:hover {
+  color: var(--hr-yellow);
+}
+
+body.home-redesign .footer .footer-end {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: rgba(236, 232, 255, 0.76);
+}
+
+body.home-redesign .footer .brand img {
+  border-radius: 12px;
+}
+
+/* Dialogs harmonized */
+body.home-redesign dialog {
+  border-radius: var(--hr-radius-xl);
+  border: 1px solid var(--hr-border);
+  box-shadow: 0 24px 64px rgba(23, 18, 54, 0.28);
+  font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1180px) {
+  body.home-redesign .directions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.home-redesign .site-header .main-nav {
+    gap: 12px;
+  }
+  body.home-redesign .site-header .main-nav a {
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  body.home-redesign .hero-banner {
+    grid-template-columns: 1fr;
+  }
+  body.home-redesign .hero-collage {
+    min-height: 360px;
+  }
+  body.home-redesign .services-advantages-grid {
+    grid-template-columns: 1fr;
+  }
+  body.home-redesign .gallery-card {
+    grid-template-columns: 1fr;
+  }
+  body.home-redesign .gallery-card .photo-carousel {
+    justify-self: stretch;
+    max-width: 100%;
+  }
+  body.home-redesign .cabinet-pill span {
+    display: none;
+  }
+  body.home-redesign .cabinet-pill {
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  body.home-redesign .utility-portal {
+    display: none;
+  }
+  body.home-redesign .site-header .brand {
+    font-size: 0.84rem;
+  }
+  body.home-redesign .site-header .brand img {
+    width: 38px;
+    height: 38px;
+  }
+  body.home-redesign .hero-banner {
+    border-radius: 22px;
+  }
+  body.home-redesign .hero-copy {
+    padding: 24px 20px 22px;
+  }
+  body.home-redesign .hero-collage {
+    min-height: 300px;
+  }
+  body.home-redesign .collage-photo-man {
+    min-height: 210px;
+    margin-bottom: 72px;
+    border-radius: 60px 0 0 0;
+  }
+  body.home-redesign .collage-bottom-strip {
+    height: 72px;
+  }
+  body.home-redesign .collage-yellow-arc {
+    width: 74px;
+    height: 72px;
+  }
+  body.home-redesign .collage-tile-bulb {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+    border-radius: 16px;
+  }
+  body.home-redesign .collage-tile-bulb svg {
+    width: 32px;
+    height: 32px;
+  }
+  body.home-redesign .collage-top-right {
+    height: 112px;
+  }
+  body.home-redesign .collage-tile-grad {
+    width: 96px;
+    height: 92px;
+    border-radius: 0 0 20px 20px;
+  }
+  body.home-redesign .collage-tile-grad svg {
+    width: 38px;
+    height: 38px;
+  }
+  body.home-redesign .collage-yellow-quarter-tr {
+    width: 48px;
+    height: 78px;
+    margin-top: 32px;
+  }
+  body.home-redesign .collage-photo-woman {
+    height: 185px;
+    border-radius: 52px 14px 18px 14px;
+  }
+  body.home-redesign .directions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  body.home-redesign .direction-card {
+    padding: 14px 12px 0;
+    min-height: 196px;
+    border-radius: 18px;
+  }
+  body.home-redesign .direction-art {
+    margin: 10px -12px 0;
+    height: 82px;
+  }
+  body.home-redesign .advantages-items {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  body.home-redesign .advantage-item {
+    flex-direction: row;
+    text-align: left;
+    padding: 8px 4px;
+  }
+  body.home-redesign .advantages-photo-strip {
+    height: 165px;
+  }
+}
+
+/* Responsive nav drawer matching styles.css behavior */
+body.home-redesign .site-header .main-nav .nav-portal {
+  display: none;
+}
+body.home-redesign .site-header .menu-toggle {
+  display: none;
+}
+@media (max-width: 1120px) {
+  body.home-redesign .site-header .menu-toggle {
+    display: inline-flex;
+  }
+  body.home-redesign .site-header .main-nav {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 6px);
+    left: 16px;
+    right: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--hr-border);
+    border-radius: 18px;
+    box-shadow: 0 18px 42px rgba(23, 18, 54, 0.16);
+  }
+  body.home-redesign .site-header .main-nav[data-open="true"] {
+    display: flex;
+  }
+  body.home-redesign .site-header .main-nav .nav-portal {
+    display: block;
+  }
+  body.home-redesign .site-header .main-nav a {
+    padding: 10px 14px;
+    border-radius: 12px;
+    border-bottom: 0;
+  }
+  body.home-redesign .site-header .main-nav a:hover {
+    background: var(--hr-lavender-soft);
+  }
+}
+
+/* Polish pass: header fit, utility icon, advantage item text stacking, 390px zero-overflow */
+body.home-redesign .utility .icon {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  opacity: 0.8;
+}
+
+body.home-redesign .site-header .header-inner {
+  min-width: 0;
+}
+
+body.home-redesign .site-header .brand {
+  min-width: 0;
+}
+
+body.home-redesign .site-header .icon-button.menu-toggle {
+  display: none;
+}
+
+body.home-redesign .advantage-item strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+body.home-redesign .advantage-item small {
+  display: block;
+}
+
+@media (max-width: 1120px) {
+  body.home-redesign .site-header .icon-button.menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  body.home-redesign .site-header .header-inner {
+    min-height: 62px;
+    gap: 8px;
+    padding-block: 8px;
+  }
+  body.home-redesign .site-header .brand {
+    gap: 8px;
+    font-size: 0.78rem;
+    line-height: 1.15;
+    flex-shrink: 1;
+  }
+  body.home-redesign .site-header .brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  body.home-redesign .site-header .header-actions {
+    gap: 6px;
+  }
+  body.home-redesign .site-header .icon-button {
+    width: 34px;
+    height: 34px;
+  }
+  body.home-redesign .site-header .languages {
+    padding: 2px;
+  }
+  body.home-redesign .site-header .languages button {
+    font-size: 0.7rem;
+    padding: 4px 7px;
+  }
+  body.home-redesign .cabinet-pill {
+    display: none;
+  }
+}
