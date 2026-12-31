@@ -1118,19 +1118,37 @@
       renderAll();
     }
 
+    var COURSE_ART_MAP = {
+      'pre-military': '../assets/home/courses/c-pre-military.webp',
+      'preschool': '../assets/home/courses/c-preschool.webp',
+      'inclusion': '../assets/home/courses/c-inclusion.webp',
+      'libraries': '../assets/home/courses/c-libraries.webp',
+      '12-zhyldyk': '../assets/home/courses/c-12-zhyldyk.webp'
+    };
+    function getCourseArtUrl() {
+      return COURSE_ART_MAP[course.id] || '';
+    }
+    function getTotalCourseMinutes() {
+      return (course.modules || []).reduce(function (sum, item) {
+        return sum + (Number(item.minutes) || 0);
+      }, 0);
+    }
+
     function buildHeaderHtml(session) {
       var u = UI[lang];
       var m = course.meta[lang];
+      var isRedesign = document.body.classList.contains('course-redesign');
+      var logoSrc = isRedesign ? '../institute-logo.jpg?v=067db548' : course.logo;
       return '<header class="site-header">' +
         '<div class="header-inner">' +
-          '<div class="brand">' +
-            '<span class="brand-ic" aria-hidden="true"><img class="course-brand-logo" src="' + esc(course.logo) + '" width="44" height="44" alt=""></span>' +
+          '<a class="brand" href="https://chyi-institut.github.io/?lang=' + lang + '">' +
+            '<span class="brand-ic" aria-hidden="true"><img class="course-brand-logo" src="' + esc(logoSrc) + '" width="44" height="44" alt=""></span>' +
             '<div class="brand-text">' +
               '<span class="brand-ministry">' + esc(u.ministry) + '</span>' +
               '<strong class="brand-label">' + esc(u.institute) + '</strong>' +
               '<span class="brand-sub">' + esc(m.headerSubtitle) + '</span>' +
             '</div>' +
-          '</div>' +
+          '</a>' +
           '<div class="' + (session ? 'app-actions' : 'header-tools') + '">' +
             (session ? '<span id="headerName" class="header-user-name">' + esc(session.name) + '</span>' : '') +
             '<div class="language-segment" role="group" aria-label="Language">' +
@@ -1140,12 +1158,14 @@
             '<button type="button" class="icon-btn" id="' + (session ? 'appTheme' : 'authTheme') + '" title="Theme">' +
               (document.body.classList.contains('dark') ? '☀' : '☾') +
             '</button>' +
-            (session ? '<button type="button" class="btn secondary smallbtn" id="headerLogout" style="border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#f3faf8">' + esc(u.logout) + '</button>' : '') +
+            (session ? '<button type="button" class="btn secondary smallbtn header-logout-btn" id="headerLogout">' + esc(u.logout) + '</button>' : '') +
           '</div>' +
         '</div>' +
       '</header>' +
       '<div class="course-home-bar">' +
-        '<a class="course-home-link" href="https://chyi-institut.github.io/?lang=' + lang + '">' + esc(u.backMain) + '</a>' +
+        '<a class="course-home-link course-home-back" href="https://chyi-institut.github.io/?lang=' + lang + '">' + esc(u.backMain) + '</a>' +
+        '<a class="course-home-link" href="https://chyi-institut.github.io/cabinet.html">' + (lang === 'ru' ? 'Кабинет' : 'Жеке кабинет') + '</a>' +
+        '<a class="course-home-link" href="https://chyi-institut.github.io/journal.html">' + (lang === 'ru' ? 'Журнал' : 'Журнал') + '</a>' +
         '<a class="course-home-link course-guide-link" href="https://chyi-institut.github.io/guide.html#online">' + (lang === 'ru' ? 'Руководство' : 'Колдонмо') + '</a>' +
         '<a class="course-home-link course-guide-link course-normative-link" href="https://chyi-institut.github.io/normative.html">' + (lang === 'ru' ? 'Нормативная база' : 'Ченемдик база') + '</a>' +
       '</div>';
@@ -1259,11 +1279,20 @@
         buildHeaderHtml(null) +
         '<main class="auth-content">' +
           '<div class="auth-copy course-entry">' +
+            '<span class="cr-shape cr-shape-yellow" aria-hidden="true"></span>' +
+            '<span class="cr-shape cr-shape-lav" aria-hidden="true"></span>' +
             '<div class="course-entry-copy">' +
               '<span class="entry-eyebrow">' + esc(u.eyebrow) + '</span>' +
               '<h1>' + esc(m.heroTitle) + '</h1>' +
+              (m.heroLead ? '<p class="course-entry-lead">' + esc(m.heroLead) + '</p>' : '') +
+              '<div class="cr-hero-stats">' +
+                '<span class="cr-stat-chip">' + course.modules.length + ' ' + (lang === 'ru' ? 'модулей' : 'модуль') + '</span>' +
+                (getTotalCourseMinutes() ? '<span class="cr-stat-chip">' + getTotalCourseMinutes() + ' ' + esc(u.minutes) + '</span>' : '') +
+                '<span class="cr-stat-chip">' + (lang === 'ru' ? 'Электронный сертификат' : 'Электрондук сертификат') + '</span>' +
+              '</div>' +
               '<button type="button" id="courseRegister" class="btn course-register">' + esc(u.enrollBtn) + '</button>' +
             '</div>' +
+            (getCourseArtUrl() ? '<div class="course-entry-art" aria-hidden="true"><img src="' + esc(getCourseArtUrl()) + '" alt="" width="240" height="240"></div>' : '') +
           '</div>' +
           '<article class="auth-card card">' +
             quickAisHtml +
@@ -1705,19 +1734,35 @@
 
       if (state.view === 'home') {
         var nextMod = course.modules.find(function (mod) { return !moduleComplete(prog, mod); }) || course.modules[0];
+        var startCtaLabel = (doneCnt === 0 && readCnt === 0)
+          ? (lang === 'ru' ? 'Начать обучение →' : 'Окууну баштоо →')
+          : (lang === 'ru' ? 'Продолжить →' : 'Улантуу →');
+        var heroArt = getCourseArtUrl();
+        var totalMins = getTotalCourseMinutes();
         main.innerHTML =
           '<section class="hero">' +
+            '<span class="cr-shape cr-shape-yellow" aria-hidden="true"></span>' +
+            '<span class="cr-shape cr-shape-lav" aria-hidden="true"></span>' +
             '<div class="hero-copy">' +
-              '<span class="hero-pill">' + esc(u.eyebrow + ' · ' + m.heroTitle.toUpperCase()) + '</span>' +
-              '<h2>' + esc(u.hello + ' ' + session.name) + '!</h2>' +
-              '<p>' + esc(u.homeHeroSub) + '</p>' +
+              '<span class="hero-pill">' + esc(u.eyebrow) + '</span>' +
+              '<h2>' + esc(m.heroTitle) + '</h2>' +
+              '<p class="hero-greeting">' + esc(u.hello + ' ' + session.name) + '! ' + esc(m.heroLead || u.homeHeroSub) + '</p>' +
+              '<div class="cr-hero-stats">' +
+                '<span class="cr-stat-chip">' + totalMods + ' ' + (lang === 'ru' ? 'модулей' : 'модуль') + '</span>' +
+                (totalMins ? '<span class="cr-stat-chip">' + totalMins + ' ' + esc(u.minutes) + '</span>' : '') +
+                '<span class="cr-stat-chip">' + doneCnt + ' / ' + totalMods + ' ' + (lang === 'ru' ? 'пройдено' : 'бүттү') + '</span>' +
+              '</div>' +
               '<div class="course-actions">' +
-                '<button type="button" class="btn gold" id="homeOpenMods">' + esc(u.openModulesBtn) + '</button>' +
+                '<button type="button" class="btn gold" id="homeContinueHero">' + esc(startCtaLabel) + '</button>' +
+                '<button type="button" class="btn glass" id="homeOpenMods">' + esc(u.openModulesBtn) + '</button>' +
                 '<button type="button" class="btn glass" id="homeActiveBtn">' + esc(u.activeMethodsBtn) + '</button>' +
                 '<button type="button" class="btn glass" id="homePathBtn">' + esc(u.programBtn) + '</button>' +
               '</div>' +
             '</div>' +
-            '<div class="ring hero-ring" id="homeRing" style="--pct:' + pct + '"><span id="homeRingValue">' + pct + '%</span></div>' +
+            '<div class="hero-visual">' +
+              (heroArt ? '<div class="hero-art-wrap" aria-hidden="true"><img class="hero-art-img" src="' + esc(heroArt) + '" alt="" width="200" height="200"></div>' : '') +
+              '<div class="ring hero-ring" id="homeRing" style="--pct:' + pct + '"><span id="homeRingValue">' + pct + '%</span></div>' +
+            '</div>' +
           '</section>' +
           '<section class="metrics">' +
             '<div class="metric"><div class="metric-label">' + esc(u.stepLecture) + '</div><div class="metric-val">' + readCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsReadCap) + '</div></div>' +
@@ -1740,6 +1785,8 @@
             '<button type="button" class="btn secondary" id="homeAssessBtn">' + esc(u.finalProjBtn) + '</button>' +
           '</section>';
 
+        var hcBtn = document.getElementById('homeContinueHero');
+        if (hcBtn) hcBtn.addEventListener('click', function () { openModule(nextMod.id, prog, accountKey); });
         document.getElementById('homeOpenMods').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
         document.getElementById('homeActiveBtn').addEventListener('click', function () { state.view = 'python'; renderWorkspace(); });
         document.getElementById('homePathBtn').addEventListener('click', function () { state.view = 'path'; renderWorkspace(); });
@@ -1871,7 +1918,7 @@
       var cls = 'module card' + (done ? ' is-done' : (started ? ' is-started' : '')) + (locked ? ' is-locked' : '') + (isCurrent ? ' is-current' : '');
       var pill = locked ? ('🔒 ' + (lang === 'ru' ? 'Закрыт' : 'Жабык')) : (modulePassedTest(prog, mod) && !done ? '✓ ' + (lang === 'ru' ? 'Тест сдан' : 'Тесттен өттү') : (done ? u.modStatusDone : (started ? u.modStatusStart : u.modStatusNew)));
 
-      return '<article class="' + cls + '">' +
+      return '<article class="' + cls + '" data-mod-idx="' + (idx % 6) + '">' +
         '<div>' +
           '<div class="module-head">' +
             '<span class="module-num">' + esc(mod.roman) + '</span>' +
