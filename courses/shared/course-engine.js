@@ -856,6 +856,7 @@ function isStrictKyrgyzPin(value) {
       localStorage.setItem(KEYS.dataPrefix + (accountKey || 'demo'), JSON.stringify(prog));
       syncPortalProgress(accountKey, prog);
       cloudScheduleSync(accountKey);
+      try { setTimeout(progDecorate, 0); } catch (e) { /* optional */ }
     }
 
     /* ===================== БУЛУТ (Google Таблица) СИНХРОНДООСУ =====================
@@ -2040,6 +2041,183 @@ function isStrictKyrgyzPin(value) {
       });
     }
 
+    /* ===== Detailed learner progress (presentation only, 20261231prog1) ===== */
+    var progPrevDone = null;
+    var progDoneListOpen = false;
+    function progFmtDate(d) {
+      if (!d) return '';
+      var s = String(d);
+      var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return m[3] + '.' + m[2] + '.' + m[1];
+      var dt = new Date(s);
+      if (isNaN(dt.getTime())) return '';
+      return ('0' + dt.getDate()).slice(-2) + '.' + ('0' + (dt.getMonth() + 1)).slice(-2) + '.' + dt.getFullYear();
+    }
+    function progInfo(prog) {
+      var mods = course.modules;
+      var items = mods.map(function (mod, idx) {
+        var lec = !!(prog.read && prog.read[mod.id]);
+        var prac = !!moduleHasPractice(prog, mod);
+        var test = !!modulePassedTest(prog, mod);
+        var sc = prog.scores && prog.scores[mod.id];
+        return {
+          mod: mod, idx: idx, id: mod.id, title: mod[lang].title,
+          lec: lec, prac: prac, test: test,
+          steps: (lec ? 1 : 0) + (prac ? 1 : 0) + (test ? 1 : 0),
+          done: moduleComplete(prog, mod),
+          unlocked: isModuleUnlocked(prog, mod.id),
+          score: sc && sc.total ? Math.round((sc.score / sc.total) * 100) : null,
+          date: sc && sc.date ? progFmtDate(sc.date) : ''
+        };
+      });
+      var total = items.length;
+      var done = items.filter(function (x) { return x.done; }).length;
+      var tests = items.filter(function (x) { return x.test; }).length;
+      var nextIdx = items.findIndex(function (x) { return !x.done; });
+      return { items: items, total: total, done: done, left: total - done, tests: tests, pct: total ? Math.round(done / total * 100) : 0, nextIdx: nextIdx, allDone: nextIdx === -1 };
+    }
+    function progLessonLineHtml(info, curIdx) {
+      var ru = lang === 'ru';
+      var txt = (ru ? 'Урок ' : 'Сабак ') + (curIdx + 1) + ' / ' + info.total + ' · ' + (ru ? 'пройдено ' : '') + info.pct + '%' + (ru ? '' : ' өттү');
+      return '<div class="learn-lesson-prog" role="status">' +
+        '<span class="learn-lesson-prog-txt">' + esc(txt) + '</span>' +
+        '<span class="learn-lesson-prog-bar" aria-hidden="true"><i style="width:' + info.pct + '%"></i></span>' +
+        '<span class="learn-lesson-prog-left">' + esc(ru ? ('Осталось: ' + info.left) : ('Калды: ' + info.left)) + '</span>' +
+      '</div>';
+    }
+    function progCardHtml(info) {
+      var ru = lang === 'ru';
+      var nums =
+        '<div class="learn-prog-nums">' +
+          '<div class="learn-prog-num is-done"><b>' + info.done + '</b><span>' + esc(ru ? 'Пройдено' : 'Окулду') + '</span></div>' +
+          '<div class="learn-prog-num is-left"><b>' + info.left + '</b><span>' + esc(ru ? 'Осталось' : 'Калды') + '</span></div>' +
+          '<div class="learn-prog-num"><b>' + info.total + '</b><span>' + esc(ru ? 'Всего' : 'Бардыгы') + '</span></div>' +
+        '</div>';
+      var nextHtml;
+      if (info.allDone) {
+        nextHtml = '<button type="button" class="learn-prog-next is-finish" data-prog-cert="1">🎉 ' + esc(ru ? 'Курс завершён! Сертификат →' : 'Курс бүттү! Сертификат →') + '</button>';
+      } else {
+        var nx = info.items[info.nextIdx];
+        nextHtml = '<button type="button" class="learn-prog-next" data-prog-next="' + esc(nx.id) + '">' +
+          '<span class="learn-prog-next-k">' + esc(ru ? 'Следующий урок' : 'Кийинки сабак') + '</span>' +
+          '<span class="learn-prog-next-t">' + esc((ru ? 'Модуль ' : 'Модуль ') + (info.nextIdx + 1) + ' — ' + nx.title) + ' →</span></button>';
+      }
+      var doneItems = info.items.filter(function (x) { return x.done; });
+      var listHtml = '<details class="learn-done-list"' + (progDoneListOpen ? ' open' : '') + '>' +
+        '<summary>' + esc((ru ? 'Пройденные уроки (' : 'Окулган сабактар (') + doneItems.length + ')') + '</summary>' +
+        (doneItems.length
+          ? '<ul>' + doneItems.map(function (x) {
+              var meta = [x.score != null ? ((ru ? 'тест ' : 'тест ') + x.score + '%') : '', x.date].filter(Boolean).join(' · ');
+              return '<li><span class="learn-done-check" aria-hidden="true">✓</span><span class="learn-done-title">' + esc((ru ? 'Модуль ' : 'Модуль ') + (x.idx + 1) + '. ' + x.title) + '</span>' + (meta ? '<span class="learn-done-meta">' + esc(meta) + '</span>' : '') + '</li>';
+            }).join('') + '</ul>'
+          : '<p class="learn-done-empty">' + esc(ru ? 'Пока нет пройденных уроков.' : 'Азырынча окулган сабак жок.') + '</p>') +
+        '</details>';
+      return '<div class="learn-prog-head"><strong>' + esc(ru ? 'Мой прогресс' : 'Менин прогрессим') + '</strong>' +
+          '<span class="learn-prog-tests">' + esc((ru ? 'Тесты: ' : 'Тесттер: ') + info.tests + ' / ' + info.total) + '</span></div>' +
+        '<div class="learn-prog-main">' +
+          '<div class="learn-prog-ring" style="--pct:' + info.pct + '" role="img" aria-label="' + info.pct + '%"><span>' + info.pct + '%</span></div>' +
+          nums +
+        '</div>' +
+        '<div class="learn-prog-bar" aria-hidden="true"><i style="width:' + info.pct + '%"></i></div>' +
+        nextHtml + listHtml;
+    }
+    function progToast(text) {
+      var old = document.querySelector('.learn-prog-toast');
+      if (old) old.remove();
+      var t = document.createElement('div');
+      t.className = 'learn-prog-toast';
+      t.setAttribute('role', 'status');
+      t.textContent = text;
+      document.body.appendChild(t);
+      setTimeout(function () { t.classList.add('is-hide'); }, 3600);
+      setTimeout(function () { if (t.parentNode) t.remove(); }, 4100);
+    }
+    function progCheckToast(info) {
+      if (progPrevDone === null) { progPrevDone = info.done; return; }
+      if (info.done > progPrevDone) {
+        var ru = lang === 'ru';
+        progToast(info.allDone
+          ? (ru ? '✓ Урок пройден. Курс завершён!' : '✓ Сабак окулду. Курс бүттү!')
+          : (ru ? ('✓ Урок пройден. Осталось: ' + info.left) : ('✓ Сабак окулду. Калды: ' + info.left)));
+      }
+      progPrevDone = info.done;
+    }
+    function progDecorate() {
+      var session = getSession();
+      if (!session) return;
+      var accountKey = getAccountKey(session);
+      var prog = getProgress(accountKey);
+      var info = progInfo(prog);
+      var ru = lang === 'ru';
+      progCheckToast(info);
+
+      if (state.view === 'home') {
+        var strip = document.querySelector('#mainPanel .learn-progress-strip');
+        if (strip) {
+          var prevDetails = strip.querySelector('.learn-done-list');
+          if (prevDetails) progDoneListOpen = prevDetails.open;
+          strip.classList.add('learn-prog-card');
+          strip.innerHTML = progCardHtml(info);
+          var det = strip.querySelector('.learn-done-list');
+          if (det) det.addEventListener('toggle', function () { progDoneListOpen = det.open; });
+          var nb = strip.querySelector('[data-prog-next]');
+          if (nb) nb.addEventListener('click', function () { openModule(nb.getAttribute('data-prog-next'), getProgress(accountKey), accountKey); });
+          var cb = strip.querySelector('[data-prog-cert]');
+          if (cb) cb.addEventListener('click', function () { state.view = 'certificate'; renderWorkspace(); });
+        }
+        document.querySelectorAll('#mainPanel .learn-path-item[data-path-mod]').forEach(function (item) {
+          var id = item.getAttribute('data-path-mod');
+          var x = info.items.filter(function (y) { return y.id === id; })[0];
+          if (!x) return;
+          var sub = item.querySelector('.learn-path-sub');
+          if (!sub) return;
+          var statusTxt, cls;
+          if (x.done) { statusTxt = ru ? '✓ Пройдено' : '✓ Окулду'; cls = 'is-done'; }
+          else if (info.nextIdx === x.idx) { statusTxt = ru ? '▶ Сейчас' : '▶ Учурдагы'; cls = 'is-current'; }
+          else if (!x.unlocked) { statusTxt = ru ? '🔒 Закрыт' : '🔒 Жабык'; cls = 'is-locked'; }
+          else { statusTxt = ru ? 'Осталось' : 'Калды'; cls = 'is-left'; }
+          var extra = '';
+          if (x.done) {
+            var meta = [x.score != null ? ('тест ' + x.score + '%') : '', x.date].filter(Boolean).join(' · ');
+            if (meta) extra = ' · ' + meta;
+          } else if (x.steps > 0) {
+            extra = ' · ' + x.steps + '/3';
+          }
+          sub.innerHTML = '<span class="learn-state-tag ' + cls + '">' + esc(statusTxt) + '</span>' +
+            '<span class="learn-mini-prog" title="' + esc(ru ? 'лекция · практика · тест' : 'лекция · практика · тест') + '">' + esc(x.steps + '/3') + '</span>' +
+            (extra && x.done ? '<span class="learn-done-extra">' + esc(extra.replace(/^ · /, '')) + '</span>' : '') +
+            '<span class="learn-mins">' + esc(x.mod.minutes + ' ' + UI[lang].minutes) + '</span>';
+        });
+        var head = document.querySelector('#mainPanel .learn-path-wrap .learn-section-head');
+        if (head && !head.querySelector('.learn-path-count')) {
+          var c = document.createElement('span');
+          c.className = 'learn-path-count';
+          c.textContent = info.done + ' / ' + info.total;
+          head.appendChild(c);
+        }
+      }
+
+      if (state.view === 'lesson') {
+        var main = document.getElementById('mainPanel');
+        var top = main && main.querySelector('.course-lesson-top');
+        var curIdx = moduleIndexById(state.activeModuleId);
+        if (curIdx < 0) curIdx = 0;
+        var existingLine = main && main.querySelector('.learn-lesson-prog');
+        if (existingLine && existingLine.getAttribute('data-prog-sig') !== (info.done + '/' + info.total + '/' + curIdx + '/' + lang)) {
+          existingLine.remove();
+          existingLine = null;
+        }
+        if (main && !existingLine) {
+          var wrap = document.createElement('div');
+          wrap.innerHTML = progLessonLineHtml(info, curIdx);
+          var line = wrap.firstChild;
+          line.setAttribute('data-prog-sig', info.done + '/' + info.total + '/' + curIdx + '/' + lang);
+          if (top) main.insertBefore(line, top);
+          else main.insertBefore(line, main.firstChild);
+        }
+      }
+    }
+
     function renderWorkspace() {
       if (global.CHYI_PROCTOR_EXAM) global.CHYI_PROCTOR_EXAM.stop();
       var session = getSession();
@@ -2174,6 +2352,7 @@ function isStrictKyrgyzPin(value) {
       });
 
       renderActiveView(document.getElementById('mainPanel'), session, prog);
+      try { progDecorate(); } catch (e) { /* progress decoration is optional */ }
     }
 
     function renderActiveView(main, session, prog) {
