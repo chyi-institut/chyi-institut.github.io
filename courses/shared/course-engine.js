@@ -2,13 +2,13 @@
   'use strict';
 
   var DISTRICTS = [
-    { id: 'alamudun', ky: 'Аламүдүн району', ru: 'Аламудунский район' },
-    { id: 'sokuluk', ky: 'Сокулук району', ru: 'Сокулукский район' },
-    { id: 'panfilov', ky: 'Панфилов району', ru: 'Панфиловский район' },
-    { id: 'ysyk-ata', ky: 'Ысык-Ата району', ru: 'Ысык-Атинский район' },
-    { id: 'moscow', ky: 'Москва району', ru: 'Московский район' },
-    { id: 'jaiyl', ky: 'Жайыл району', ru: 'Жайылский район' },
+    { id: 'alamudun', ky: 'Аламүдүн району', ru: 'Аламединский район' },
+    { id: 'jaiyl', ky: 'Жайыл району', ru: 'Жайыльский район' },
     { id: 'kemin', ky: 'Кемин району', ru: 'Кеминский район' },
+    { id: 'moscow', ky: 'Москва району', ru: 'Московский район' },
+    { id: 'panfilov', ky: 'Панфилов району', ru: 'Панфиловский район' },
+    { id: 'sokuluk', ky: 'Сокулук району', ru: 'Сокулукский район' },
+    { id: 'ysyk-ata', ky: 'Ысык-Ата району', ru: 'Ыссык-Атинский район' },
     { id: 'chui', ky: 'Чүй району', ru: 'Чуйский район' },
     { id: 'tokmok', ky: 'Токмок шаары', ru: 'г. Токмок' },
     { id: 'bishkek', ky: 'Бишкек шаары', ru: 'г. Бишкек' }
@@ -46,7 +46,9 @@
       pinHint: 'Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
       loginIdentifier: 'ПИН (14 цифра) же Email',
       loginIdentifierPlaceholder: '20101199000123 же teacher@mektep.kg',
-      district: 'Район / Шаар',
+      district: 'Район',
+      districtPlaceholder: 'Районду тандаңыз',
+      districtRequired: 'Районду тандаңыз.',
       school: 'Мектеп / Билим берүү уюму',
       email: 'Электрондук почта (Email)',
       emailOptional: 'Электрондук почта (Email, милдеттүү эмес)',
@@ -229,7 +231,9 @@
       pinHint: 'Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
       loginIdentifier: 'ПИН (14 цифр) или Email',
       loginIdentifierPlaceholder: '20101199000123 или teacher@mektep.kg',
-      district: 'Район / Город',
+      district: 'Район',
+      districtPlaceholder: 'Выберите район',
+      districtRequired: 'Выберите район.',
       school: 'Школа / Образовательная организация',
       email: 'Электронная почта (Email)',
       emailOptional: 'Электронная почта (Email, необязательно)',
@@ -970,9 +974,17 @@ function isStrictKyrgyzPin(value) {
       if (!isValidPin(pin)) return Promise.resolve('');
       return sha256Hex('chyi-pin:' + pin).then(function (h) { return 'p' + h.slice(0, 24) + CLOUD_PIN_DOMAIN; });
     }
+    /* Сервер кайра жарыяланганга чейин район «Мектеп же аймак» талаасына «<Район> — <Мектеп>» болуп жазылат. */
     function cloudSchoolText(rec) {
-      var parts = [String(rec.school || '').trim(), rec.district ? getDistrictLabel(rec.district) : ''].filter(Boolean);
-      return parts.join(' · ') || '—';
+      var split = splitDistrictSchool(rec.school);
+      var school = split.school;
+      var label = districtLabelKy(rec.district) || districtLabelKy(split.id);
+      if (!label) return school || '—';
+      return (school ? label + DISTRICT_SEP + school : label).slice(0, 160);
+    }
+    function cloudDistrictText(rec) {
+      var split = splitDistrictSchool(rec && rec.school);
+      return districtLabelKy(rec && rec.district) || districtLabelKy(split.id);
     }
     function snapStampKey(accountKey) { return KEYS.dataPrefix + accountKey + ':cloudStamp'; }
     function sentKey(accountKey) { return KEYS.dataPrefix + accountKey + ':cloudSent'; }
@@ -1042,7 +1054,7 @@ function isStrictKyrgyzPin(value) {
         var salt = stored.cloudSalt || randomHex(16);
         var hashP = stored.cloudHash && stored.cloudSalt && !pass ? Promise.resolve(stored.cloudHash)
           : (pass || stored.pass ? cloudPassHash(pass || stored.pass, salt) : Promise.resolve(''));
-        return cloudPost({ email: email, name: rec.name || '', school: cloudSchoolText(rec), updated: new Date().toISOString() })
+        return cloudPost({ email: email, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec), updated: new Date().toISOString() })
           .then(function () { return hashP; })
           .then(function (hash) {
             if (!hash) return null;
@@ -1090,7 +1102,7 @@ function isStrictKyrgyzPin(value) {
           if (!fresh.length) return null;
           var scored = course.modules.map(function (m) { var s = p.scores[m.id]; return s && s.total ? s.score / s.total * 100 : null; }).filter(function (x) { return x !== null; });
           return cloudPost({
-            email: rec.cloudEmail, name: rec.name || '', school: cloudSchoolText(rec),
+            email: rec.cloudEmail, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec),
             completed: completeCount(p) + '/' + course.modules.length,
             average: scored.length ? Math.round(scored.reduce(function (a, b) { return a + b; }, 0) / scored.length) : '',
             practices: course.modules.filter(function (m) { return moduleHasPractice(p, m); }).length,
@@ -1140,8 +1152,8 @@ function isStrictKyrgyzPin(value) {
           var rec = Object.assign({}, users[accountKey] || {}, {
             name: prof.name || r.lg.profile.name || '',
             pin: pin || (users[accountKey] && users[accountKey].pin) || '',
-            district: prof.district || DISTRICTS[0].id,
-            school: prof.school || r.lg.profile.school || '',
+            district: prof.district || splitDistrictSchool(r.lg.profile.school).id || DISTRICTS[0].id,
+            school: prof.school || splitDistrictSchool(r.lg.profile.school).school || '',
             subject: course.id,
             email: realEmail,
             pass: pass,
@@ -1219,7 +1231,9 @@ function isStrictKyrgyzPin(value) {
     function profileOf(p) {
       if (!p) return null;
       var name = String(p.name || '').trim();
-      return name ? { name: name, school: String(p.school || '').trim() } : null;
+      if (!name) return null;
+      var school = String(p.school || '').trim();
+      return { name: name, school: school, district: districtIdFromLabel(p.district) || splitDistrictSchool(school).id };
     }
     function lookupPinElsewhere(pin) {
       if (!cloudEnabled() || !isStrictKyrgyzPin(pin)) return Promise.resolve(null);
@@ -1272,8 +1286,8 @@ function isStrictKyrgyzPin(value) {
       var rec = Object.assign({}, existing ? existing.user : {}, {
         name: prof.name || (existing && existing.user.name) || '',
         pin: pin,
-        district: (existing && existing.user.district) || DISTRICTS[0].id,
-        school: prof.school || (existing && existing.user.school) || '',
+        district: prof.district || splitDistrictSchool(prof.school).id || (existing && existing.user.district) || '',
+        school: splitDistrictSchool(prof.school).school || (existing && existing.user.school) || '',
         subject: course.id,
         email: (existing && existing.user.email) || '',
         pass: pin
@@ -1312,8 +1326,8 @@ function isStrictKyrgyzPin(value) {
           var rec = existing ? existing.user : {
             name:prof.name || lg.profile.name || '',
             pin:pin,
-            district:prof.district || DISTRICTS[0].id,
-            school:prof.school || lg.profile.school || '',
+            district:prof.district || splitDistrictSchool(lg.profile.school).id || DISTRICTS[0].id,
+            school:prof.school || splitDistrictSchool(lg.profile.school).school || '',
             subject:course.id,
             email:realEmail,
             pass:pin,
@@ -1346,6 +1360,40 @@ function isStrictKyrgyzPin(value) {
       syncNow: function () { var s = getSession(); return s ? cloudSync(getAccountKey(s)) : Promise.resolve(null); },
       feedback: function (answers) { return cloudEnabled() ? cloudPost({ action: 'feedback', answers: answers }) : Promise.resolve(null); }
     };
+
+    var DISTRICT_SEP = ' — ';
+    function districtIdFromLabel(label) {
+      var l = String(label || '').trim().toLowerCase();
+      if (!l) return '';
+      for (var i = 0; i < DISTRICTS.length; i++) {
+        if (DISTRICTS[i].id === l || DISTRICTS[i].ky.toLowerCase() === l || DISTRICTS[i].ru.toLowerCase() === l) return DISTRICTS[i].id;
+      }
+      if (l === 'аламудунский район') return 'alamudun';
+      if (l === 'жайылский район') return 'jaiyl';
+      return '';
+    }
+    /* «Сокулук району — №1 мектеп» же «№1 мектеп · Сокулук району» → {id, school} */
+    function splitDistrictSchool(text) {
+      var s = String(text || '').trim();
+      var i = s.indexOf(DISTRICT_SEP);
+      if (i > 0) {
+        var d = districtIdFromLabel(s.slice(0, i));
+        if (d) return { id: d, school: s.slice(i + DISTRICT_SEP.length).trim() };
+      }
+      var j = s.lastIndexOf(' · ');
+      if (j > 0) {
+        var d2 = districtIdFromLabel(s.slice(j + 3));
+        if (d2) return { id: d2, school: s.slice(0, j).trim() };
+      }
+      var only = districtIdFromLabel(s);
+      if (only) return { id: only, school: '' };
+      return { id: '', school: s };
+    }
+    function districtLabelKy(id) {
+      var key = districtIdFromLabel(id);
+      for (var i = 0; i < DISTRICTS.length; i++) if (DISTRICTS[i].id === key) return DISTRICTS[i].ky;
+      return '';
+    }
 
     function getDistrictLabel(id) {
       for (var i = 0; i < DISTRICTS.length; i++) {
@@ -1619,8 +1667,8 @@ function isStrictKyrgyzPin(value) {
       var portalProf = readPortalProfile();
       var hasPortalPin = isValidPin(portalProf.pin);
       var hasPortalIdentity = Boolean(portalProf.name && (hasPortalPin || portalProf.email));
-      var preDistrict = portalProf.district || DISTRICTS[0].id;
-      var distOpts = DISTRICTS.map(function (d) {
+      var preDistrict = districtIdFromLabel(portalProf.district) || splitDistrictSchool(portalProf.school).id;
+      var distOpts = '<option value=""' + (preDistrict ? '' : ' selected') + '>' + esc(u.districtPlaceholder) + '</option>' + DISTRICTS.map(function (d) {
         return '<option value="' + esc(d.id) + '" ' + (d.id === preDistrict ? 'selected' : '') + '>' + esc(d[lang]) + '</option>';
       }).join('');
       var initMsgHtml = state.pendingAuthNotice
@@ -1673,7 +1721,7 @@ function isStrictKyrgyzPin(value) {
             '<div class="field"><label for="regDistrict">' + esc(u.district) + '</label>' +
             '<select id="regDistrict">' + distOpts + '</select></div>' +
             '<div class="field"><label for="regSchool">' + esc(u.school) + '</label>' +
-            '<input id="regSchool" required type="text" value="' + esc(portalProf.school) + '" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
+            '<input id="regSchool" required type="text" value="' + esc(splitDistrictSchool(portalProf.school).school) + '" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
             '<div class="field"><label for="regEmail">' + esc(u.emailOptional) + '</label>' +
             '<input id="regEmail" type="email" value="' + esc(portalProf.email) + '" placeholder="teacher@mektep.kg"></div>' +
             '<input id="regPass" type="hidden" value="">' +
@@ -1824,7 +1872,8 @@ function isStrictKyrgyzPin(value) {
           var regPinEl = document.getElementById('regPin');
           var pinRaw = regPinEl ? regPinEl.value.trim() : '';
           var pin = normalizePin(pinRaw);
-          var district = document.getElementById('regDistrict').value;
+          var districtEl = document.getElementById('regDistrict');
+          var district = districtEl ? districtEl.value : '';
           var school = document.getElementById('regSchool').value.trim();
           var email = document.getElementById('regEmail').value.trim().toLowerCase();
           var pass = pin;
@@ -1849,6 +1898,11 @@ function isStrictKyrgyzPin(value) {
             });
             return;
           }
+          if (!district) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.districtRequired) + '</div>';
+            if (districtEl) districtEl.focus();
+            return;
+          }
           if (pass !== conf) {
             msgEl.innerHTML = '<div class="notice bad">' + esc(u.passMismatch) + '</div>';
             return;
@@ -1867,7 +1921,7 @@ function isStrictKyrgyzPin(value) {
             }
             var remoteProf = (res && res.profile) || {};
             var finalName = name || String(remoteProf.name || '');
-            var finalDistrict = district || String(remoteProf.district || DISTRICTS[0].id);
+            var finalDistrict = district || districtIdFromLabel(remoteProf.district) || '';
             var finalSchool = school || String(remoteProf.school || '');
             var accountKey = pin || email;
             var users = getUsers();
