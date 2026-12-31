@@ -1,0 +1,438 @@
+/* ============================================================
+   Electronic journal · simple redesign (2026-12-31)
+   Homepage palette: Manrope, violet #3B2888 / #2E1E72, lavender #9C7CF7,
+   yellow #FFC71F, background #F6F6FC. Loaded after journal.css.
+   ============================================================ */
+body.journal-simple {
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #f6f6fc;
+  color: #171236;
+  --j-radius: 20px;
+  --j-shadow: 0 8px 26px rgba(38, 25, 96, 0.07);
+  --tint: #eeebff;
+  --accent: #3b2888;
+}
+body.journal-simple :is(button, input, select, textarea) { font-family: inherit; }
+body.journal-simple .utility { display: none; }
+
+/* ---------- Hero ---------- */
+body.journal-simple .journal-main { background: #f6f6fc; }
+body.journal-simple .journal-hero {
+  background: transparent;
+  border-bottom: 0;
+  padding-top: clamp(14px, 3vw, 28px);
+}
+body.journal-simple .journal-hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, #3b2888 0%, #2e1e72 100%);
+  color: #fff;
+  border-radius: 26px;
+  padding: clamp(18px, 3.4vw, 30px) clamp(18px, 3.4vw, 34px);
+  box-shadow: 0 18px 44px rgba(46, 30, 114, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+body.journal-simple .journal-hero-inner::after {
+  content: "";
+  position: absolute;
+  right: -40px; top: -50px;
+  width: 170px; height: 170px;
+  border-radius: 50%;
+  background: rgba(156, 124, 247, 0.28);
+  pointer-events: none;
+}
+body.journal-simple .journal-hero h1 {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.45rem, 4.6vw, 2.2rem);
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+body.journal-simple .help-link {
+  position: relative;
+  z-index: 1;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffc71f;
+  color: #2e1e72;
+  font-weight: 800;
+  text-decoration: none;
+  border: 0;
+  flex: 0 0 auto;
+}
+body.journal-simple .j-toolbar-actions .help-link { background: #fff4cc; color: #2e1e72; }
+
+/* ---------- Login screen ---------- */
+body.journal-simple .j-auth-single {
+  max-width: 34rem;
+  margin: clamp(14px, 3vw, 24px) auto 0;
+  display: grid;
+  gap: 14px;
+}
+body.journal-simple .jr-intro {
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 22px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 20px rgba(38, 25, 96, 0.05);
+}
+body.journal-simple .jr-intro-lead {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: #2b2550;
+}
+body.journal-simple .jr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+body.journal-simple .jr-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #171236;
+  line-height: 1.35;
+}
+body.journal-simple .jr-step-num {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffc71f;
+  color: #2e1e72;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+body.journal-simple .jr-auth-card {
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 24px;
+  padding: clamp(16px, 4vw, 26px);
+  box-shadow: 0 14px 36px rgba(38, 25, 96, 0.09);
+}
+body.journal-simple .jr-auth-title { margin: 0; font-size: 1.3rem; font-weight: 800; color: #2e1e72; letter-spacing: -0.01em; }
+body.journal-simple .jr-auth-sub { margin: 4px 0 14px; color: #565078; font-size: 0.92rem; }
+body.journal-simple .j-tabs-pill {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: #f1effb;
+  border-radius: 16px;
+  border: 0;
+}
+body.journal-simple .j-tabs-pill button {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: #565078;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 6px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+body.journal-simple .j-tabs-pill button[aria-selected="true"] {
+  background: #3b2888;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(59, 40, 136, 0.25);
+}
+body.journal-simple .j-form { display: grid; gap: 14px; margin-top: 16px; }
+body.journal-simple .j-field > span { font-weight: 700; color: #2b2550; font-size: 0.92rem; }
+body.journal-simple .j-field :is(input, select) {
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(59, 40, 136, 0.18);
+  background: #fbfaff;
+  font-size: 1.02rem;
+  padding-inline: 14px;
+  color: #171236;
+}
+body.journal-simple .j-field :is(input, select):focus {
+  outline: none;
+  border-color: #9c7cf7;
+  box-shadow: 0 0 0 4px rgba(156, 124, 247, 0.22);
+  background: #fff;
+}
+body.journal-simple .button.primary {
+  background: #ffc71f;
+  color: #2a1b66;
+  border: 0;
+  font-weight: 800;
+  box-shadow: 0 8px 18px rgba(255, 199, 31, 0.35);
+}
+body.journal-simple .button.primary:hover { background: #ffd13f; }
+body.journal-simple .j-form > .button.primary {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 999px;
+  font-size: 1.08rem;
+  justify-content: center;
+}
+body.journal-simple .button.secondary {
+  background: #fff;
+  color: #3b2888;
+  border: 1.5px solid rgba(59, 40, 136, 0.16);
+  font-weight: 700;
+}
+body.journal-simple .button.secondary:hover { background: #eeebff; border-color: #9c7cf7; }
+body.journal-simple .button { border-radius: 999px; }
+
+/* ---------- Workspace ---------- */
+body.journal-simple .j-cabinet-bar,
+body.journal-simple .j-panel,
+body.journal-simple .j-course-meta-bar {
+  border-color: rgba(59, 40, 136, 0.1);
+}
+body.journal-simple .j-cabinet-bar {
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(38, 25, 96, 0.05);
+}
+body.journal-simple .j-avatar { background: linear-gradient(135deg, #9c7cf7, #3b2888); color: #fff; }
+body.journal-simple .j-subject-badge { background: #eeebff; color: #3b2888; }
+
+body.journal-simple .jr-guide {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 18px;
+  padding: 0 16px;
+}
+body.journal-simple .jr-guide summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  font-weight: 800;
+  color: #3b2888;
+}
+body.journal-simple .jr-guide summary::-webkit-details-marker { display: none; }
+body.journal-simple .jr-guide summary::after { content: "▾"; margin-left: auto; color: #9c7cf7; font-size: 1.1rem; }
+body.journal-simple .jr-guide[open] summary::after { content: "▴"; }
+body.journal-simple .jr-guide-q {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ffc71f; color: #2e1e72; font-weight: 800;
+}
+body.journal-simple .jr-steps-ws { padding: 0 0 14px; }
+
+body.journal-simple .jr-label {
+  margin: 18px 2px 8px;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #2e1e72;
+}
+body.journal-simple .j-course-strip {
+  background: transparent;
+  border: 0;
+  padding: 2px 0 4px;
+  gap: 8px;
+}
+body.journal-simple .j-course-tab {
+  background: #fff;
+  border: 1.5px solid rgba(59, 40, 136, 0.12);
+  border-radius: 16px;
+  color: #2b2550;
+  font-weight: 700;
+  min-height: 46px;
+}
+body.journal-simple .j-course-tab[aria-selected="true"] {
+  background: #3b2888;
+  border-color: #3b2888;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(59, 40, 136, 0.25);
+}
+body.journal-simple .j-course-tab[aria-selected="true"] .j-tab-title { color: rgba(255, 255, 255, 0.85); }
+body.journal-simple .j-course-add {
+  background: #fff4cc;
+  border: 1.5px dashed #e0ac00;
+  color: #5a4300;
+}
+
+body.journal-simple .j-course-meta-bar {
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(38, 25, 96, 0.05);
+  margin-top: 10px;
+}
+body.journal-simple .j-course-eyebrow { color: #6b5fb0; font-weight: 800; }
+body.journal-simple .j-status-pill[data-status="active"] { background: #e3f7ea; color: #1d7a43; }
+body.journal-simple .j-course-titlebox h2 { color: #171236; }
+body.journal-simple .j-course-titlebox h2.is-placeholder { color: #7a73a3; }
+body.journal-simple .j-stat {
+  background: #f6f4ff;
+  border: 1px solid rgba(59, 40, 136, 0.07);
+  border-radius: 16px;
+}
+body.journal-simple .j-stat b { color: #3b2888; }
+body.journal-simple .j-stat[data-tone="good"] { background: #e8f8ee; }
+body.journal-simple .j-stat[data-tone="good"] b { color: #1d7a43; }
+body.journal-simple .j-stat[data-tone="warn"] { background: #fff6d9; }
+body.journal-simple .j-stat[data-tone="bad"] { background: #fdeaea; }
+
+/* Section chooser: big cards, always in the page flow (no bottom bar) */
+body.journal-simple .j-section-nav {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+body.journal-simple .j-section-btn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(59, 40, 136, 0.1);
+  background: #fff;
+  color: #171236;
+  font-weight: 800;
+  font-size: 0.98rem;
+  box-shadow: 0 4px 14px rgba(38, 25, 96, 0.05);
+  cursor: pointer;
+  white-space: normal;
+}
+body.journal-simple .j-section-btn .icon {
+  grid-row: 1 / span 2;
+  width: 38px; height: 38px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #eeebff;
+  color: #3b2888;
+  box-sizing: border-box;
+}
+body.journal-simple .j-section-btn span { max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; }
+body.journal-simple .jr-sec-hint { font-weight: 600; font-size: 0.78rem; color: #6a6490; line-height: 1.25; }
+body.journal-simple .j-section-btn[aria-selected="true"] {
+  background: #3b2888;
+  border-color: #3b2888;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(59, 40, 136, 0.28);
+}
+body.journal-simple .j-section-btn[aria-selected="true"] .icon { background: #ffc71f; color: #2e1e72; }
+body.journal-simple .j-section-btn[aria-selected="true"] .jr-sec-hint { color: rgba(255, 255, 255, 0.82); }
+body.journal-simple #section-content { margin-top: 14px; }
+
+body.journal-simple .j-panel {
+  background: #fff;
+  border: 1px solid rgba(59, 40, 136, 0.1);
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(38, 25, 96, 0.05);
+}
+body.journal-simple .j-panel-head h3 { color: #2e1e72; font-weight: 800; }
+body.journal-simple .j-seg { background: #f1effb; border-radius: 999px; border: 0; }
+body.journal-simple .j-seg button[aria-pressed="true"] { background: #3b2888; color: #fff; }
+body.journal-simple .j-empty-state {
+  background: #f8f7fe;
+  border: 1.5px dashed rgba(156, 124, 247, 0.55);
+  border-radius: 18px;
+}
+body.journal-simple .j-empty-rich strong { color: #2e1e72; font-size: 1.15rem; }
+body.journal-simple .j-empty-actions .button { min-height: 48px; }
+body.journal-simple .j-chip[aria-pressed="true"] { background: #3b2888; color: #fff; border-color: #3b2888; }
+body.journal-simple .j-table thead th { background: #f3f1fc; color: #3b2888; }
+body.journal-simple .j-daybar-center strong { color: #2e1e72; }
+body.journal-simple .j-daypill[aria-selected="true"] { background: #3b2888; color: #fff; border-color: #3b2888; }
+body.journal-simple .j-toast { background: #2e1e72; }
+body.journal-simple .j-dialog { border-radius: 22px; }
+body.journal-simple .j-dialog-head h3 { color: #2e1e72; }
+body.journal-simple .j-teacher-card { border-radius: 18px; border-color: rgba(59, 40, 136, 0.1); }
+
+/* Chat button: keep it from covering the main action */
+@media (max-width: 767px) {
+  body.journal-simple .journal-hero { display: block; }
+  body.journal-simple.j-has-ws .journal-hero { display: none; }
+  body.journal-simple .journal-main { padding-bottom: 5.5rem; }
+  body.journal-simple.j-has-ws .footer { padding-bottom: 1.5rem; }
+  body.journal-simple .j-ws { padding-top: 0.8rem; }
+  body.journal-simple .j-section-nav {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  body.journal-simple .j-section-btn {
+    flex-direction: row;
+    min-height: 62px;
+    padding: 9px 10px;
+    font-size: 0.92rem;
+    column-gap: 8px;
+  }
+  body.journal-simple .j-section-btn .icon { width: 34px; height: 34px; padding: 7px; }
+  body.journal-simple .jr-sec-hint { font-size: 0.72rem; }
+  body.journal-simple .j-more-list { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  body.journal-simple .j-cabinet-bar { flex-wrap: wrap; }
+  body.journal-simple .j-teacher-meta h2 { white-space: normal; overflow: visible; text-overflow: clip; }
+}
+@media (max-width: 380px) {
+  body.journal-simple .j-tabs-pill button { font-size: 0.8rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  body.journal-simple .j-section-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Phone: fit the login button on the first screen and keep the assistant from covering it */
+@media (max-width: 767px) {
+  body.journal-simple .chyi-faq-root { right: auto !important; left: 12px !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.journal-simple .chyi-faq-fab { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #3b2888, #2e1e72); box-shadow: 0 8px 20px rgba(46, 30, 114, 0.35); }
+  body.journal-simple .chyi-faq-fab { font-size: 0 !important; }
+  body.journal-simple .chyi-faq-fab::before { content: "💬"; font-size: 20px; line-height: 1; }
+  body.journal-simple #auth-view { padding-bottom: 72px; }
+  body.journal-simple .journal-hero { padding-top: 10px; }
+  body.journal-simple .journal-hero-inner { padding: 14px 18px; border-radius: 22px; }
+  body.journal-simple .j-auth-single { margin-top: 10px; gap: 10px; }
+  body.journal-simple .jr-intro { padding: 12px 14px; border-radius: 18px; }
+  body.journal-simple .jr-intro-lead { margin-bottom: 8px; font-size: 0.92rem; }
+  body.journal-simple .jr-steps { gap: 6px; }
+  body.journal-simple .jr-steps li { font-size: 0.9rem; }
+  body.journal-simple .jr-step-num { width: 26px; height: 26px; font-size: 0.84rem; }
+  body.journal-simple .jr-auth-card { padding: 14px 16px 16px; border-radius: 20px; }
+  body.journal-simple .jr-auth-sub { margin-bottom: 10px; }
+  body.journal-simple .j-form { gap: 10px; margin-top: 12px; }
+  body.journal-simple .j-field :is(input, select) { min-height: 48px; }
+  body.journal-simple .j-form > .button.primary { min-height: 50px; }
+}
+
+/* Phone: long cloud-status text must wrap instead of widening the page */
+@media (max-width: 767px) {
+  body.journal-simple .j-cabinet-bar { flex-wrap: wrap; }
+  body.journal-simple .j-toolbar-actions { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  body.journal-simple .j-save-badge { white-space: normal; max-width: 100%; min-width: 0; flex: 1 1 100%; order: 9; }
+  body.journal-simple .j-save-badge:empty { display: none; }
+}

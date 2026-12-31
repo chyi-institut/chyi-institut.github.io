@@ -48,8 +48,8 @@
     navJournal: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     heroTitle: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     loginTab: { ky: 'Кирүү', ru: 'Вход' },
-    enrollTab: { ky: 'Угуучу', ru: 'Слушатель' },
-    registerTab: { ky: 'Каттоо', ru: 'Регистрация' },
+    enrollTab: { ky: 'Курска жазылуу', ru: 'Запись на курс' },
+    registerTab: { ky: 'Жаңы мугалим', ru: 'Новый преподаватель' },
     loginLabel: { ky: 'Логин', ru: 'Логин' },
     pinLabel: { ky: 'Сыр сөз', ru: 'Пароль' },
     loginButton: { ky: 'Кирүү', ru: 'Войти' },
@@ -111,6 +111,24 @@
     syncNowBtn: { ky: 'Жаңыртуу', ru: 'Обновить' },
     syncNowDone: { ky: 'Булуттан жаңыртылды ✓', ru: 'Обновлено из облака ✓' },
     syncNowFail: { ky: 'Булутка туташкан жок', ru: 'Нет связи с облаком' },
+    introLead: { ky: 'Курска катышкан угуучуларды жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.', ru: 'Простой журнал: отмечайте посещаемость слушателей курса, ставьте баллы и подводите итоги.' },
+    step1: { ky: 'Логин жана сыр сөзүңүз менен кириңиз', ru: 'Войдите с логином и паролем' },
+    step2: { ky: 'Курсуңузду тандап, угуучуларды кошуңуз', ru: 'Выберите свой курс и добавьте слушателей' },
+    step3: { ky: 'Ар бир күнү ким келгенин белгилеңиз', ru: 'Каждый день отмечайте, кто присутствовал' },
+    authCardTitle: { ky: 'Журналга кирүү', ru: 'Вход в журнал' },
+    authCardSub: { ky: 'Төмөндөн керектүү бөлүмдү тандаңыз.', ru: 'Выберите нужный раздел ниже.' },
+    guideTitle: { ky: 'Журналды кантип колдонуу керек?', ru: 'Как пользоваться журналом?' },
+    wsStep1: { ky: 'Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Курс» басыңыз.', ru: 'Выберите курс выше. Если нужен новый курс, нажмите «+ Курс».' },
+    wsStep2: { ky: '«Угуучулар» бөлүмүнө угуучуларды кошуңуз.', ru: 'Добавьте слушателей в разделе «Слушатели».' },
+    wsStep3: { ky: '«Жоктоо» бөлүмүндө ар бир күнү ким келгенин белгилеңиз.', ru: 'В разделе «Посещаемость» каждый день отмечайте, кто присутствовал.' },
+    pickCourse: { ky: '1. Курсту тандаңыз', ru: '1. Выберите курс' },
+    pickSection: { ky: '2. Эмне кыласыз?', ru: '2. Что вы хотите сделать?' },
+    secAttendanceHint: { ky: 'Ким келди, ким келген жок', ru: 'Кто был, кого не было' },
+    secListenersHint: { ky: 'Тизмени көрүү жана кошуу', ru: 'Посмотреть и добавить список' },
+    secTopicsHint: { ky: 'Өтүлгөн сабактар', ru: 'Проведённые занятия' },
+    secExamHint: { ky: 'Балл жана сертификат', ru: 'Баллы и сертификат' },
+    secWorkloadHint: { ky: 'Өтүлгөн сааттар', ru: 'Проведённые часы' },
+    secReportHint: { ky: 'Excel жана басып чыгаруу', ru: 'Excel и печать' },
     syncNowLocal: { ky: 'Булут туташкан эмес (журнал ушул түзмөктө гана сакталат)', ru: 'Облако не подключено (журнал хранится только на этом устройстве)' },
   };
 
@@ -1359,7 +1377,7 @@
   }
   function emptyListeners(c) {
     return el('div', { className: 'j-empty-state j-empty-rich' }, [
-      el('strong', { textContent: L('Угуучулар азырынча жок', 'Слушателей пока нет') }),
+      el('strong', { textContent: L('Азырынча жазуу жок', 'Записей пока нет') }),
       el('p', { textContent: L('Угуучуларды өзүңүз кошуңуз, Excel/Word\'дон тизмени чаптаңыз же угуучу шилтемесин жөнөтүңүз — алар өздөрү катталат.', 'Добавьте слушателей вручную, вставьте список из Excel/Word или отправьте ссылку — слушатели запишутся сами.') }),
       el('div', { className: 'j-empty-actions' }, [
         btn(L('Угуучу кошуу', 'Добавить слушателя'), { kind: 'primary', icon: 'i-plus', onClick: () => openListenerDialog(c) }),
@@ -2681,12 +2699,18 @@
     }
   }
 
-  document.addEventListener('chyi-language', applyJournalLanguage);
+  function syncBrandHomeLink() {
+    const a = document.querySelector('#journal-brand-home');
+    if (a) a.setAttribute('href', 'https://chyi-institut.github.io/?lang=' + (getLang() === 'ru' ? 'ru' : 'ky'));
+  }
+  document.addEventListener('chyi-language', () => { applyJournalLanguage(); syncBrandHomeLink(); });
+  syncBrandHomeLink();
 
   (async function boot() {
     await detectBackend();
     initEvents();
     applyJournalLanguage(); // render immediately (never wait for the network)
+    syncBrandHomeLink();
     startSyncLoop();
     if (isCloudActive()) {
       // Load teachers + courses from the cloud in the background so new teachers/courses appear on every device.

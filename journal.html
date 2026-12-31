@@ -3,22 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eaf6ff">
+  <meta name="theme-color" content="#3B2888">
   <meta name="description" content="Чүй облустук билим берүү институтунун электрондук журналы.">
   <title>Электрондук журнал · Чүй облустук билим берүү институту</title>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261216faq">
-  <link rel="stylesheet" href="journal.css?v=20261213d">
+  <link rel="stylesheet" href="journal.css?v=20261231jr1">
+  <link rel="stylesheet" href="home-redesign.css?v=20261231jr1">
+  <link rel="stylesheet" href="journal-redesign.css?v=20261231jr1">
   <link rel="stylesheet" href="guide.css?v=20261216nb">
   <script src="auth-epoch.js?v=20261231wipe"></script>
   <script src="courses.js?v=20261212" defer></script>
   <script src="portal.js?v=20261231pin" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213d" defer></script>
-  <script src="journal.js?v=20261213d" defer></script>
+  <script src="journal.js?v=20261231jr1" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
-<body class="journal-page" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
+<body class="journal-page home-redesign journal-simple" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
@@ -68,7 +72,7 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="index.html" data-portal="index.html" data-label="brandName">
+      <a class="brand" id="journal-brand-home" href="https://chyi-institut.github.io/?lang=ky" data-label="brandName">
         <img src="institute-logo.jpg?v=067db548" alt="" width="47" height="47">
         <span data-t="brand">Чүй облустук<br>билим берүү институту</span>
       </a>
@@ -101,7 +105,17 @@
     <!-- AUTH & LISTENER REGISTRATION -->
     <section class="wrap" id="auth-view">
       <div class="j-auth-single">
-        <div class="j-card">
+        <div class="jr-intro">
+          <p class="jr-intro-lead" data-j="introLead">Курска катышкан угуучуларды жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.</p>
+          <ol class="jr-steps">
+            <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="step1">Логин жана сыр сөзүңүз менен кириңиз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="step2">Курсуңузду тандап, угуучуларды кошуңуз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="step3">Ар бир күнү ким келгенин белгилеңиз</span></li>
+          </ol>
+        </div>
+        <div class="j-card jr-auth-card">
+          <h2 class="jr-auth-title" data-j="authCardTitle">Журналга кирүү</h2>
+          <p class="jr-auth-sub" data-j="authCardSub">Төмөндөн керектүү бөлүмдү тандаңыз.</p>
           <div class="j-tabs-pill" role="tablist">
             <button type="button" id="tab-login-btn" role="tab" aria-selected="true" data-j="loginTab">Кирүү</button>
             <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу</button>
@@ -236,17 +250,28 @@
         <button type="button" class="j-mini-btn" id="stop-inspecting-btn" data-j="returnOwnCabinet">Кабинетиме кайтуу</button>
       </div>
 
+      <details class="jr-guide no-print" id="jr-guide">
+        <summary><span class="jr-guide-q" aria-hidden="true">?</span><span data-j="guideTitle">Журналды кантип колдонуу керек?</span></summary>
+        <ol class="jr-steps jr-steps-ws">
+          <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="wsStep1">Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Курс» басыңыз.</span></li>
+          <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="wsStep2">«Угуучулар» бөлүмүнө угуучуларды кошуңуз.</span></li>
+          <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="wsStep3">«Жоктоо» бөлүмүндө ар бир күнү ким келгенин белгилеңиз.</span></li>
+        </ol>
+      </details>
+
+      <p class="jr-label no-print" data-j="pickCourse">1. Курсту тандаңыз</p>
       <div class="j-course-strip no-print" id="course-tabs-bar" role="tablist" aria-label="Курстар"></div>
 
       <div class="j-course-meta-bar no-print" id="course-meta-bar"></div>
 
+      <p class="jr-label no-print" data-j="pickSection">2. Эмне кыласыз?</p>
       <nav class="j-section-nav no-print" id="section-nav" aria-label="Журналдын бөлүмдөрү">
-        <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-j="secAttendance">Жоктоо</span></button>
-        <button type="button" class="j-section-btn" data-section="listeners" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="secListeners">Угуучулар</span></button>
-        <button type="button" class="j-section-btn" data-section="topics" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-j="secTopics">Темалар</span></button>
-        <button type="button" class="j-section-btn" data-section="exam" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span data-j="secExam">Жыйынтык</span></button>
-        <button type="button" class="j-section-btn" data-section="workload" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-j="secWorkload">Жүктөм</span></button>
-        <button type="button" class="j-section-btn" data-section="report" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-j="secReport">Отчёт</span></button>
+        <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-j="secAttendance">Жоктоо</span><small class="jr-sec-hint" data-j="secAttendanceHint">Ким келди, ким келген жок</small></button>
+        <button type="button" class="j-section-btn" data-section="listeners" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="secListeners">Угуучулар</span><small class="jr-sec-hint" data-j="secListenersHint">Тизмени көрүү жана кошуу</small></button>
+        <button type="button" class="j-section-btn" data-section="topics" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-j="secTopics">Темалар</span><small class="jr-sec-hint" data-j="secTopicsHint">Өтүлгөн сабактар</small></button>
+        <button type="button" class="j-section-btn" data-section="exam" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span data-j="secExam">Жыйынтык</span><small class="jr-sec-hint" data-j="secExamHint">Балл жана сертификат</small></button>
+        <button type="button" class="j-section-btn" data-section="workload" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-j="secWorkload">Жүктөм</span><small class="jr-sec-hint" data-j="secWorkloadHint">Өтүлгөн сааттар</small></button>
+        <button type="button" class="j-section-btn" data-section="report" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-j="secReport">Отчёт</span><small class="jr-sec-hint" data-j="secReportHint">Excel жана басып чыгаруу</small></button>
       </nav>
 
       <div id="section-content" class="no-print"></div>
