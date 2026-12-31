@@ -1827,19 +1827,23 @@ function isStrictKyrgyzPin(value) {
       var maskedPin = maskPin(session.pin);
       var sideSub = [getDistrictLabel(session.district), session.school, maskedPin ? ('ПИН: ' + maskedPin) : ''].filter(Boolean).join(' · ');
 
-      var navDefs = [
-        { id: 'home', label: u.nav.home },
+      var primaryNavDefs = [
+        { id: 'home', label: lang === 'ru' ? 'Обучение' : 'Окуу' },
+        { id: 'modules', label: u.nav.modules },
+        { id: 'certificate', label: u.nav.certificate },
+        { id: 'profile', label: u.profileBtn }
+      ];
+      var moreNavDefs = [
+        { id: 'stats', label: u.nav.stats },
+        { id: 'resources', label: u.nav.resources },
+        { id: 'python', label: u.nav.python },
+        { id: 'assessment', label: u.nav.assessment },
         { id: 'path', label: u.nav.path },
         { id: 'standards', label: u.nav.standards },
         { id: 'methodology', label: m.methodologyTitle },
-        { id: 'resources', label: u.nav.resources },
-        { id: 'modules', label: u.nav.modules },
-        { id: 'python', label: u.nav.python },
-        { id: 'assessment', label: u.nav.assessment },
-        { id: 'stats', label: u.nav.stats },
-        { id: 'certificate', label: u.nav.certificate },
         { id: 'settings', label: u.nav.settings }
       ];
+      var moreActive = moreNavDefs.some(function (x) { return x.id === state.view; });
 
       var screenHeading = u.nav[state.view] || m.heroTitle;
       if (state.view === 'methodology') screenHeading = m.methodologyTitle;
@@ -1864,13 +1868,29 @@ function isStrictKyrgyzPin(value) {
               '</div>' +
             '</div>' +
             '<nav class="side-nav" id="desktopNav">' +
-              navDefs.map(function (item) {
-                var isCur = state.view === item.id || (state.view === 'lesson' && item.id === 'modules');
+              primaryNavDefs.map(function (item) {
+                var isCur = state.view === item.id || (state.view === 'lesson' && item.id === 'home');
                 return '<button type="button" class="nav-item" data-view="' + item.id + '" ' + (isCur ? 'aria-current="page"' : '') + '>' +
-                  '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[item.id] || '') + '</svg>' +
+                  '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[item.id] || NAV_ICONS.home || '') + '</svg>' +
                   '<span>' + esc(item.label) + '</span>' +
                 '</button>';
               }).join('') +
+              '<details class="side-more"' + (moreActive ? ' open' : '') + '>' +
+                '<summary class="side-more-summary">' + esc(lang === 'ru' ? 'Ещё разделы' : 'Дагы бөлүмдөр') + '</summary>' +
+                '<div class="side-more-list">' +
+                  moreNavDefs.map(function (item) {
+                    var isCur = state.view === item.id;
+                    return '<button type="button" class="nav-item nav-item-sub" data-view="' + item.id + '" ' + (isCur ? 'aria-current="page"' : '') + '>' +
+                      '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (NAV_ICONS[item.id] || '') + '</svg>' +
+                      '<span>' + esc(item.label) + '</span>' +
+                    '</button>';
+                  }).join('') +
+                  '<a class="nav-item nav-item-sub" href="https://chyi-institut.github.io/cabinet.html">' +
+                    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 5l7 7-7 7"/></svg>' +
+                    '<span>' + esc(lang === 'ru' ? 'Личный кабинет' : 'Жеке кабинет') + '</span>' +
+                  '</a>' +
+                '</div>' +
+              '</details>' +
             '</nav>' +
             '<div class="sidebar-bottom">' +
               '<div class="side-prog-row">' +
@@ -1880,15 +1900,17 @@ function isStrictKyrgyzPin(value) {
               '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
             '</div>' +
           '</aside>' +
-          '<main class="app-main">' +
-            '<div class="app-top">' +
-              '<div>' +
-                '<div class="breadcrumbs">' + esc(m.heroTitle.toUpperCase() + ' / ' + screenHeading.toUpperCase()) + '</div>' +
-                (state.view === 'lesson' ? '' : '<h1 id="screenTitle">' + esc(screenHeading) + '</h1>') +
-              '</div>' +
-              '<button type="button" class="btn secondary smallbtn no-print" id="topProfile">' + esc(u.profileBtn) + '</button>' +
-            '</div>' +
-            progressBarHtml(prog) +
+          '<main class="app-main" data-view-state="' + esc(state.view) + '">' +
+            (state.view === 'home' || state.view === 'lesson' ? '' :
+              '<div class="app-top">' +
+                '<div>' +
+                  '<div class="breadcrumbs">' + esc(m.heroTitle.toUpperCase() + ' / ' + screenHeading.toUpperCase()) + '</div>' +
+                  '<h1 id="screenTitle">' + esc(screenHeading) + '</h1>' +
+                '</div>' +
+                '<button type="button" class="btn secondary smallbtn no-print" id="topProfile">' + esc(u.profileBtn) + '</button>' +
+              '</div>'
+            ) +
+            (state.view === 'modules' ? progressBarHtml(prog) : '') +
             '<div id="mainPanel"></div>' +
           '</main>' +
         '</div>' +
@@ -1903,7 +1925,8 @@ function isStrictKyrgyzPin(value) {
         document.getElementById('courseSidebar').classList.toggle('open');
       });
 
-      document.getElementById('topProfile').addEventListener('click', function () {
+      var topProfEl = document.getElementById('topProfile');
+      if (topProfEl) topProfEl.addEventListener('click', function () {
         state.view = 'profile';
         renderWorkspace();
       });
@@ -1936,66 +1959,162 @@ function isStrictKyrgyzPin(value) {
       var totalSchemes = (course.scheme && course.scheme.length) || 4;
 
       if (state.view === 'home') {
-        var nextMod = course.modules.find(function (mod) { return !moduleComplete(prog, mod); }) || course.modules[0];
-        var startCtaLabel = (doneCnt === 0 && readCnt === 0)
-          ? (lang === 'ru' ? 'Начать обучение →' : 'Окууну баштоо →')
-          : (lang === 'ru' ? 'Продолжить →' : 'Улантуу →');
+        var nextIdx = course.modules.findIndex(function (mod) { return !moduleComplete(prog, mod); });
+        var allDone = nextIdx === -1;
+        var nextMod = allDone ? course.modules[course.modules.length - 1] : course.modules[nextIdx];
+        var nextNum = allDone ? totalMods : (nextIdx + 1);
+        var nextTitleRaw = nextMod ? nextMod[lang].title : '';
+        var nextTitleShort = nextTitleRaw.length > 34 ? (nextTitleRaw.slice(0, 33).trim() + '…') : nextTitleRaw;
+        var firstName = (session.name || '').trim().split(/\s+/)[0] || session.name;
+        var startCtaLabel;
+        if (allDone) {
+          startCtaLabel = lang === 'ru' ? 'Открыть сертификат →' : 'Сертификатты ачуу →';
+        } else if (doneCnt === 0 && readCnt === 0) {
+          startCtaLabel = lang === 'ru' ? 'Начать обучение →' : 'Окууну баштоо →';
+        } else {
+          startCtaLabel = (lang === 'ru' ? 'Продолжить: Модуль ' : 'Улантуу: Модуль ') + nextNum + ' — ' + nextTitleShort + ' →';
+        }
+        var heroSub = allDone
+          ? (lang === 'ru' ? 'Все уроки пройдены! Вы можете скачать сертификат.' : 'Бардык сабактар өттү! Сертификатыңызды жүктөп алсаңыз болот.')
+          : (doneCnt === 0 && readCnt === 0
+            ? (lang === 'ru' ? 'Нажмите кнопку ниже — начнёте прямо с 1-го урока.' : 'Төмөнкү баскычты басыңыз — дароо 1-сабактан баштайсыз.')
+            : (lang === 'ru' ? 'Продолжайте с того места, где остановились.' : 'Токтогон жериңизден улантыңыз.'));
         var heroArt = getCourseArtUrl();
-        var totalMins = getTotalCourseMinutes();
+        var progressLabel = lang === 'ru'
+          ? ('Пройдено ' + doneCnt + ' из ' + totalMods + ' уроков')
+          : (doneCnt + ' / ' + totalMods + ' сабак өттү');
+
+        var openModId = nextMod ? nextMod.id : (course.modules[0] && course.modules[0].id);
+
+        var pathItemsHtml = course.modules.map(function (mod, idx) {
+          var mData = mod[lang];
+          var done = moduleComplete(prog, mod);
+          var unlocked = isModuleUnlocked(prog, mod.id);
+          var isCur = !allDone && nextMod && mod.id === nextMod.id;
+          var isOpen = mod.id === openModId;
+          var stateCls = done ? 'is-done' : (isCur ? 'is-current' : (unlocked ? 'is-openable' : 'is-locked'));
+          var badgeIcon = done ? '✓' : (unlocked ? String(idx + 1) : '🔒');
+          var statusTxt = done
+            ? (lang === 'ru' ? 'Пройдено' : 'Өттү')
+            : (isCur ? (lang === 'ru' ? 'Сейчас' : 'Учурдагы') : (unlocked ? (lang === 'ru' ? 'Открыт' : 'Ачык') : (lang === 'ru' ? 'Закрыт' : 'Жабык')));
+          var btnTxt = done
+            ? (lang === 'ru' ? 'Повторить урок' : 'Кайра көрүү')
+            : (isCur && (prog.read[mod.id] || moduleHasPractice(prog, mod))
+              ? (lang === 'ru' ? 'Продолжить урок →' : 'Сабакты улантуу →')
+              : (lang === 'ru' ? 'Открыть урок →' : 'Сабакты ачуу →'));
+
+          return '<article class="learn-path-item ' + stateCls + (isOpen ? ' is-open' : '') + '" data-path-mod="' + esc(mod.id) + '">' +
+            '<button type="button" class="learn-path-head" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+              '<span class="learn-path-badge" aria-hidden="true">' + badgeIcon + '</span>' +
+              '<span class="learn-path-meta">' +
+                '<span class="learn-path-title">' + esc(mData.title) + '</span>' +
+                '<span class="learn-path-sub">' + esc(statusTxt) + ' · ' + esc(mod.minutes + ' ' + u.minutes) + '</span>' +
+              '</span>' +
+              '<span class="learn-path-chev" aria-hidden="true">▾</span>' +
+            '</button>' +
+            '<div class="learn-path-body"' + (isOpen ? '' : ' hidden') + '>' +
+              '<p class="learn-path-desc">' + esc(mData.summary) + '</p>' +
+              (unlocked
+                ? '<button type="button" class="btn ' + (isCur ? 'gold' : 'secondary') + ' smallbtn learn-open-btn" data-open-mod="' + esc(mod.id) + '">' + esc(btnTxt) + '</button>'
+                : '<p class="learn-lock-note">🔒 ' + esc(lockHint()) + '</p>') +
+            '</div>' +
+          '</article>';
+        }).join('');
+
         main.innerHTML =
-          '<section class="hero">' +
+          '<section class="hero learn-hero">' +
             '<span class="cr-shape cr-shape-yellow" aria-hidden="true"></span>' +
             '<span class="cr-shape cr-shape-lav" aria-hidden="true"></span>' +
             '<div class="hero-copy">' +
-              '<span class="hero-pill">' + esc(u.eyebrow) + '</span>' +
-              '<h2>' + esc(m.heroTitle) + '</h2>' +
-              '<p class="hero-greeting">' + esc(u.hello + ' ' + session.name) + '! ' + esc(m.heroLead || u.homeHeroSub) + '</p>' +
-              '<div class="cr-hero-stats">' +
-                '<span class="cr-stat-chip">' + totalMods + ' ' + (lang === 'ru' ? 'модулей' : 'модуль') + '</span>' +
-                (totalMins ? '<span class="cr-stat-chip">' + totalMins + ' ' + esc(u.minutes) + '</span>' : '') +
-                '<span class="cr-stat-chip">' + doneCnt + ' / ' + totalMods + ' ' + (lang === 'ru' ? 'пройдено' : 'бүттү') + '</span>' +
-              '</div>' +
+              '<span class="hero-pill">' + esc(m.heroTitle) + '</span>' +
+              '<h2>' + esc((lang === 'ru' ? 'Здравствуйте, ' : 'Саламатсызбы, ') + firstName + '!') + '</h2>' +
+              '<p class="hero-greeting">' + esc(heroSub) + '</p>' +
               '<div class="course-actions">' +
-                '<button type="button" class="btn gold" id="homeContinueHero">' + esc(startCtaLabel) + '</button>' +
-                '<button type="button" class="btn glass" id="homeOpenMods">' + esc(u.openModulesBtn) + '</button>' +
-                '<button type="button" class="btn glass" id="homeActiveBtn">' + esc(u.activeMethodsBtn) + '</button>' +
-                '<button type="button" class="btn glass" id="homePathBtn">' + esc(u.programBtn) + '</button>' +
+                '<button type="button" class="btn gold learn-start-btn" id="homeContinueHero">' + esc(startCtaLabel) + '</button>' +
               '</div>' +
             '</div>' +
-            '<div class="hero-visual">' +
-              (heroArt ? '<div class="hero-art-wrap" aria-hidden="true"><img class="hero-art-img" src="' + esc(heroArt) + '" alt="" width="200" height="200"></div>' : '') +
-              '<div class="ring hero-ring" id="homeRing" style="--pct:' + pct + '"><span id="homeRingValue">' + pct + '%</span></div>' +
+            (heroArt ? '<div class="hero-visual"><div class="hero-art-wrap" aria-hidden="true"><img class="hero-art-img" src="' + esc(heroArt) + '" alt="" width="176" height="176"></div></div>' : '') +
+          '</section>' +
+
+          '<section class="card learn-progress-strip" aria-label="' + esc(lang === 'ru' ? 'Прогресс' : 'Прогресс') + '">' +
+            '<div class="learn-progress-top">' +
+              '<strong>' + esc(progressLabel) + '</strong>' +
+              '<span class="learn-progress-pct">' + pct + '%</span>' +
             '</div>' +
+            '<div class="progress learn-progress-bar"><span style="width:' + pct + '%"></span></div>' +
           '</section>' +
-          '<section class="metrics">' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepLecture) + '</div><div class="metric-val">' + readCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsReadCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepTest) + '</div><div class="metric-val">' + passedCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsTestCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.stepPractice) + '</div><div class="metric-val">' + pracCnt + '/' + totalMods + '</div><div class="metric-cap">' + esc(u.statsPracCap) + '</div></div>' +
-            '<div class="metric"><div class="metric-label">' + esc(u.nav.python) + '</div><div class="metric-val">' + schemeCnt + '/' + totalSchemes + '</div><div class="metric-cap">' + esc(u.statsSchCap) + '</div></div>' +
+
+          '<section class="card learn-howto">' +
+            '<div class="learn-howto-title">' + esc(lang === 'ru' ? 'Как учиться?' : 'Кантип окуйм?') + '</div>' +
+            '<ol class="learn-howto-steps">' +
+              '<li><span class="learn-step-num">1</span><span>' + esc(lang === 'ru' ? 'Изучите урок' : 'Сабакты окуңуз') + '</span></li>' +
+              '<li><span class="learn-step-num">2</span><span>' + esc(lang === 'ru' ? 'Сдайте практику и тест' : 'Тапшырманы жана тестти тапшырыңыз') + '</span></li>' +
+              '<li><span class="learn-step-num">3</span><span>' + esc(lang === 'ru' ? 'Откроется следующий → сертификат' : 'Кийинкиси ачылат → сертификат') + '</span></li>' +
+            '</ol>' +
           '</section>' +
-          '<section class="card ext-next-step">' +
-            '<div class="ext-next-icon">&lt;/&gt;</div>' +
-            '<div><div class="card-kicker">' + esc(u.nextStepLabel) + '</div><h3 style="margin:4px 0 4px">' + esc(nextMod.roman + '. ' + nextMod[lang].title) + '</h3><p class="description">' + esc(nextMod[lang].summary) + '</p></div>' +
-            '<button type="button" class="btn earth" id="extContinue">' + esc(u.continueBtn) + '</button>' +
+
+          '<section class="learn-path-wrap">' +
+            '<div class="learn-section-head"><h3>' + esc(lang === 'ru' ? 'План обучения' : 'Окуу жолу') + '</h3></div>' +
+            '<div class="learn-path" id="homeModules">' + pathItemsHtml + '</div>' +
           '</section>' +
-          '<div class="section-title"><h3>' + esc(u.modulesTitle) + '</h3><button type="button" class="link-btn" id="homeSeeAll">' + esc(u.seeAll) + '</button></div>' +
-          '<section class="modules" id="homeModules">' +
-            course.modules.slice(0, 4).map(function (mod) { return renderModuleCardHtml(prog, mod); }).join('') +
-          '</section>' +
-          '<section class="card course-project-callout">' +
-            '<div class="ext-next-icon" style="background:var(--surface-2);color:var(--primary)">★</div>' +
-            '<div><h3 style="margin:0 0 4px">' + esc(u.finalProjTitle) + '</h3><p class="description">' + esc(u.finalProjDesc) + '</p></div>' +
-            '<button type="button" class="btn secondary" id="homeAssessBtn">' + esc(u.finalProjBtn) + '</button>' +
-          '</section>';
+
+          '<details class="card learn-more-details">' +
+            '<summary class="learn-more-summary">' + esc(lang === 'ru' ? 'Ещё: статистика, материалы и настройки' : 'Дагы: статистика, материалдар жана жөндөөлөр') + '</summary>' +
+            '<div class="learn-more-inner">' +
+              '<div class="learn-mini-stats">' +
+                '<div class="learn-mini-stat"><span>' + esc(u.stepLecture) + '</span><b>' + readCnt + '/' + totalMods + '</b></div>' +
+                '<div class="learn-mini-stat"><span>' + esc(u.stepPractice) + '</span><b>' + pracCnt + '/' + totalMods + '</b></div>' +
+                '<div class="learn-mini-stat"><span>' + esc(u.stepTest) + '</span><b>' + passedCnt + '/' + totalMods + '</b></div>' +
+                '<div class="learn-mini-stat"><span>' + esc(u.activeMethodsBtn) + '</span><b>' + schemeCnt + '/' + totalSchemes + '</b></div>' +
+              '</div>' +
+              '<div class="learn-more-links">' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="certificate">' + esc(u.nav.certificate) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="stats">' + esc(u.nav.stats) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="resources">' + esc(u.nav.resources) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="python">' + esc(u.nav.python) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="assessment">' + esc(u.nav.assessment) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="profile">' + esc(u.profileBtn) + '</button>' +
+                '<button type="button" class="btn secondary smallbtn" data-more-view="settings">' + esc(u.nav.settings) + '</button>' +
+                '<a class="btn secondary smallbtn" href="https://chyi-institut.github.io/cabinet.html">' + esc(lang === 'ru' ? 'Личный кабинет' : 'Жеке кабинет') + '</a>' +
+              '</div>' +
+            '</div>' +
+          '</details>';
 
         var hcBtn = document.getElementById('homeContinueHero');
-        if (hcBtn) hcBtn.addEventListener('click', function () { openModule(nextMod.id, prog, accountKey); });
-        document.getElementById('homeOpenMods').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
-        document.getElementById('homeActiveBtn').addEventListener('click', function () { state.view = 'python'; renderWorkspace(); });
-        document.getElementById('homePathBtn').addEventListener('click', function () { state.view = 'path'; renderWorkspace(); });
-        document.getElementById('homeSeeAll').addEventListener('click', function () { state.view = 'modules'; renderWorkspace(); });
-        document.getElementById('homeAssessBtn').addEventListener('click', function () { state.view = 'assessment'; renderWorkspace(); });
-        document.getElementById('extContinue').addEventListener('click', function () { openModule(nextMod.id, prog, accountKey); });
+        if (hcBtn) hcBtn.addEventListener('click', function () {
+          if (allDone) { state.view = 'certificate'; renderWorkspace(); }
+          else if (nextMod) { openModule(nextMod.id, prog, accountKey); }
+        });
+
+        // Accordion: one module open at a time
+        main.querySelectorAll('.learn-path-head').forEach(function (headBtn) {
+          headBtn.addEventListener('click', function () {
+            var item = headBtn.closest('.learn-path-item');
+            if (!item) return;
+            var wasOpen = item.classList.contains('is-open');
+            main.querySelectorAll('.learn-path-item').forEach(function (other) {
+              other.classList.remove('is-open');
+              var b = other.querySelector('.learn-path-head');
+              var body = other.querySelector('.learn-path-body');
+              if (b) b.setAttribute('aria-expanded', 'false');
+              if (body) body.hidden = true;
+            });
+            if (!wasOpen) {
+              item.classList.add('is-open');
+              headBtn.setAttribute('aria-expanded', 'true');
+              var body = item.querySelector('.learn-path-body');
+              if (body) body.hidden = false;
+            }
+          });
+        });
+
+        main.querySelectorAll('[data-more-view]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.view = btn.getAttribute('data-more-view');
+            renderWorkspace();
+          });
+        });
+
         bindModuleCardButtons(main, prog, accountKey);
         return;
       }
