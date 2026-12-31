@@ -2,7 +2,7 @@
 (function () {
   var API_KEY = 'chyi_admin_api_url';
   var TOKEN_KEY = 'chyi_admin_token';
-  var DEFAULT_API_URL = ''; // Optionally set deployed AdminSite.gs URL after first deploy
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwO-IPPgI-Oe0hm0iKqtNMy3YR-lqx3Jtpuiguzwa2tas_iVEEZDXW3HYyOw0a1udWfgQ/exec'; // Optionally set deployed AdminSite.gs URL after first deploy
 
   var state = {
     lang: 'ky',

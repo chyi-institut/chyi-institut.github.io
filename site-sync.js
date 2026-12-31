@@ -3,7 +3,7 @@
 // If neither is available or a section is empty, existing static content stays untouched.
 (function () {
   var CONTENT_SHEET_ID = '1sRhraYnTlHTsE4sICVN6W9SQK_a5vVZElanbqJOUIrA';
-  var DEFAULT_API_URL = ''; // Paste deployed AdminSite.gs Web App URL here once deployed
+  var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwO-IPPgI-Oe0hm0iKqtNMy3YR-lqx3Jtpuiguzwa2tas_iVEEZDXW3HYyOw0a1udWfgQ/exec'; // Paste deployed AdminSite.gs Web App URL here once deployed
 
   function getApiUrl() {
     if (window.CHYI_ADMIN_API_URL) return String(window.CHYI_ADMIN_API_URL).trim();
