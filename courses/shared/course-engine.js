@@ -612,8 +612,8 @@ function isStrictKyrgyzPin(value) {
       'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
     function approvalText() {
       return lang === 'ru'
-        ? 'Дождитесь разрешения администрации. Разрешение выдаётся один раз, после этого откроются все курсы.'
-        : 'Администрация уруксат бергенче күтүңүз. Уруксат бир жолу берилет, андан кийин бардык курстар ачылат.';
+        ? 'Заявка принята. Курс откроется после подтверждения администрацией.'
+        : 'Каттоо кабыл алынды, администрация тастыктагандан кийин курс ачылат.';
     }
     function accessOnCourse(slug, email) {
       var url = new URL(cloudBaseUrl());
@@ -676,19 +676,61 @@ function isStrictKyrgyzPin(value) {
 
     var baseSetSession = setSession;
     var approvalPendingUser = null;
+    var manualAuthAttempt = false;
+    var pendingStatusTimer = null;
+    document.addEventListener('submit', function (ev) {
+      var target = ev.target;
+      if (target && (target.id === 'loginForm' || target.id === 'registerForm') && target.closest('#authGate')) {
+        manualAuthAttempt = true;
+        clearTimeout(pendingStatusTimer);
+        document.querySelectorAll('#authGate .auth-pending-status').forEach(function (el) { el.remove(); });
+      }
+    }, true);
+    document.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('#aisQuickLoginBtn')) manualAuthAttempt = true;
+    }, true);
+    function showPendingStatus() {
+      var form = document.getElementById(state.authTab === 'register' ? 'registerForm' : 'loginForm');
+      if (!form) form = document.getElementById('loginForm') || document.getElementById('registerForm');
+      var button = form && form.querySelector('[type=submit]');
+      if (!button) return;
+      document.querySelectorAll('#authMsg').forEach(function (m) { m.innerHTML = ''; });
+      document.querySelectorAll('#authGate .auth-pending-status').forEach(function (el) { el.remove(); });
+      var statusEl = document.createElement('p');
+      statusEl.className = 'auth-pending-status';
+      statusEl.setAttribute('role', 'status');
+      statusEl.textContent = approvalText();
+      button.after(statusEl);
+      clearTimeout(pendingStatusTimer);
+      pendingStatusTimer = setTimeout(function () { statusEl.remove(); }, 10000);
+    }
     setSession = function (user) {
+      if (!user) manualAuthAttempt = false;
       if (!user || user.__approvalOk || user.email === 'demo@chyi-institut.local' || !cloudEnabled()) return baseSetSession(user);
       var pin = normalizePin(user.pin);
       if (!isStrictKyrgyzPin(pin) && !user.email) return baseSetSession(user);
+      var manual = manualAuthAttempt;
       approvalPendingUser = user;
       sharedApproval(user).then(function (status) {
         if (approvalPendingUser !== user) return;
         approvalPendingUser = null;
         if (status === 'pending' || status === 'removed') {
-          state.pendingAuthNotice = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+          if (status === 'pending') {
+            if (!manual) {
+              state.pendingAuthNotice = '';
+              state.authTab = 'login';
+              renderAll();
+              return;
+            }
+            state.authTab = 'login';
+            renderAll();
+            showPendingStatus();
+            return;
+          }
+          state.pendingAuthNotice = UI[lang].cloudRemoved;
           state.authTab = 'login';
           renderAll();
-          var text = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+          var text = UI[lang].cloudRemoved;
           var msgs = document.querySelectorAll('#authMsg');
           var shown = false;
           msgs.forEach(function (m) { if (m.offsetParent !== null) { m.innerHTML = '<div class="notice">' + esc(text) + '</div>'; shown = true; } });
@@ -1649,11 +1691,6 @@ function isStrictKyrgyzPin(value) {
               '<span class="entry-eyebrow">' + esc(u.eyebrow) + '</span>' +
               '<h1>' + esc(m.heroTitle) + '</h1>' +
               (m.heroLead ? '<p class="course-entry-lead">' + esc(m.heroLead) + '</p>' : '') +
-              '<div class="cr-hero-stats">' +
-                '<span class="cr-stat-chip">' + course.modules.length + ' ' + (lang === 'ru' ? 'модулей' : 'модуль') + '</span>' +
-                (getTotalCourseMinutes() ? '<span class="cr-stat-chip">' + getTotalCourseMinutes() + ' ' + esc(u.minutes) + '</span>' : '') +
-                '<span class="cr-stat-chip">' + (lang === 'ru' ? 'Электронный сертификат' : 'Электрондук сертификат') + '</span>' +
-              '</div>' +
               '<button type="button" id="courseRegister" class="btn course-register">' + esc(u.enrollBtn) + '</button>' +
             '</div>' +
             (getCourseArtUrl() ? '<div class="course-entry-art" aria-hidden="true"><img src="' + esc(getCourseArtUrl()) + '" alt="" width="240" height="240"></div>' : '') +
@@ -1881,6 +1918,11 @@ function isStrictKyrgyzPin(value) {
               if (prof) { enrollFromOtherCourse(pinId, prof, msgEl, alreadyNote()); return; }
               return sharedApproval({ pin: pinId }).then(function (status) {
                 if (status === 'pending' || status === 'removed') {
+                  if (status === 'pending') {
+                    state.pendingAuthNotice = '';
+                    showPendingStatus();
+                    return;
+                  }
                   var text = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
                   state.pendingAuthNotice = text;
                   var msgs = document.querySelectorAll('#authMsg');
@@ -3593,6 +3635,7 @@ function isStrictKyrgyzPin(value) {
     renderAll();
 
     (function autoEnterRememberedCourse() {
+      manualAuthAttempt = false;
       var current = getSession();
       if (current) {
         // Migrate an existing browser session to persistent storage.
