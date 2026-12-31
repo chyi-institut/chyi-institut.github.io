@@ -1442,3 +1442,18 @@ function initializePhotoCarousel() {
   syncRotation();
   return renderPlaybackLabel;
 }
+
+/* Logo: jump to the top of the homepage instantly (no slow smooth scroll) */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.brand[href="#top"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    document.querySelectorAll('dialog[open]').forEach(function (d) { try { d.close(); } catch (_) {} });
+    var html = document.documentElement, prev = html.style.scrollBehavior;
+    html.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    html.style.scrollBehavior = prev;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }, true);
+})();
