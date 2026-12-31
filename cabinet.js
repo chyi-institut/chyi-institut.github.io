@@ -209,6 +209,17 @@
       status.textContent = window.CHYI.t(profileMessage);
       return;
     }
+    const savedProfile = window.CHYI.loadProfile();
+    const startingNewProfile = Boolean(window.CHYI_CABINET_NEW_REGISTRATION);
+    const legacyUnchanged = !startingNewProfile && Boolean(savedProfile.name) && profile.pin === savedProfile.pin;
+    if (!legacyUnchanged && !window.CHYI.isStrictPin(profile.pin)) {
+      profileMessage = '';
+      status.textContent = window.CHYI.lang() === 'ru'
+        ? 'Неверный ПИН: 14 цифр, начинается с 1 или 2, затем дата рождения (ДДММГГГГ). Проверьте ПИН-код по документу.'
+        : 'ПИН туура эмес: 14 цифра, 1 же 2 менен башталат, андан кийин туулган күнүңүз (ККААЖЖЖЖ). ПИН-кодду документиңизден текшерип жазыңыз.';
+      if (fields.pin) fields.pin.focus();
+      return;
+    }
     if (profile.pin && !window.CHYI.isValidPin(profile.pin)) {
       profileMessage = 'pinInvalid';
       status.textContent = window.CHYI.t(profileMessage);
@@ -237,7 +248,32 @@
         return;
       }
     }
+    const switchingProfile = Boolean(window.CHYI_CABINET_NEW_REGISTRATION);
+    if (switchingProfile) {
+      cabinetArchiveCurrent();
+      const archive = cabinetJson('chyi_cabinet_accounts_v1', {});
+      if (archive[profile.pin]) {
+        cabinetRestore(archive[profile.pin], profile.pin);
+        location.reload();
+        return;
+      }
+      window.CHYI.saveProgress({});
+      window.CHYI.saveBatch([]);
+    } else {
+      const before = window.CHYI.loadProfile();
+      if (before.pin && profile.pin && before.pin !== profile.pin) {
+        // Keep a copy of the previous profile and its cabinet data before changing identity.
+        cabinetArchiveCurrent();
+      }
+    }
     window.CHYI.saveProfile(profile);
+    cabinetRemember(profile);
+    if (switchingProfile) {
+      window.CHYI_CABINET_NEW_REGISTRATION = false;
+      location.reload();
+      return;
+    }
+    cabinetRenderAccess();
     if (fields.pin) fields.pin.value = profile.pin;
     profileMessage = 'saved';
     status.textContent = window.CHYI.t(profileMessage);
@@ -343,7 +379,173 @@
     importStatus.textContent = `${window.CHYI.t('imported')}: ${rows.length}`;
   });
 
+
+  function cabinetJson(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || 'null');
+      return value && typeof value === 'object' ? value : fallback;
+    } catch { return fallback; }
+  }
+  function cabinetArchiveCurrent() {
+    const current = window.CHYI.loadProfile();
+    const id = current.pin || current.email || current.name;
+    if (!id) return;
+    const archive = cabinetJson('chyi_cabinet_accounts_v1', {});
+    archive[id] = {
+      profile: cabinetJson(window.CHYI.PROFILE_KEY, current),
+      progress: window.CHYI.loadProgress(),
+      batch: window.CHYI.loadBatch()
+    };
+    localStorage.setItem('chyi_cabinet_accounts_v1', JSON.stringify(archive));
+  }
+  function cabinetRestore(entry) {
+    localStorage.setItem(window.CHYI.PROFILE_KEY, JSON.stringify(entry.profile || {}));
+    window.CHYI.saveProgress(entry.progress || {});
+    window.CHYI.saveBatch(entry.batch || []);
+    cabinetRemember(entry.profile || {});
+  }
+  function cabinetRemember(profile) {
+    try {
+      const previous = cabinetJson('chyi_pin_auth_v1', null);
+      const pin = window.CHYI.normalizePin(profile.pin);
+      if (previous && previous.pin && previous.pin !== pin) {
+        cabinetClearCourseSessions();
+      }
+      localStorage.removeItem('chyi_pin_logged_out_v1');
+      localStorage.setItem('chyi_pin_auth_v1', JSON.stringify({
+        active:true, pin, name:profile.name || '', school:profile.school || '',
+        district:profile.district || '', subject:profile.subject || '',
+        email:profile.email || '', account:pin || profile.email || ''
+      }));
+      if (pin) localStorage.setItem('chyi_pin_last_v1', pin);
+    } catch { /* The saved cabinet profile remains available. */ }
+  }
+  function cabinetClearCourseSessions() {
+    localStorage.setItem('chyi_pin_logout_generation_v1', String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && (key.endsWith(':pinremember') || key.endsWith(':pinremember-generation'))) localStorage.removeItem(key);
+    }
+    localStorage.removeItem('chyi_pin_auth_v1');
+  }
+
+  const cabinetPanel = document.querySelector('#role-panel-listener');
+  const cabinetGate = document.createElement('section');
+  cabinetGate.id = 'cabinet-pin-gate';
+  cabinetGate.className = 'wrap portal-section no-print';
+  cabinetGate.hidden = true;
+  if (cabinetPanel) cabinetPanel.before(cabinetGate);
+
+  const cabinetInfo = document.createElement('div');
+  cabinetInfo.className = 'cabinet-pin-info';
+  const cabinetInfoText = document.createElement('span');
+  const cabinetLogout = document.createElement('button');
+  cabinetLogout.type = 'button';
+  cabinetLogout.id = 'cabinetPinLogout';
+  cabinetLogout.className = 'button secondary';
+  cabinetInfo.append(cabinetInfoText, cabinetLogout);
+  const cabinetHeading = document.querySelector('#profile-title')?.closest('.section-head');
+  if (cabinetHeading) cabinetHeading.after(cabinetInfo);
+  else form.before(cabinetInfo);
+
+  cabinetLogout.addEventListener('click', () => {
+    cabinetArchiveCurrent();
+    localStorage.setItem('chyi_pin_logged_out_v1', '1');
+    cabinetClearCourseSessions();
+    location.reload();
+  });
+
+  function cabinetFindProfile(pin) {
+    const current = window.CHYI.loadProfile();
+    if (current.pin === pin && current.name) return {current:true};
+    const archive = cabinetJson('chyi_cabinet_accounts_v1', {});
+    if (archive[pin]) return {archive:archive[pin]};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.endsWith('_users_v1')) continue;
+      const users = cabinetJson(key, {});
+      for (const record of Object.values(users)) {
+        if (record && typeof record === 'object' && window.CHYI.normalizePin(record.pin) === pin && record.name) {
+          const email = String(record.email || '');
+          return {archive:{
+            profile:{name:record.name, pin, district:record.district || '', school:record.school || '',
+              subject:typeof record.subject === 'string' ? record.subject : '',
+              email:email.includes('@') && !email.endsWith('@pin.chyi-institut.kg') ? email : ''},
+            progress:{}, batch:[]
+          }};
+        }
+      }
+    }
+    return null;
+  }
+
+  function cabinetRenderAccess() {
+    const ru = window.CHYI.lang() === 'ru';
+    const profile = window.CHYI.loadProfile();
+    let signedOut = false;
+    try { signedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch {}
+    const registering = Boolean(window.CHYI_CABINET_NEW_REGISTRATION);
+    cabinetInfoText.textContent = ru ? 'Логин и пароль — ваш ПИН-код.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз.';
+    cabinetLogout.textContent = ru ? 'Выйти' : 'Чыгуу';
+    cabinetLogout.hidden = !(profile.name || profile.pin) || registering;
+    if (cabinetPanel) {
+      for (const section of cabinetPanel.querySelectorAll(':scope > section')) {
+        section.classList.toggle('cabinet-pin-hidden', signedOut && !(registering && section.contains(form)));
+      }
+    }
+    cabinetGate.hidden = !signedOut || registering;
+    if (cabinetGate.hidden) return;
+    let last = '';
+    try { last = localStorage.getItem('chyi_pin_last_v1') || profile.pin || ''; } catch {}
+    const previousGateInput = cabinetGate.querySelector('#cabinet-pin-login');
+    const value = previousGateInput ? previousGateInput.value : last;
+    cabinetGate.innerHTML =
+      '<form class="portal-card cabinet-pin-card" id="cabinet-pin-form">' +
+      '<h2>' + (ru ? 'Вход в личный кабинет' : 'Жеке кабинетке кирүү') + '</h2>' +
+      '<p class="cabinet-pin-message">' + (ru ? 'Логин и пароль — ваш ПИН-код.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз.') + '</p>' +
+      '<label class="cabinet-pin-label">' + (ru ? 'ПИН-код (14 цифр)' : 'ПИН-код (14 цифра)') +
+      '<input id="cabinet-pin-login" type="text" inputmode="numeric" maxlength="19" autocomplete="username" required></label>' +
+      '<p id="cabinet-pin-error" role="alert"></p>' +
+      '<div class="portal-actions"><button type="submit" class="button primary">' + (ru ? 'Войти →' : 'Кирүү →') + '</button>' +
+      '<button type="button" class="button secondary" id="cabinet-pin-register">' + (ru ? 'Зарегистрировать другого учителя' : 'Башка мугалимди каттоо') + '</button></div></form>';
+    const input = cabinetGate.querySelector('#cabinet-pin-login');
+    input.value = value;
+    cabinetGate.querySelector('#cabinet-pin-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const pin = window.CHYI.normalizePin(input.value);
+      const error = cabinetGate.querySelector('#cabinet-pin-error');
+      if (!window.CHYI.isStrictPin(pin)) {
+        error.textContent = ru
+          ? 'Неверный ПИН: 14 цифр, начинается с 1 или 2, затем дата рождения (ДДММГГГГ).'
+          : 'ПИН туура эмес: 14 цифра, 1 же 2 менен башталат, андан кийин туулган күнүңүз (ККААЖЖЖЖ).';
+        input.focus();
+        return;
+      }
+      const found = cabinetFindProfile(pin);
+      if (!found) {
+        error.textContent = ru ? 'Этот ПИН не зарегистрирован в кабинете на этом устройстве. Войдите на странице курса или зарегистрируйтесь.'
+          : 'Бул түзмөктөгү кабинетте бул ПИН катталган эмес. Курстун барагынан кириңиз же катталыңыз.';
+        return;
+      }
+      if (found.current) cabinetRemember(window.CHYI.loadProfile());
+      else {
+        cabinetArchiveCurrent();
+        cabinetRestore(found.archive);
+      }
+      location.reload();
+    });
+    cabinetGate.querySelector('#cabinet-pin-register').addEventListener('click', () => {
+      window.CHYI_CABINET_NEW_REGISTRATION = true;
+      applyProfile({});
+      profileMessage = '';
+      status.textContent = '';
+      cabinetRenderAccess();
+      if (fields.name) fields.name.focus();
+    });
+  }
+
   function refresh() {
+    cabinetRenderAccess();
     const current = readForm();
     fillProfileChoices();
     applyProfile(current);
@@ -355,5 +557,7 @@
   fillProfileChoices();
   applyProfile(window.CHYI.loadProfile());
   renderCourses();
+  cabinetRenderAccess();
+  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   document.addEventListener('chyi-language', refresh);
 }());

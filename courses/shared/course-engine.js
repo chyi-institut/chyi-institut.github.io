@@ -476,6 +476,24 @@
     return String(value || '').replace(/[\s-]+/g, '').trim();
   }
 
+function isStrictKyrgyzPin(value) {
+  var p = String(value == null ? '' : value).replace(/[\s-]+/g, '');
+  if (!/^[12][0-9]{13}$/.test(p)) return false;
+  var day = Number(p.slice(1, 3)), month = Number(p.slice(3, 5)), year = Number(p.slice(5, 9));
+  if (year < 1940 || year > new Date().getFullYear() - 16 || month < 1 || month > 12 || day < 1) return false;
+  var leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  var days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > days || p.slice(9) === '00000') return false;
+  var asc = true, desc = true, same = true;
+  for (var i = 1; i < p.length; i++) {
+    var a = Number(p.charAt(i - 1)), b = Number(p.charAt(i));
+    if (b !== (a + 1) % 10) asc = false;
+    if (b !== (a + 9) % 10) desc = false;
+    if (b !== a) same = false;
+  }
+  return !(asc || desc || same);
+}
+
   function isValidPin(value) {
     return /^\d{14}$/.test(normalizePin(value));
   }
@@ -562,10 +580,74 @@
 
     function getUsers() { return readJSON(localStorage, KEYS.users, {}); }
     function saveUsers(u) { localStorage.setItem(KEYS.users, JSON.stringify(u)); }
-    function getSession() { return readJSON(sessionStorage, KEYS.session, null); }
+    function getSession() {
+      var current = readJSON(sessionStorage, KEYS.session, null);
+      var remembered = readJSON(localStorage, KEYS.session + ':pinremember', null);
+      var generation = '';
+      var loggedOut = false;
+      try {
+        generation = localStorage.getItem('chyi_pin_logout_generation_v1') || '';
+        loggedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1';
+      } catch (e) {}
+      if (loggedOut) return null;
+      var savedGeneration = null;
+      try {
+        savedGeneration = current ? sessionStorage.getItem(KEYS.session + ':pinremember-generation') : localStorage.getItem(KEYS.session + ':pinremember-generation');
+      } catch (e) {}
+      if ((savedGeneration || '') !== generation && (current || remembered)) {
+        try {
+          sessionStorage.removeItem(KEYS.session);
+          sessionStorage.removeItem(KEYS.session + ':pinremember-generation');
+          localStorage.removeItem(KEYS.session + ':pinremember');
+          localStorage.removeItem(KEYS.session + ':pinremember-generation');
+        } catch (e) {}
+        return null;
+      }
+      return current || remembered;
+    }
     function setSession(user) {
-      if (!user) sessionStorage.removeItem(KEYS.session);
-      else sessionStorage.setItem(KEYS.session, JSON.stringify(user));
+      if (!user) {
+        sessionStorage.removeItem(KEYS.session);
+        try {
+          localStorage.setItem('chyi_pin_logged_out_v1', '1');
+          localStorage.setItem('chyi_pin_logout_generation_v1', String(Date.now()) + '-' + Math.random().toString(36).slice(2));
+          for (var i = localStorage.length - 1; i >= 0; i--) {
+            var k = localStorage.key(i);
+            if (k && (k.endsWith(':pinremember') || k.endsWith(':pinremember-generation'))) localStorage.removeItem(k);
+          }
+          localStorage.removeItem('chyi_pin_auth_v1');
+        } catch (e) {}
+      } else {
+        sessionStorage.setItem(KEYS.session, JSON.stringify(user));
+        try {
+          localStorage.removeItem('chyi_pin_logged_out_v1');
+          var isDemo = user.email === 'demo@chyi-institut.local';
+          var generation = localStorage.getItem('chyi_pin_logout_generation_v1') || '';
+          sessionStorage.setItem(KEYS.session + ':pinremember-generation', generation);
+          if (isDemo) {
+            localStorage.removeItem(KEYS.session + ':pinremember');
+            localStorage.removeItem('chyi_pin_auth_v1');
+            return;
+          }
+          var previous = readJSON(localStorage, 'chyi_pin_auth_v1', null);
+          var pin = normalizePin(user.pin);
+          if (previous && !((pin && previous.pin === pin) || (!pin && previous.account === getAccountKey(user)))) {
+            for (var j = localStorage.length - 1; j >= 0; j--) {
+              var other = localStorage.key(j);
+              if (other && other.endsWith(':pinremember') && other !== KEYS.session + ':pinremember') localStorage.removeItem(other);
+            }
+          }
+          localStorage.setItem(KEYS.session + ':pinremember', JSON.stringify(user));
+          localStorage.setItem(KEYS.session + ':pinremember-generation', generation);
+          localStorage.setItem('chyi_pin_auth_v1', JSON.stringify({
+            active:true, pin:pin, name:user.name || '', school:user.school || '',
+            district:user.district || '', subject:user.subject || '', email:user.email || '',
+            account:getAccountKey(user)
+          }));
+          if (pin) localStorage.setItem('chyi_pin_last_v1', pin);
+          linkPinCloud(getAccountKey(user));
+        } catch (e) { /* Continue with the current session if storage is unavailable. */ }
+      }
     }
 
     function readPortalProfile() {
@@ -582,6 +664,9 @@
 
     function writePortalProfile(profile) {
       var prev = readPortalProfile();
+      if (profile.pin && prev.pin && normalizePin(profile.pin) !== prev.pin) {
+        prev = {name:'',pin:'',district:'',school:'',subject:'',email:''};
+      }
       var nextPin = normalizePin(profile.pin) || prev.pin;
       var nextEmail = String(profile.email || '').trim() || prev.email;
       localStorage.setItem(KEYS.portalProfile, JSON.stringify({
@@ -938,6 +1023,77 @@
     }
 
     /** Админ «Өчүрүлгөн» деп койгон аккаунтту текшерет (тармак жок болсо кирүүгө тоскоол болбойт). */
+    var pinServerCapability = null;
+    function supportsPinCloud() {
+      if (!cloudEnabled()) return Promise.resolve(false);
+      if (!pinServerCapability) {
+        pinServerCapability = cloudGet({}).then(function (d) { return !!(d && d.pinLogin === 1); }).catch(function () { return false; });
+      }
+      return pinServerCapability;
+    }
+
+    var linkingPins = {};
+    function linkPinCloud(accountKey) {
+      if (!cloudEnabled() || linkingPins[accountKey]) return;
+      var rec = getUsers()[accountKey];
+      if (!rec || !isStrictKyrgyzPin(rec.pin)) return;
+      var pin = normalizePin(rec.pin);
+      supportsPinCloud().then(function (yes) {
+        if (!yes) return;
+        linkingPins[accountKey] = true;
+        function attempt(n) {
+          var current = getUsers()[accountKey];
+          if (!current || !current.cloudHash || !current.cloudEmail) {
+            if (n < 3) setTimeout(function () { attempt(n + 1); }, 2000);
+            else delete linkingPins[accountKey];
+            return;
+          }
+          cloudPost({action:'linkpin', email:current.cloudEmail, hash:current.cloudHash, pin:pin})
+            .catch(function () { return null; })
+            .then(function () { delete linkingPins[accountKey]; });
+        }
+        setTimeout(function () { attempt(0); }, 1000);
+      });
+    }
+
+    function linkedPinCloudLogin(pin, cb) {
+      supportsPinCloud().then(function (yes) {
+        if (!yes) { cb(null); return; }
+        return cloudPost({action:'pinlogin', pin:pin}).then(function (lg) {
+          if (!lg || !lg.ok || lg.result !== 'ok') {
+            cb(lg && lg.result === 'locked' ? {error:'locked'} : null);
+            return;
+          }
+          var snap = {};
+          try { snap = JSON.parse((lg.snapshot && lg.snapshot.json) || '{}'); } catch (e) {}
+          var prof = snap.profile || {};
+          var realEmail = lg.profile.email.indexOf(CLOUD_PIN_DOMAIN) === -1 ? lg.profile.email : (prof.email || '');
+          var users = getUsers();
+          var existing = findUserEntry(users, pin) || findUserEntry(users, lg.profile.email);
+          var accountKey = existing ? existing.key : (pin || realEmail);
+          var rec = existing ? existing.user : {
+            name:prof.name || lg.profile.name || '',
+            pin:pin,
+            district:prof.district || DISTRICTS[0].id,
+            school:prof.school || lg.profile.school || '',
+            subject:course.id,
+            email:realEmail,
+            pass:pin,
+            cloudEmail:lg.profile.email,
+            cloudSalt:lg.profile.salt,
+            cloudHash:lg.hash
+          };
+          users[accountKey] = rec;
+          saveUsers(users);
+          if (snap.prog) {
+            localStorage.setItem(KEYS.dataPrefix + accountKey, JSON.stringify(mergeProgress(snap.prog, getProgress(accountKey))));
+            if (!existing) localStorage.setItem(snapStampKey(accountKey), (lg.snapshot && lg.snapshot.stamp) || '');
+          }
+          cb({accountKey:accountKey,rec:rec});
+        });
+      }).catch(function () { cb(null); });
+    }
+
     function cloudCheckRemoved(rec, cb) {
       if (!cloudEnabled()) { cb(false); return; }
       cloudIdentity(rec).then(function (email) {
@@ -1195,6 +1351,19 @@
       }
     }
 
+    function lastLoginPin() {
+      try {
+        var last = localStorage.getItem('chyi_pin_last_v1');
+        if (last) return last;
+      } catch(e) {}
+      return readPortalProfile().pin || '';
+    }
+    function strictPinMessage() {
+      return lang === 'ru'
+        ? 'Неверный ПИН: 14 цифр, начинается с 1 или 2, затем дата рождения (ДДММГГГГ). Проверьте ПИН-код по документу.'
+        : 'ПИН туура эмес: 14 цифра, 1 же 2 менен башталат, андан кийин туулган күнүңүз (ККААЖЖЖЖ). ПИН-кодду документиңизден текшерип жазыңыз.';
+    }
+
     function renderAuthGate() {
       var gate = document.getElementById('authGate');
       var app = document.getElementById('app');
@@ -1221,6 +1390,12 @@
         ? '<div class="notice">' + esc(state.pendingAuthNotice) + '</div>'
         : '';
       state.pendingAuthNotice = '';
+      var signedOut = false;
+      try { signedOut = localStorage.getItem('chyi_pin_logged_out_v1') === '1'; } catch(e) {}
+      if (signedOut) {
+        hasPortalIdentity = false;
+        portalProf = {name:'',pin:'',district:'',school:'',subject:'',email:''};
+      }
       var prePin = state.pendingRegPin || portalProf.pin || '';
       state.pendingRegPin = '';
 
@@ -1241,16 +1416,19 @@
 
       var formHtml = state.authTab === 'login'
         ? '<h2 id="authTitle">' + esc(u.loginHeading) + '</h2>' +
-          '<p class="auth-intro" id="authIntro">' + esc(u.loginIntro) + '</p>' +
+          '<p class="auth-intro" id="authIntro">' + esc(lang === 'ru' ? 'Введите только 14-значный ПИН-код. Это устройство запомнит вас.' : '14 цифралуу ПИН-кодуңузду гана жазыңыз. Бул түзмөктө сиз эсте сакталасыз.') + '</p>' +
           '<div id="authMsg">' + initMsgHtml + '</div>' +
           '<form class="auth-form" id="loginForm">' +
-            '<div class="field"><label for="loginEmail">' + esc(u.loginIdentifier) + '</label>' +
-            '<input id="loginEmail" required type="text" value="' + esc(portalProf.pin || portalProf.email || '') + '" placeholder="' + esc(u.loginIdentifierPlaceholder) + '"></div>' +
-            '<div class="field"><label for="loginPass">' + esc(u.password) + '</label>' +
+            '<div class="pin-auth-info">' + esc(lang === 'ru' ? 'Логин и пароль — ваш ПИН-код.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз.') + '</div>' +
+            '<div class="field"><label for="loginEmail">' + esc(state.legacyLogin ? u.loginIdentifier : (lang === 'ru' ? 'ПИН-код (14 цифр)' : 'ПИН-код (14 цифра)')) + '</label>' +
+            '<input id="loginEmail" required type="text" autocomplete="username" inputmode="' + (state.legacyLogin ? 'text' : 'numeric') + '" value="' + esc(lastLoginPin()) + '" placeholder="' + esc(state.legacyLogin ? u.loginIdentifierPlaceholder : (lang === 'ru' ? '14-значный ПИН-код' : '14 цифралуу ПИН-код')) + '"></div>' +
+            '<div class="field pin-legacy-password"' + (state.legacyLogin ? '' : ' hidden') + '><label for="loginPass">' + esc(u.password) + '</label>' +
             '<div class="pass-wrap"><input id="loginPass" type="password" placeholder="••••••">' +
             '<button type="button" class="toggle-pass" data-toggle-pass="loginPass">' + esc(u.showPass) + '</button></div>' +
-            '<div class="field-hint">' + esc(u.aisPassHint) + '</div></div>' +
+            '<div class="field-hint">' + esc(lang === 'ru' ? 'Введите прежний пароль или ваш ПИН-код.' : 'Мурун койгон сыр сөзүңүздү же ПИН-кодуңузду киргизиңиз.') + '</div></div>' +
             '<button class="btn btn-block" type="submit">' + esc(u.loginBtn) + '</button>' +
+            '<button type="button" class="link-btn pin-legacy-toggle" id="pinLegacyToggle" aria-expanded="' + Boolean(state.legacyLogin) + '">' +
+            esc(state.legacyLogin ? (lang === 'ru' ? 'Войти только по ПИН-коду' : 'ПИН-код менен гана кирүү') : (lang === 'ru' ? 'Старый аккаунт: вход по Email, имени или прежнему паролю' : 'Эски аккаунт: Email, аты-жөнү же мурунку сыр сөз менен кирүү')) + '</button>' +
           '</form>'
         : '<h2 id="authTitle">' + esc(u.regHeading) + '</h2>' +
           '<p class="auth-intro" id="authIntro">' + esc(u.regIntro) + '</p>' +
@@ -1260,18 +1438,15 @@
             '<input id="regName" required type="text" value="' + esc(portalProf.name) + '" placeholder="' + (lang === 'ky' ? 'Асанова Айгүл Сабыровна' : 'Асанова Айгуль Сабыровна') + '"></div>' +
             '<div class="field"><label for="regPin">' + esc(u.pinLabel) + '</label>' +
             '<input id="regPin" type="text" inputmode="numeric" maxlength="19" value="' + esc(prePin) + '" placeholder="20101199000123">' +
-            '<div class="field-hint">' + esc(u.pinHint) + '</div></div>' +
+            '<div class="field-hint pin-auth-info">' + esc(lang === 'ru' ? 'Логин и пароль — ваш ПИН-код. Регистрация нужна один раз.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз. Бир жолу гана катталыңыз.') + '</div></div>' +
             '<div class="field"><label for="regDistrict">' + esc(u.district) + '</label>' +
             '<select id="regDistrict">' + distOpts + '</select></div>' +
             '<div class="field"><label for="regSchool">' + esc(u.school) + '</label>' +
             '<input id="regSchool" required type="text" value="' + esc(portalProf.school) + '" placeholder="' + (lang === 'ky' ? '№1 орто мектеп' : 'Средняя школа №1') + '"></div>' +
             '<div class="field"><label for="regEmail">' + esc(u.emailOptional) + '</label>' +
             '<input id="regEmail" type="email" value="' + esc(portalProf.email) + '" placeholder="teacher@mektep.kg"></div>' +
-            '<div class="field"><label for="regPass">' + esc(u.password) + '</label>' +
-            '<div class="pass-wrap"><input id="regPass" required type="password" minlength="4" placeholder="••••••">' +
-            '<button type="button" class="toggle-pass" data-toggle-pass="regPass">' + esc(u.showPass) + '</button></div></div>' +
-            '<div class="field"><label for="regConfirm">' + esc(u.confirmPass) + '</label>' +
-            '<input id="regConfirm" required type="password" minlength="4" placeholder="••••••"></div>' +
+            '<input id="regPass" type="hidden" value="">' +
+            '<input id="regConfirm" type="hidden" value="">' +
             '<button class="btn btn-block" type="submit">' + esc(u.registerBtn) + '</button>' +
           '</form>';
 
@@ -1325,6 +1500,15 @@
 
       bindHeaderEvents(gate);
 
+      var legacyToggle = document.getElementById('pinLegacyToggle');
+      if (legacyToggle) legacyToggle.addEventListener('click', function () {
+        var value = document.getElementById('loginEmail').value;
+        state.legacyLogin = !state.legacyLogin;
+        renderAuthGate();
+        var input = document.getElementById('loginEmail');
+        if (input) { input.value = value; input.focus(); }
+      });
+
       gate.querySelectorAll('[data-auth-tab]').forEach(function (tab) {
         tab.addEventListener('click', function () {
           state.authTab = tab.getAttribute('data-auth-tab');
@@ -1375,6 +1559,11 @@
       var aisQuickBtn = document.getElementById('aisQuickLoginBtn');
       if (aisQuickBtn && hasPortalIdentity) {
         aisQuickBtn.addEventListener('click', function () {
+          if (hasPortalPin && !isStrictKyrgyzPin(portalProf.pin)) {
+            var quickMsg = document.getElementById('authMsg');
+            if (quickMsg) quickMsg.innerHTML = '<div class="notice bad">' + esc(strictPinMessage()) + '</div>';
+            return;
+          }
           var accountKey = hasPortalPin ? portalProf.pin : String(portalProf.email).trim().toLowerCase();
           var msgEl = document.getElementById('authMsg');
           if (hasPortalPin && (global.CHYI_PIN_CHECK_URL || global.AIS_MUGALIM_VERIFY_URL) && msgEl) {
@@ -1419,16 +1608,16 @@
           var district = document.getElementById('regDistrict').value;
           var school = document.getElementById('regSchool').value.trim();
           var email = document.getElementById('regEmail').value.trim().toLowerCase();
-          var pass = document.getElementById('regPass').value;
-          var conf = document.getElementById('regConfirm').value;
+          var pass = pin;
+          var conf = pin;
           var msgEl = document.getElementById('authMsg');
-          if (pinRaw && !isValidPin(pin)) {
-            msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinInvalid) + '</div>';
+          if (!isStrictKyrgyzPin(pin)) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(strictPinMessage()) + '</div>';
             if (regPinEl) regPinEl.focus();
             return;
           }
-          if (!pin && !email) {
-            msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinOrEmailNeeded) + '</div>';
+          if (findUserEntry(getUsers(), pin)) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(lang === 'ru' ? 'С этим ПИН-кодом вы уже зарегистрированы. Войдите по ПИН-коду.' : 'Бул ПИН-код менен мурун катталгансыз. ПИН-код менен кириңиз.') + '</div>';
             return;
           }
           if (pass !== conf) {
@@ -1479,12 +1668,25 @@
           var pass = document.getElementById('loginPass').value;
           var msgEl = document.getElementById('authMsg');
           var users = getUsers();
+          var normalizedId = normalizePin(rawId);
+          if ((!state.legacyLogin || /^[0-9]+$/.test(normalizedId)) && !isStrictKyrgyzPin(rawId)) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(strictPinMessage()) + '</div>';
+            document.getElementById('loginEmail').focus();
+            return;
+          }
+          if (!state.legacyLogin) pass = '';
           var found = findUserEntry(users, rawId);
-          var pinId = isValidPin(rawId) ? normalizePin(rawId) : '';
+          var pinId = isStrictKyrgyzPin(rawId) ? normalizedId : '';
+          var localPin = found ? normalizePin(found.user.pin || (isValidPin(found.key) ? found.key : '')) : '';
+          var pinAccepted = Boolean(found && (
+            (pinId && localPin === pinId && (!pass || normalizePin(pass) === pinId)) ||
+            (localPin && isStrictKyrgyzPin(localPin) && pass && normalizePin(pass) === localPin)
+          ));
+          var cloudPassword = pass || pinId;
           // Бул түзмөктө аккаунт жок (же сыр сөз башка түзмөктө алмашкан) — булуттан текшеребиз.
-          if ((!found || (found.user.pass && found.user.pass !== pass)) && pass && cloudEnabled() && !logForm.dataset.cloudTried) {
+          if (!pinAccepted && (!found || (found.user.pass && found.user.pass !== pass)) && cloudPassword && cloudEnabled() && !logForm.dataset.cloudTried) {
             msgEl.innerHTML = '<div class="notice">' + esc(u.cloudChecking) + '</div>';
-            cloudLogin(rawId, pass, function (res) {
+            cloudLogin(rawId, cloudPassword, function (res) {
               if (res && res.accountKey) {
                 if (isValidPin(res.rec.pin)) writePortalProfile(res.rec);
                 completeAuthSession(res.accountKey, res.rec);
@@ -1498,14 +1700,26 @@
                 msgEl.innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
                 return;
               }
-              msgEl.innerHTML = '';
-              logForm.dataset.cloudTried = '1';
-              try {
-                if (logForm.requestSubmit) logForm.requestSubmit();
-                else logForm.dispatchEvent(new Event('submit', { cancelable: true }));
-              } finally {
-                delete logForm.dataset.cloudTried;
+              function finishCloudLookup() {
+                msgEl.innerHTML = '';
+                logForm.dataset.cloudTried = '1';
+                try {
+                  if (logForm.requestSubmit) logForm.requestSubmit();
+                  else logForm.dispatchEvent(new Event('submit', { cancelable: true }));
+                } finally {
+                  delete logForm.dataset.cloudTried;
+                }
               }
+              if (pinId && !pass) {
+                linkedPinCloudLogin(pinId, function (linked) {
+                  if (linked && linked.accountKey) {
+                    writePortalProfile(linked.rec);
+                    completeAuthSession(linked.accountKey, linked.rec);
+                  } else if (linked && linked.error === 'locked') {
+                    msgEl.innerHTML = '<div class="notice bad">' + esc(u.cloudLocked) + '</div>';
+                  } else finishCloudLookup();
+                });
+              } else finishCloudLookup();
             });
             return;
           }
@@ -1544,7 +1758,7 @@
             if (regNameEl) regNameEl.focus();
             return;
           }
-          if (!found || (found.user.pass && found.user.pass !== pass)) {
+          if (!found || (!pinAccepted && ((found.user.pass && found.user.pass !== pass) || (!pass && !(found.user && !found.user.pass))))) {
             msgEl.innerHTML = '<div class="notice bad">' + esc(u.badLogin) + '</div>';
             return;
           }
@@ -1574,7 +1788,9 @@
                 msgEl.innerHTML = '<div class="notice bad">' + esc(u.cloudRemoved) + '</div>';
                 return;
               }
-              cloudEnsureAccount(found.key, rec, pass);
+              // Preserve the original credential when signing in with the PIN.
+              cloudEnsureAccount(found.key, rec, pass && (!pinAccepted || pass === found.user.pass) ? pass : '');
+              if (pinId) writePortalProfile(rec);
               completeAuthSession(found.key, rec);
             });
           });
@@ -2740,8 +2956,8 @@
         var pinInput = document.getElementById('profPin').value.trim();
         var nextPin = normalizePin(pinInput);
         var msgEl = document.getElementById('profMsg');
-        if (pinInput && !isValidPin(nextPin)) {
-          msgEl.innerHTML = '<div class="notice bad">' + esc(u.pinInvalid) + '</div>';
+        if (pinInput && (!isValidPin(nextPin) || (!isStrictKyrgyzPin(nextPin) && nextPin !== normalizePin(session.pin)))) {
+          msgEl.innerHTML = '<div class="notice bad">' + esc(strictPinMessage()) + '</div>';
           return;
         }
         session.accountKey = accountKey;
@@ -2866,6 +3082,62 @@
     }
 
     renderAll();
+
+    (function autoEnterRememberedCourse() {
+      var current = getSession();
+      if (current) {
+        // Migrate an existing browser session to persistent storage.
+        if (current.email !== 'demo@chyi-institut.local') setSession(current);
+        return;
+      }
+      var remembered = readJSON(localStorage, 'chyi_pin_auth_v1', null);
+      try { if (localStorage.getItem('chyi_pin_logged_out_v1') === '1') return; } catch(e) { return; }
+      if (!remembered || !remembered.active || !remembered.name || !isStrictKyrgyzPin(remembered.pin)) return;
+      var pin = normalizePin(remembered.pin);
+
+      function enter(key, rec) {
+        try { if (localStorage.getItem('chyi_pin_logged_out_v1') === '1') return; } catch(e) { return; }
+        if (getSession()) return;
+        cloudCheckRemoved(rec, function (removed) {
+          try { if (localStorage.getItem('chyi_pin_logged_out_v1') === '1') return; } catch(e) { return; }
+          if (getSession()) return;
+          if (removed) {
+            state.pendingAuthNotice = UI[lang].cloudRemoved;
+            renderAuthGate();
+            return;
+          }
+          setSession({
+            accountKey:key, name:rec.name, pin:normalizePin(rec.pin),
+            district:rec.district || DISTRICTS[0].id, school:rec.school || '',
+            subject:rec.subject || course.id, email:rec.email || ''
+          });
+          renderAll();
+        });
+      }
+      var users = getUsers();
+      var found = findUserEntry(users,pin);
+      if (found) { enter(found.key,found.user); return; }
+      cloudLogin(pin,pin,function (res) {
+        if (res && res.accountKey) { enter(res.accountKey,res.rec); return; }
+        if (res && res.error === 'locked') return;
+        linkedPinCloudLogin(pin,function (linked) {
+          if (linked && linked.accountKey) { enter(linked.accountKey,linked.rec); return; }
+          if (linked && linked.error === 'locked') return;
+          var latest = readJSON(localStorage,'chyi_pin_auth_v1',null);
+          if (!latest || !latest.active || latest.pin !== pin || getSession()) return;
+          var all = getUsers();
+          var rec = {
+            name:remembered.name, pin:pin, district:remembered.district || DISTRICTS[0].id,
+            school:remembered.school || '', subject:remembered.subject || course.id,
+            email:remembered.email || '', pass:pin
+          };
+          all[pin] = rec;
+          saveUsers(all);
+          cloudEnsureAccount(pin,rec,pin);
+          enter(pin,rec);
+        });
+      });
+    })();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

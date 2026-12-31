@@ -287,6 +287,24 @@
     return String(value || '').replace(/[\s-]+/g, '').trim();
   }
 
+function isStrictKyrgyzPin(value) {
+  var p = String(value == null ? '' : value).replace(/[\s-]+/g, '');
+  if (!/^[12][0-9]{13}$/.test(p)) return false;
+  var day = Number(p.slice(1, 3)), month = Number(p.slice(3, 5)), year = Number(p.slice(5, 9));
+  if (year < 1940 || year > new Date().getFullYear() - 16 || month < 1 || month > 12 || day < 1) return false;
+  var leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  var days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > days || p.slice(9) === '00000') return false;
+  var asc = true, desc = true, same = true;
+  for (var i = 1; i < p.length; i++) {
+    var a = Number(p.charAt(i - 1)), b = Number(p.charAt(i));
+    if (b !== (a + 1) % 10) asc = false;
+    if (b !== (a + 9) % 10) desc = false;
+    if (b !== a) same = false;
+  }
+  return !(asc || desc || same);
+}
+
   function isValidPin(value) {
     return /^\d{14}$/.test(normalizePin(value));
   }
@@ -763,6 +781,7 @@
     CSV_HEADERS,
     normalizePin,
     isValidPin,
+    isStrictPin: isStrictKyrgyzPin,
     maskPin,
     verifyPinRemote,
     withLang,
