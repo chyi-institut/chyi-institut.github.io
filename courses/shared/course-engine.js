@@ -605,6 +605,102 @@ function isStrictKyrgyzPin(value) {
       }
       return current || remembered;
     }
+    /* Админ мугалимди бир жолу бекитет. Бекитиле элек болсо, бир гана «күтүңүз» абалы көрсөтүлөт. */
+    var approvalMemo = {};
+    var APPROVAL_COURSES = ['kyrgyz-tili', 'angliis-tili', 'orus-tili', 'taryh', 'adam-jana-koom', 'dinderdin-onuguu-taryhy',
+      'matematika', 'informatika', 'fizika', 'himiya', 'biologiya', 'geografiya', 'dene-tarbiya', 'surot-iskusstvo-tehnologiya',
+      'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
+    function approvalText() {
+      return lang === 'ru'
+        ? 'Дождитесь разрешения администрации. Разрешение выдаётся один раз, после этого откроются все курсы.'
+        : 'Администрация уруксат бергенче күтүңүз. Уруксат бир жолу берилет, андан кийин бардык курстар ачылат.';
+    }
+    function accessOnCourse(slug, email) {
+      var url = new URL(cloudBaseUrl());
+      url.searchParams.set('course', slug);
+      url.searchParams.set('action', 'access');
+      url.searchParams.set('email', email);
+      return global.fetch(url.href, { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); })
+        .then(function (d) { return d && d.ok === true ? String(d.access || '') : ''; }).catch(function () { return ''; });
+    }
+    /** 'approved' | 'pending' | 'removed' | 'unknown' */
+    function sharedApproval(rec) {
+      if (!cloudEnabled()) return Promise.resolve('approved');
+      var pin = normalizePin(rec && rec.pin);
+      return cloudIdentity(rec || {}).then(function (ident) {
+        var ids = [];
+        if (ident) ids.push(ident);
+        var memoKey = (pin || ident || '');
+        if (approvalMemo[memoKey] && Date.now() - approvalMemo[memoKey].at < 20000) return approvalMemo[memoKey].status;
+        var aliasP = isStrictKyrgyzPin(pin) ? sha256Hex('chyi-pin:' + pin).then(function (h) { return 'p' + h.slice(0, 24) + CLOUD_PIN_DOMAIN; }) : Promise.resolve('');
+        return aliasP.then(function (alias) {
+          if (alias && ids.indexOf(alias) === -1) ids.push(alias);
+          if (isStrictKyrgyzPin(pin) && ids.indexOf(pin) === -1) ids.push(pin);
+          var look = isStrictKyrgyzPin(pin) ? cloudCallCourse(CLOUD_SLUG, { action: 'pinlookup', pin: pin }).then(function (r) {
+            return r && r.ok === true ? r : null;
+          }).catch(function () { return null; }) : Promise.resolve(null);
+          return look.then(function (lk) {
+            if (lk && lk.approval === 'approved') return 'approved';
+            var jobs = [];
+            APPROVAL_COURSES.forEach(function (slug) { ids.forEach(function (id) { jobs.push(accessOnCourse(slug, id).then(function (a) { return { slug: slug, a: a }; })); }); });
+            return Promise.all(jobs).then(function (list) {
+              var approved = false, pending = false, hereRemoved = false, known = false;
+              list.forEach(function (x) {
+                if (!x.a) return;
+                if (x.a !== 'unknown') known = true;
+                if (x.a === 'approved') approved = true;
+                if (x.a === 'pending') pending = true;
+                if (x.a === 'removed' && x.slug === CLOUD_SLUG) hereRemoved = true;
+              });
+              if (approved) return 'approved';
+              if (hereRemoved) return 'removed';
+              if (pending) return 'pending';
+              if (lk && lk.approval === 'pending') return 'pending';
+              // Эч бир курста жазуу жок (жаңы каттоо серверге жете элек) же байланыш жок: мурункудай киргизебиз.
+              return known ? 'pending' : 'unknown';
+            });
+          }).then(function (status) {
+            approvalMemo[memoKey] = { status: status, at: Date.now() };
+            try {
+              if (pin && (status === 'approved' || status === 'pending')) {
+                var cache = readJSON(localStorage, 'chyi_pin_approval_v1', {}) || {};
+                cache[pin] = { status: status, at: Date.now() };
+                localStorage.setItem('chyi_pin_approval_v1', JSON.stringify(cache));
+              }
+            } catch (e) {}
+            return status;
+          });
+        });
+      }).catch(function () { return 'unknown'; });
+    }
+
+    var baseSetSession = setSession;
+    var approvalPendingUser = null;
+    setSession = function (user) {
+      if (!user || user.__approvalOk || user.email === 'demo@chyi-institut.local' || !cloudEnabled()) return baseSetSession(user);
+      var pin = normalizePin(user.pin);
+      if (!isStrictKyrgyzPin(pin) && !user.email) return baseSetSession(user);
+      approvalPendingUser = user;
+      sharedApproval(user).then(function (status) {
+        if (approvalPendingUser !== user) return;
+        approvalPendingUser = null;
+        if (status === 'pending' || status === 'removed') {
+          state.pendingAuthNotice = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+          state.authTab = 'login';
+          renderAll();
+          var text = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+          var msgs = document.querySelectorAll('#authMsg');
+          var shown = false;
+          msgs.forEach(function (m) { if (m.offsetParent !== null) { m.innerHTML = '<div class="notice">' + esc(text) + '</div>'; shown = true; } });
+          if (!shown && msgs.length) msgs[msgs.length - 1].innerHTML = '<div class="notice">' + esc(text) + '</div>';
+          return;
+        }
+        var copy = Object.assign({}, user, { __approvalOk: true });
+        baseSetSession(copy);
+        renderAll();
+      });
+    };
+
     function setSession(user) {
       if (!user) {
         sessionStorage.removeItem(KEYS.session);
@@ -1054,6 +1150,105 @@ function isStrictKyrgyzPin(value) {
         }
         setTimeout(function () { attempt(0); }, 1000);
       });
+    }
+
+    /* Башка курста (анын ичинде 16 предметтик курс сайтында) ушул ПИН менен катталган
+       профильди издейт: pinlookup (Apps Script кайра жарыялангандан кийин), pinlogin, анан
+       ар бир курстун alias + ПИН текшерүүсү (эки сайттын хеш ыкмасы тең сыналат). */
+    var ALL_CLOUD_COURSES = ['kyrgyz-tili', 'angliis-tili', 'orus-tili', 'taryh', 'adam-jana-koom', 'dinderdin-onuguu-taryhy',
+      'matematika', 'informatika', 'fizika', 'himiya', 'biologiya', 'geografiya', 'dene-tarbiya', 'surot-iskusstvo-tehnologiya',
+      'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
+    function cloudCallCourse(slug, payload) {
+      var url = new URL(cloudBaseUrl());
+      url.searchParams.set('course', slug);
+      return global.fetch(url.href, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload), redirect: 'follow', cache: 'no-store'
+      }).then(function (resp) { return resp.json(); });
+    }
+    function plainPassHash(pass, salt) {
+      var enc = new TextEncoder();
+      return global.crypto.subtle.importKey('raw', enc.encode(String(pass || '')), 'PBKDF2', false, ['deriveBits'])
+        .then(function (key) {
+          return global.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 120000, hash: 'SHA-256' }, key, 256);
+        }).then(toHex);
+    }
+    function profileOf(p) {
+      if (!p) return null;
+      var name = String(p.name || '').trim();
+      return name ? { name: name, school: String(p.school || '').trim() } : null;
+    }
+    function lookupPinElsewhere(pin) {
+      if (!cloudEnabled() || !isStrictKyrgyzPin(pin)) return Promise.resolve(null);
+      var here = CLOUD_SLUG;
+      return cloudCallCourse(here, { action: 'pinlookup', pin: pin }).then(function (r) {
+        return r && r.ok === true && r.result === 'ok' ? profileOf(r.profile) : null;
+      }).catch(function () { return null; }).then(function (found) {
+        if (found) return found;
+        return cloudCallCourse(here, { action: 'pinlogin', pin: pin }).then(function (r) {
+          return r && r.ok === true && r.result === 'ok' ? profileOf(r.profile) : null;
+        }).catch(function () { return null; });
+      }).then(function (found) {
+        if (found) return found;
+        return sha256Hex('chyi-pin:' + pin).then(function (h) {
+          var alias = 'p' + h.slice(0, 24) + CLOUD_PIN_DOMAIN;
+          var others = ALL_CLOUD_COURSES.filter(function (c) { return c !== here; });
+          function probe(slug) {
+            return cloudCallCourse(slug, { action: 'salt', identifier: alias }).then(function (s) {
+              if (!s || !s.found || !s.salt) return null;
+              return Promise.all([cloudPassHash(pin, s.salt), plainPassHash(pin, s.salt)]).then(function (hashes) {
+                function attempt(i) {
+                  if (i >= hashes.length) return null;
+                  return cloudCallCourse(slug, { action: 'login', email: s.email || alias, hash: hashes[i] }).then(function (lg) {
+                    if (lg && lg.ok === true && lg.result === 'ok') return profileOf(lg.profile);
+                    if (lg && lg.result === 'locked') return null;
+                    return attempt(i + 1);
+                  });
+                }
+                return attempt(0);
+              });
+            }).catch(function () { return null; });
+          }
+          function nextBatch(i) {
+            if (i >= others.length) return null;
+            return Promise.all(others.slice(i, i + 5).map(probe)).then(function (res) {
+              for (var k = 0; k < res.length; k++) if (res[k]) return res[k];
+              return nextBatch(i + 5);
+            });
+          }
+          return nextBatch(0);
+        });
+      }).catch(function () { return null; });
+    }
+
+    /** Башка курстагы профиль менен бул курска жазат жана киргизет. */
+    function enrollFromOtherCourse(pin, prof, msgEl, note) {
+      var users = getUsers();
+      var existing = findUserEntry(users, pin);
+      var key = existing ? existing.key : pin;
+      var rec = Object.assign({}, existing ? existing.user : {}, {
+        name: prof.name || (existing && existing.user.name) || '',
+        pin: pin,
+        district: (existing && existing.user.district) || DISTRICTS[0].id,
+        school: prof.school || (existing && existing.user.school) || '',
+        subject: course.id,
+        email: (existing && existing.user.email) || '',
+        pass: pin
+      });
+      users[key] = rec;
+      saveUsers(users);
+      writePortalProfile(rec);
+      cloudEnsureAccount(key, rec, pin);
+      if (msgEl && note) msgEl.innerHTML = '<div class="notice">' + esc(note) + '</div>';
+      setSession({
+        accountKey: key, name: rec.name, pin: normalizePin(rec.pin),
+        district: rec.district || DISTRICTS[0].id, school: rec.school || '',
+        subject: rec.subject || course.id, email: rec.email || ''
+      });
+      renderAll();
+    }
+    function alreadyNote() {
+      return lang === 'ru' ? 'Вы уже зарегистрированы — курс открыт.' : 'Сиз мурун катталгансыз — курс ачылды.';
     }
 
     function linkedPinCloudLogin(pin, cb) {
@@ -1603,8 +1798,18 @@ function isStrictKyrgyzPin(value) {
             if (regPinEl) regPinEl.focus();
             return;
           }
-          if (findUserEntry(getUsers(), pin)) {
-            msgEl.innerHTML = '<div class="notice bad">' + esc(lang === 'ru' ? 'С этим ПИН-кодом вы уже зарегистрированы. Войдите по ПИН-коду.' : 'Бул ПИН-код менен мурун катталгансыз. ПИН-код менен кириңиз.') + '</div>';
+          var dupEntry = findUserEntry(getUsers(), pin);
+          if (dupEntry) {
+            // Мурун катталган: ката көрсөтпөй, киргизип, курсту ачабыз.
+            cloudCheckRemoved(dupEntry.user, function (removed) {
+              if (removed) {
+                msgEl.innerHTML = '<div class="notice bad">' + esc(u.cloudRemoved) + '</div>';
+                return;
+              }
+              writePortalProfile(dupEntry.user);
+              msgEl.innerHTML = '<div class="notice">' + esc(alreadyNote()) + '</div>';
+              completeAuthSession(dupEntry.key, dupEntry.user);
+            });
             return;
           }
           if (pass !== conf) {
@@ -1670,6 +1875,32 @@ function isStrictKyrgyzPin(value) {
             (localPin && isStrictKyrgyzPin(localPin) && pass && normalizePin(pass) === localPin)
           ));
           var cloudPassword = pass || pinId;
+          if (!found && pinId && !logForm.dataset.skipLookup && cloudEnabled()) {
+            msgEl.innerHTML = '<div class="notice">' + esc(u.cloudChecking) + '</div>';
+            lookupPinElsewhere(pinId).then(function (prof) {
+              if (prof) { enrollFromOtherCourse(pinId, prof, msgEl, alreadyNote()); return; }
+              return sharedApproval({ pin: pinId }).then(function (status) {
+                if (status === 'pending' || status === 'removed') {
+                  var text = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+                  state.pendingAuthNotice = text;
+                  var msgs = document.querySelectorAll('#authMsg');
+                  var shown = false;
+                  msgs.forEach(function (m) { if (m.offsetParent !== null) { m.innerHTML = '<div class="notice">' + esc(text) + '</div>'; shown = true; } });
+                  if (!shown && msgs.length) msgs[msgs.length - 1].innerHTML = '<div class="notice">' + esc(text) + '</div>';
+                  return;
+                }
+                continueLookup();
+              });
+            }).then(function () {}, function () { continueLookup(); });
+            return;
+          }
+          function continueLookup() {
+              msgEl.innerHTML = '';
+              logForm.dataset.skipLookup = '1';
+              // skipLookup өчүрүлбөйт: кийинки кадам кайра жиберсе, издөө кайталанбайт.
+              if (logForm.requestSubmit) logForm.requestSubmit();
+              else logForm.dispatchEvent(new Event('submit', { cancelable: true }));
+          }
           // Бул түзмөктө аккаунт жок (же сыр сөз башка түзмөктө алмашкан) — булуттан текшеребиз.
           if (!pinAccepted && (!found || (found.user.pass && found.user.pass !== pass)) && cloudPassword && cloudEnabled() && !logForm.dataset.cloudTried) {
             msgEl.innerHTML = '<div class="notice">' + esc(u.cloudChecking) + '</div>';
