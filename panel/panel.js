@@ -34,6 +34,13 @@
       apiUrlLabel: 'Web App URL',
       apiUrlHint: 'Бир жолу жазылат жана ушул браузерде сакталат.',
       loginBtn: 'Кирүү',
+      checkServerBtn: 'Туташууну текшерүү',
+      firstSetupTitle: 'Биринчи жолу орнотуу',
+      firstSetupDesc: 'Администратордун логинин жана сыр сөзүн түзүңүз. Бул орнотуу бир гана жолу жасалат.',
+      newPassLabel: 'Жаңы сыр сөз (кеминде 8 белги)',
+      confirmPassLabel: 'Жаңы сыр сөздү кайталаңыз',
+      firstSetupBtn: 'Сактоо жана кирүү',
+      changePassBtn: '🔑 Сыр сөздү өзгөртүү',
       openSite: 'Сайтты ачуу ↗',
       panelLabel: 'Админ панель',
       navDashboard: 'Башкы такта',
@@ -82,6 +89,13 @@
       apiUrlLabel: 'Web App URL',
       apiUrlHint: 'Вводится один раз и сохраняется в этом браузере.',
       loginBtn: 'Войти',
+      checkServerBtn: 'Проверить подключение',
+      firstSetupTitle: 'Первоначальная настройка',
+      firstSetupDesc: 'Создайте логин и пароль администратора. Эта настройка выполняется только один раз.',
+      newPassLabel: 'Новый пароль (минимум 8 символов)',
+      confirmPassLabel: 'Повторите новый пароль',
+      firstSetupBtn: 'Сохранить и войти',
+      changePassBtn: '🔑 Изменить пароль',
       openSite: 'Открыть сайт ↗',
       panelLabel: 'Админ-панель',
       navDashboard: 'Обзор',
@@ -187,7 +201,11 @@
           logout(true);
           throw new Error(data.error || 'Unauthorized');
         }
-        if (!data || !data.ok) throw new Error((data && data.error) || 'Сервер катасы');
+        if (!data || !data.ok) {
+          var apiErr = new Error((data && data.error) || 'Сервер катасы');
+          apiErr.code = (data && data.code) || '';
+          throw apiErr;
+        }
         return data;
       });
   }
@@ -804,7 +822,7 @@
       '<hr style="border:0;border-top:1px solid var(--border);margin:4px 0">' +
       '<p class="hint" style="margin:0">Сыр сөздү өзгөртүү (милдеттүү эмес):</p>' +
       '<label class="field"><span>Учурдагы сыр сөз</span><input name="cur_pass" type="password"></label>' +
-      '<label class="field"><span>Жаңы сыр сөз (кеминде 6 белги)</span><input name="new_pass" type="password"></label>',
+      '<label class="field"><span>Жаңы сыр сөз (кеминде 8 белги)</span><input name="new_pass" type="password" minlength="8"></label>',
       function (fd) {
         var newUrl = fd.get('api_url').trim();
         if (newUrl) {
@@ -813,6 +831,12 @@
         }
         var cur = fd.get('cur_pass');
         var np = fd.get('new_pass');
+        if ((cur || np) && (!cur || !np)) {
+          throw new Error('Учурдагы жана жаңы сыр сөздү тең жазыңыз.');
+        }
+        if (np && np.length < 8) {
+          throw new Error('Жаңы сыр сөз кеминде 8 белгиден турушу керек.');
+        }
         if (cur && np) {
           return apiCall('admin_change_password', { currentPassword: cur, newPassword: np }).then(function () {
             toast('Сыр сөз жаңыртылды ✓');
@@ -821,6 +845,154 @@
         toast('Жөндөөлөр сакталды ✓');
       }
     );
+  };
+
+  $('change-pass-btn').onclick = function () {
+    var ru = state.lang === 'ru';
+    openModal(ru ? 'Изменить пароль' : 'Сыр сөздү өзгөртүү',
+      '<label class="field"><span>' + (ru ? 'Текущий пароль' : 'Учурдагы сыр сөз') + '</span><input name="cur_pass" type="password" autocomplete="current-password" required></label>' +
+      '<label class="field"><span>' + esc(tr('newPassLabel')) + '</span><input name="new_pass" type="password" autocomplete="new-password" minlength="8" required></label>' +
+      '<label class="field"><span>' + esc(tr('confirmPassLabel')) + '</span><input name="confirm_pass" type="password" autocomplete="new-password" minlength="8" required></label>',
+      function (fd) {
+        var cur = String(fd.get('cur_pass') || '');
+        var np = String(fd.get('new_pass') || '');
+        if (!cur) throw new Error(ru ? 'Введите текущий пароль.' : 'Учурдагы сыр сөздү жазыңыз.');
+        if (!np.trim() || np.length < 8) throw new Error(ru ? 'Новый пароль должен содержать минимум 8 символов.' : 'Жаңы сыр сөз кеминде 8 белгиден турушу керек.');
+        if (np !== String(fd.get('confirm_pass') || '')) throw new Error(ru ? 'Пароли не совпадают.' : 'Сыр сөздөр бири-бирине дал келбейт.');
+        return apiCall('admin_change_password', { currentPassword: cur, newPassword: np }).then(function () {
+          toast(ru ? 'Пароль изменён ✓' : 'Сыр сөз жаңыртылды ✓');
+        });
+      }
+    );
+  };
+
+
+  /* ==================== FIRST-TIME SETUP ==================== */
+  var setupCheckId = 0;
+  var setupSubmitting = false;
+  var setupTimer = null;
+
+  function L(ky, ru) { return state.lang === 'ru' ? ru : ky; }
+
+  function setServerStatus(msg) {
+    var el = $('server-check-status');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+
+  function showFirstSetup(show) {
+    $('first-setup-form').hidden = !show;
+    $('login-form').hidden = !!show;
+    var desc = document.querySelector('.login-desc');
+    if (desc) desc.hidden = !!show;
+  }
+
+  function checkFirstSetup(explicit) {
+    var input = $('login-api-url').value.trim();
+    var url = input || state.apiUrl || getSavedApiUrl();
+    if ((!url && !window.__CHYI_PANEL_MOCK__) || setupSubmitting) return Promise.resolve();
+    if (input) {
+      if (!/^https?:\/\/.+/.test(input)) {
+        if (explicit) setServerStatus(L('Apps Script Web App URL дарегин туура жазыңыз.', 'Введите правильный адрес Apps Script Web App URL.'));
+        return Promise.resolve();
+      }
+      state.apiUrl = input;
+      try { localStorage.setItem(API_KEY, input); } catch (e) {}
+    }
+    var id = ++setupCheckId;
+    setServerStatus(L('Сервер текшерилүүдө…', 'Проверка сервера…'));
+    return apiCall('admin_setup_status').then(function (res) {
+      if (id !== setupCheckId) return;
+      setServerStatus('');
+      showFirstSetup(!!(res && res.ok && res.setupRequired));
+    }).catch(function (err) {
+      if (id !== setupCheckId) return;
+      if (explicit) setServerStatus(err.message || L('Серверге туташуу мүмкүн болгон жок.', 'Не удалось подключиться к серверу.'));
+      else setServerStatus('');
+    });
+  }
+
+  $('check-server-btn').onclick = function () { checkFirstSetup(true); };
+  $('login-api-url').addEventListener('input', function () {
+    clearTimeout(setupTimer);
+    setupTimer = setTimeout(function () { checkFirstSetup(false); }, 500);
+  });
+  $('login-api-url').addEventListener('change', function () {
+    clearTimeout(setupTimer);
+    checkFirstSetup(false);
+  });
+  $('login-api-url').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(setupTimer);
+      checkFirstSetup(true);
+    }
+  });
+
+  $('first-setup-form').onsubmit = function (e) {
+    e.preventDefault();
+    if (setupSubmitting) return;
+    var errEl = $('first-setup-error');
+    errEl.hidden = true;
+    var login = $('first-setup-user').value.trim();
+    var pass = $('first-setup-pass').value;
+    var confirm = $('first-setup-confirm').value;
+    var problem = '';
+    if (!login) problem = L('Логинди жазыңыз.', 'Введите логин.');
+    else if (!pass.trim() || pass.length < 8) problem = L('Сыр сөз кеминде 8 белгиден турушу керек.', 'Пароль должен содержать минимум 8 символов.');
+    else if (pass !== confirm) problem = L('Сыр сөздөр бири-бирине дал келбейт.', 'Пароли не совпадают.');
+    if (problem) {
+      errEl.textContent = problem;
+      errEl.hidden = false;
+      return;
+    }
+    var currentUrl = $('login-api-url').value.trim();
+    if (currentUrl && currentUrl !== state.apiUrl) {
+      errEl.textContent = L('Сервер дареги өзгөрдү. Алгач «Туташууну текшерүү» баскычын басыңыз.', 'Адрес сервера изменён. Сначала нажмите «Проверить подключение».');
+      errEl.hidden = false;
+      return;
+    }
+    setupSubmitting = true;
+    ++setupCheckId;
+    var btn = $('first-setup-submit');
+    btn.disabled = true;
+    var created = false;
+    apiCall('setup_admin', { login: login, password: pass, confirmPassword: confirm })
+      .then(function () {
+        created = true;
+        $('first-setup-pass').value = '';
+        $('first-setup-confirm').value = '';
+        $('login-user').value = login.toLowerCase();
+        showFirstSetup(false);
+        return apiCall('admin_login', { login: login, password: pass });
+      })
+      .then(function (res) {
+        state.token = res.token;
+        state.login = res.login || login;
+        try { sessionStorage.setItem(TOKEN_KEY, state.token); } catch (e) {}
+        setupSubmitting = false;
+        showApp();
+      })
+      .catch(function (err) {
+        setupSubmitting = false;
+        var msg = err.message || L('Орнотуу ишке ашкан жок.', 'Не удалось выполнить настройку.');
+        if (created) {
+          $('login-error').textContent = L('Админ сакталды. Логин жана сыр сөз менен кириңиз.', 'Администратор сохранён. Войдите с логином и паролем.');
+          $('login-error').hidden = false;
+        } else {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+          if (err.code === 'ALREADY_SETUP') {
+            showFirstSetup(false);
+            $('login-error').textContent = msg;
+            $('login-error').hidden = false;
+          }
+        }
+      })
+      .finally(function () {
+        setupSubmitting = false;
+        btn.disabled = false;
+      });
   };
 
   /* ==================== AUTH & INIT ==================== */
@@ -836,6 +1008,7 @@
     try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
     $('app-view').hidden = true;
     $('login-view').hidden = false;
+    checkFirstSetup(false);
   }
 
   $('toggle-pass').onclick = function () {
@@ -866,6 +1039,7 @@
     }).catch(function (err) {
       errEl.textContent = err.message || 'Кирүү ишке ашкан жок.';
       errEl.hidden = false;
+      checkFirstSetup(false);
     }).finally(function () {
       btn.disabled = false;
     });
@@ -891,6 +1065,8 @@
   }
   try { state.token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
   applyLang();
+
+  if (!state.token && !window.__CHYI_PANEL_AUTOLOGIN__) checkFirstSetup(false);
 
   if (state.token || (window.__CHYI_PANEL_MOCK__ && window.__CHYI_PANEL_AUTOLOGIN__)) {
     if (!state.token) state.token = 'mock-token';

@@ -5,16 +5,35 @@
  * 1. Google Drive'дагы «Сайт мазмуну — ЧОББИ» таблицасын ачыңыз.
  * 2. Жогорку менюдан: Кеңейтүүлөр (Расширения) → Apps Script.
  * 3. Бардык эски кодду өчүрүп, ушул файлдын кодун толугу менен чаптап, сактаңыз (Ctrl+S).
- * 4. Жөндөөлөр (Настройки проекта, шестерёнка белгиси) → Свойства скрипта → Добавить свойство:
- *      ADMIN_LOGIN    = admin   (же өзүңүз каалаган логин)
- *      ADMIN_PASSWORD = (өзүңүздүн бекем сыр сөзүңүз)
- *    Сактаңыз.
+ * 4. Редактордо «setup» функциясын тандап, «Выполнить» (Run) басыңыз жана Google уруксатын бериңиз.
+ *    Сыр сөз кийин Админ панелдеги «Биринчи жолу орнотуу» терезесинде орнотулат.
  * 5. Оң жогорку бурчта: Начать развёртывание (Deploy) → Новое развёртывание → Веб-приложение:
  *      - Запуск от имени: Мен (Me)
  *      - У кого есть доступ: Все (Anyone)
  *    → Развернуть → Уруксат берүү → чыккан Web App URL дарегин көчүрүп алыңыз.
- * 6. Ал шилтемени Админ панелдеги «Туташтыруу» бөлүмүнө чаптаңыз.
+  * 6. Ал шилтемени Админ панелдеги «Туташтыруу» бөлүмүнө чаптаңыз.
+ * 7. Панелди биринчи ачканда дароо өзүңүздүн логиниңизди жана сыр сөзүңүздү орнотуңуз.
  */
+
+// Редактордо биринчи жолу иштетүү үчүн: Google уруксат терезесин чыгарат.
+// Таблицаларга жазбайт жана орнотулган админ маалыматын өзгөртпөйт.
+function setup() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var content = SpreadsheetApp.openById(CONTENT_SHEET_ID);
+    var index = SpreadsheetApp.openById(COURSE_INDEX_SHEET_ID);
+    var cache = CacheService.getScriptCache();
+    cache.put('adm_setup_check', '1', 10);
+    cache.remove('adm_setup_check');
+    var status = setupStatus_();
+    Logger.log('Даяр: ' + content.getName() + '; ' + index.getName());
+    Logger.log(status.setupRequired ? 'Админ панелде биринчи жолу орнотуу керек.' : 'Админ мурунтан орнотулган.');
+    return status;
+  } finally {
+    lock.releaseLock();
+  }
+}
 
 var CONTENT_SHEET_ID = '1sRhraYnTlHTsE4sICVN6W9SQK_a5vVZElanbqJOUIrA';
 var COURSE_INDEX_SHEET_ID = '1P6a-3I0ZwQ-_YUjvSL2HT85pn_ZnNY3o3XUvdtBynRo';
@@ -81,6 +100,10 @@ function doPost(e) {
   try {
     if (action === 'public_site_content') {
       result = getPublicSiteContent_();
+    } else if (action === 'admin_setup_status') {
+      result = setupStatus_();
+    } else if (action === 'setup_admin') {
+      result = setupAdmin_(body);
     } else if (action === 'admin_login') {
       result = adminLogin_(body.login, body.password);
     } else if (action === 'admin_logout') {
@@ -147,21 +170,86 @@ function timingSafeEq_(a, b) {
   return diff === 0;
 }
 
+function hasAdminPassword_(props) {
+  return !!(props.getProperty('ADMIN_PASSWORD_HASH') || props.getProperty('ADMIN_PASSWORD'));
+}
+
+function setupStatus_() {
+  return { ok: true, setupRequired: !hasAdminPassword_(PropertiesService.getScriptProperties()) };
+}
+
+function withAuthLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function storePassword_(props, password, login) {
+  var salt = Utilities.getUuid() + Utilities.getUuid();
+  var values = {
+    ADMIN_PASSWORD_SALT: salt,
+    ADMIN_PASSWORD_HASH: sha256Hex_(salt + ':' + String(password))
+  };
+  if (login) values.ADMIN_LOGIN = login;
+  props.setProperties(values, false);
+  if (props.getProperty('ADMIN_PASSWORD')) props.deleteProperty('ADMIN_PASSWORD');
+}
+
+function setupAdmin_(body) {
+  return withAuthLock_(function () {
+    var props = PropertiesService.getScriptProperties();
+    if (hasAdminPassword_(props)) {
+      var e = new Error('Админ мурунтан орнотулган. Логин жана сыр сөз менен кириңиз.');
+      e.code = 'ALREADY_SETUP';
+      throw e;
+    }
+    var login = String(body.login || '').trim().toLowerCase();
+    var password = typeof body.password === 'string' ? body.password : '';
+    if (!login || login.length > 100) {
+      return { ok: false, error: 'Логинди жазыңыз (100 белгиге чейин).' };
+    }
+    if (!password.trim() || password.length < 8) {
+      return { ok: false, error: 'Сыр сөз кеминде 8 белгиден турушу керек.' };
+    }
+    if (body.confirmPassword !== password) {
+      return { ok: false, error: 'Сыр сөздөр бири-бирине дал келбейт.' };
+    }
+    storePassword_(props, password, login);
+    return { ok: true, login: login };
+  });
+}
+
 function verifyPassword_(inputPassword) {
   var props = PropertiesService.getScriptProperties();
   var storedHash = props.getProperty('ADMIN_PASSWORD_HASH');
   var storedPlain = props.getProperty('ADMIN_PASSWORD');
+  var salt = props.getProperty('ADMIN_PASSWORD_SALT');
   if (!storedHash && !storedPlain) {
-    throw new Error('ADMIN_PASSWORD орнотула элек. Apps Script → Настройки проекта → Свойства скрипта бөлүмүнө ADMIN_PASSWORD кошуңуз.');
+    throw new Error('Админ али орнотула элек. Баракты жаңыртып, «Биринчи жолу орнотуу» аркылуу орнотуңуз.');
   }
-  var inputHash = sha256Hex_(inputPassword);
   if (storedHash) {
+    var inputHash = salt ? sha256Hex_(salt + ':' + String(inputPassword || '')) : sha256Hex_(inputPassword);
     return timingSafeEq_(inputHash, storedHash.toLowerCase());
   }
   if (timingSafeEq_(String(inputPassword || ''), String(storedPlain))) {
-    props.setProperty('ADMIN_PASSWORD_HASH', inputHash);
-    props.deleteProperty('ADMIN_PASSWORD');
-    return true;
+    return withAuthLock_(function () {
+      var p = PropertiesService.getScriptProperties();
+      var plain = p.getProperty('ADMIN_PASSWORD');
+      if (p.getProperty('ADMIN_PASSWORD_HASH')) {
+        var s = p.getProperty('ADMIN_PASSWORD_SALT');
+        var h = s ? sha256Hex_(s + ':' + String(inputPassword || '')) : sha256Hex_(inputPassword);
+        return timingSafeEq_(h, p.getProperty('ADMIN_PASSWORD_HASH').toLowerCase());
+      }
+      if (plain && timingSafeEq_(String(inputPassword || ''), String(plain))) {
+        storePassword_(p, String(inputPassword));
+        return true;
+      }
+      return false;
+    });
   }
   return false;
 }
@@ -204,16 +292,28 @@ function requireSession_(token) {
 }
 
 function adminChangePassword_(login, currentPassword, newPassword) {
-  if (!verifyPassword_(currentPassword)) {
-    return { ok: false, error: 'Учурдагы сыр сөз туура эмес.' };
-  }
-  if (!newPassword || String(newPassword).length < 6) {
-    return { ok: false, error: 'Жаңы сыр сөз кеминде 6 белгиден турушу керек.' };
-  }
-  var props = PropertiesService.getScriptProperties();
-  props.setProperty('ADMIN_PASSWORD_HASH', sha256Hex_(newPassword));
-  props.deleteProperty('ADMIN_PASSWORD');
-  return { ok: true, message: 'Сыр сөз жаңыртылды.' };
+  return withAuthLock_(function () {
+    var props = PropertiesService.getScriptProperties();
+    var storedHash = props.getProperty('ADMIN_PASSWORD_HASH');
+    var salt = props.getProperty('ADMIN_PASSWORD_SALT');
+    var current = String(currentPassword || '');
+    var valid = false;
+    if (storedHash) {
+      var h = salt ? sha256Hex_(salt + ':' + current) : sha256Hex_(current);
+      valid = !!current && timingSafeEq_(h, storedHash.toLowerCase());
+    } else {
+      var plain = props.getProperty('ADMIN_PASSWORD');
+      valid = !!current && !!plain && timingSafeEq_(current, plain);
+    }
+    if (!valid) {
+      return { ok: false, error: 'Учурдагы сыр сөз туура эмес.' };
+    }
+    if (typeof newPassword !== 'string' || !newPassword.trim() || newPassword.length < 8) {
+      return { ok: false, error: 'Жаңы сыр сөз кеминде 8 белгиден турушу керек.' };
+    }
+    storePassword_(props, newPassword);
+    return { ok: true, message: 'Сыр сөз жаңыртылды.' };
+  });
 }
 
 function getContentSpreadsheet_() {
