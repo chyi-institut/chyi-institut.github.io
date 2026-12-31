@@ -40,7 +40,7 @@
       loginHeading: 'Платформага кирүү',
       loginIntro: 'АИС «Мугалим» ПИН номериңиз (14 цифра) же Email аркылуу кириңиз. Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
       regHeading: 'Жаңы аккаунт ачуу',
-      regIntro: 'Маалыматыңыз «Менин курстарым» (cabinet.html) барагы менен бирдиктүү ушул браузерде сакталат.',
+      regIntro: 'Маалыматыңыз бардык онлайн курстар үчүн ушул браузерде сакталат.',
       fullName: 'Аты-жөнүңүз',
       pinLabel: 'ПИН / ИЖН (АИС «Мугалим», 14 цифра)',
       pinHint: 'Расмий mugalim.edu.gov.kg сыр сөзү суралбайт.',
@@ -58,7 +58,7 @@
       registerBtn: 'Каттоону жиберүү →',
       demoLink: 'Демо-көрүү (катталбай ачуу)',
       forgotLink: 'Логинди же сыр сөздү унуттуңузбу?',
-      localNotice: 'Профиль cabinet.html менен бирдиктүү ушул браузерде (localStorage) сакталат.',
+      localNotice: 'Профиль ушул браузерде (localStorage) сакталат.',
       cloudNotice: 'Каттоо жана прогресс Google Таблицага (булутка) сакталат — башка телефон же компьютерден ошол эле логин жана сыр сөз менен кире аласыз.',
       cloudChecking: 'Аккаунт булуттан текшерилүүдө…',
       cloudLocked: 'Туура эмес аракет өтө көп болду. 15 мүнөттөн кийин кайра аракет кылыңыз.',
@@ -70,11 +70,11 @@
       pinChecking: 'ПИН тизмеси текшерилүүдө...',
       pinNotAllowed: 'Бул ПИН уруксат берилген АИС «Мугалим» тизмесинде жок.',
       pinCheckError: 'ПИН текшерүү серверине кошулуу мүмкүн болгон жок.',
-      pinRegisterHint: 'Бул ПИН азырынча каттала элек. Төмөндөгү форманы бир жолу толтуруп сактаңыз — ал cabinet.html менен кошо сакталат.',
+      pinRegisterHint: 'Бул ПИН азырынча каттала элек. Төмөндөгү форманы бир жолу толтуруп сактаңыз.',
       aisBannerTitle: 'АИС «Мугалим» бирдиктүү профили табылды',
       aisQuickBtn: 'АИС «Мугалим» профили менен кирүү →',
-      aisPassHint: 'Эгер ПИН cabinet.html аркылуу сакталган болсо же сыр сөз коюлбаса, сыр сөздү бош калтырса болот.',
-      profileSyncNote: 'Бул маалымат «Менин курстарым» (cabinet.html) барагы менен бирдиктүү сакталат.',
+      aisPassHint: 'Эгер ПИН башка курстан сакталган болсо же сыр сөз коюлбаса, сыр сөздү бош калтырса болот.',
+      profileSyncNote: 'Бул маалымат бардык онлайн курстар үчүн бирдиктүү сакталат.',
       recoverTitle: 'Сыр сөздү калыбына келтирүү',
       recoverDesc: 'Катталган ПИН номериңизди же email дарегиңизди жана жаңы сыр сөздү киргизиңиз.',
       newPassword: 'Жаңы сыр сөз',
@@ -223,7 +223,7 @@
       loginHeading: 'Вход на платформу',
       loginIntro: 'Войдите по 14-значному ПИН АИС «Мугалим» или через Email. Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
       regHeading: 'Создание аккаунта',
-      regIntro: 'Профиль сохраняется локально и синхронизируется со страницей «Мои курсы» (cabinet.html).',
+      regIntro: 'Данные сохраняются в этом браузере для всех онлайн-курсов.',
       fullName: 'ФИО (полностью)',
       pinLabel: 'ПИН / ИНН (АИС «Мугалим», 14 цифр)',
       pinHint: 'Официальный пароль от mugalim.edu.gov.kg не запрашивается.',
@@ -241,7 +241,7 @@
       registerBtn: 'Отправить регистрацию →',
       demoLink: 'Демо-просмотр (без регистрации)',
       forgotLink: 'Забыли логин или пароль?',
-      localNotice: 'Профиль синхронизируется с cabinet.html и сохраняется в этом браузере (localStorage).',
+      localNotice: 'Профиль сохраняется в этом браузере (localStorage).',
       cloudNotice: 'Регистрация и прогресс сохраняются в Google Таблице (в облаке) — можно войти с другого телефона или компьютера с тем же логином и паролем.',
       cloudChecking: 'Проверяем аккаунт в облаке…',
       cloudLocked: 'Слишком много неверных попыток. Попробуйте через 15 минут.',
@@ -253,11 +253,11 @@
       pinChecking: 'Проверка ПИН по списку...',
       pinNotAllowed: 'Этот ПИН не найден в разрешённом списке АИС «Мугалим».',
       pinCheckError: 'Не удалось связаться с сервером проверки ПИН.',
-      pinRegisterHint: 'Этот ПИН ещё не зарегистрирован. Заполните форму ниже один раз — профиль сохранится совместно с cabinet.html.',
+      pinRegisterHint: 'Этот ПИН ещё не зарегистрирован. Заполните форму ниже один раз и сохраните.',
       aisBannerTitle: 'Найден единый профиль АИС «Мугалим»',
       aisQuickBtn: 'Войти через профиль АИС «Мугалим» →',
-      aisPassHint: 'Если ПИН сохранён через cabinet.html или пароль не задан, поле пароля можно оставить пустым.',
-      profileSyncNote: 'Эти данные синхронизируются со страницей «Мои курсы» (cabinet.html).',
+      aisPassHint: 'Если ПИН сохранён в другом курсе или пароль не задан, поле пароля можно оставить пустым.',
+      profileSyncNote: 'Эти данные сохраняются как единые для всех онлайн-курсов.',
       recoverTitle: 'Восстановление пароля',
       recoverDesc: 'Введите указанный при регистрации ПИН или email и новый пароль.',
       newPassword: 'Новый пароль',
@@ -1516,7 +1516,6 @@ function isStrictKyrgyzPin(value) {
       '</header>' +
       '<div class="course-home-bar">' +
         '<a class="course-home-link course-home-back" href="https://chyi-institut.github.io/?lang=' + lang + '">' + esc(u.backMain) + '</a>' +
-        '<a class="course-home-link" href="https://chyi-institut.github.io/cabinet.html">' + (lang === 'ru' ? 'Кабинет' : 'Жеке кабинет') + '</a>' +
         '<a class="course-home-link" href="https://chyi-institut.github.io/journal.html">' + (lang === 'ru' ? 'Журнал' : 'Журнал') + '</a>' +
         '<a class="course-home-link course-guide-link" href="https://chyi-institut.github.io/guide.html#online">' + (lang === 'ru' ? 'Руководство' : 'Колдонмо') + '</a>' +
         '<a class="course-home-link course-guide-link course-normative-link" href="https://chyi-institut.github.io/normative.html">' + (lang === 'ru' ? 'Нормативная база' : 'Ченемдик база') + '</a>' +
@@ -2294,10 +2293,6 @@ function isStrictKyrgyzPin(value) {
                       '<span>' + esc(item.label) + '</span>' +
                     '</button>';
                   }).join('') +
-                  '<a class="nav-item nav-item-sub" href="https://chyi-institut.github.io/cabinet.html">' +
-                    '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M12 5l7 7-7 7"/></svg>' +
-                    '<span>' + esc(lang === 'ru' ? 'Личный кабинет' : 'Жеке кабинет') + '</span>' +
-                  '</a>' +
                 '</div>' +
               '</details>' +
             '</nav>' +
@@ -2485,7 +2480,6 @@ function isStrictKyrgyzPin(value) {
                 '<button type="button" class="btn secondary smallbtn" data-more-view="assessment">' + esc(u.nav.assessment) + '</button>' +
                 '<button type="button" class="btn secondary smallbtn" data-more-view="profile">' + esc(u.profileBtn) + '</button>' +
                 '<button type="button" class="btn secondary smallbtn" data-more-view="settings">' + esc(u.nav.settings) + '</button>' +
-                '<a class="btn secondary smallbtn" href="https://chyi-institut.github.io/cabinet.html">' + esc(lang === 'ru' ? 'Личный кабинет' : 'Жеке кабинет') + '</a>' +
               '</div>' +
             '</div>' +
           '</details>';
@@ -3437,7 +3431,6 @@ function isStrictKyrgyzPin(value) {
         '<div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">' +
           '<button type="button" class="btn" id="printCertBtn">' + esc(u.certPrint) + '</button>' +
           '<button type="button" class="btn secondary" id="copyCertIdBtn">' + esc(u.copyId) + ': ' + esc(certId) + '</button>' +
-          '<a class="btn secondary" href="https://chyi-institut.github.io/cabinet.html?lang=' + lang + '">' + esc(lang === 'ky' ? 'Менин курстарым (QR)' : 'Мои курсы (QR)') + ' →</a>' +
         '</div>' +
         buildCertSheetHtml({ sample: false, name: session.name, org: orgText, date: prog.certDate, certId: certId, verifyLink: verifyLink, showModules: true, avgPct: avgPct });
 

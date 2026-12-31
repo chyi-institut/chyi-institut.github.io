@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="styles.css?v=20261216faq">
   <link rel="stylesheet" href="guide.css?v=20261216nb">
   <script src="auth-epoch.js?v=20261231wipe"></script>
-  <script src="courses.js?v=20261212" defer></script>
+  <script src="courses.js?v=20261231nocab" defer></script>
   <script src="portal.js?v=20261231pin" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
@@ -42,7 +42,6 @@
       </a>
       <nav class="main-nav" id="main-nav" data-label="mainNav" aria-label="Башкы меню">
         <a href="index.html" data-portal="index.html" data-t="home">Башкы бет</a>
-        <a href="cabinet.html" data-portal="cabinet.html" data-t="myCourses">Менин курстарым</a>
         <a href="journal.html" data-portal="journal.html" data-t="elJournal">Электрондук журнал</a>
         <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
         <a href="normative.html">Ченемдик база</a>
@@ -80,7 +79,7 @@
         <a class="guide-card" href="#listener"><span class="guide-card-icon" aria-hidden="true">🧑‍🎓</span><strong>Угуучу үчүн <small>(офлайн, журнал)</small></strong><span>Институтка келип окуган угуучунун курска өзү катталуусу.</span></a>
         <a class="guide-card" href="#online"><span class="guide-card-icon" aria-hidden="true">💻</span><strong>Онлайн курстун угуучусу үчүн</strong><span>Онлайн курска катталуу, кирүү, модулдарды аяктоо жана сертификат.</span></a>
         <a class="guide-card" href="#admin"><span class="guide-card-icon" aria-hidden="true">🛡️</span><strong>Администратор үчүн</strong><span>Бардык мугалимдердин журналдарын көрүү, предмет боюнча чыпкалоо жана онлайн каттоолорго уруксат берүү.</span></a>
-        <a class="guide-card" href="#certificate"><span class="guide-card-icon" aria-hidden="true">📜</span><strong>Сертификат алуу</strong><span>«Менин курстарым» жана онлайн курс аркылуу сертификат алуу жана аны текшерүү.</span></a>
+        <a class="guide-card" href="#certificate"><span class="guide-card-icon" aria-hidden="true">📜</span><strong>Сертификат алуу</strong><span>Онлайн курс аркылуу сертификат алуу жана аны текшерүү.</span></a>
         <a class="guide-card" href="#normative"><span class="guide-card-icon" aria-hidden="true">📚</span><strong>Ченемдик база</strong><span>Мыйзамдар, стандарттар, буйруктар жана окуу пландарын издөө, чыпкалоо жана расмий булактан ачуу.</span></a>
         <a class="guide-card" href="#faq"><span class="guide-card-icon" aria-hidden="true">❓</span><strong>Көп берилүүчү суроолор</strong><span>Телефондо көрүнбөйт, кире албай жатам, маалымат сакталдыбы — жооптор.</span></a>
       </div>
@@ -119,7 +118,7 @@
               <h3>Кайсы бөлүк сизге керек экенин аныктаңыз</h3>
               <ul>
                 <li><strong>Электрондук журнал</strong> (<a href="journal.html">journal.html</a>) — институтка <em>келип (офлайн)</em> окуган угуучулар үчүн. Аны курстун мугалими (куратору) жүргүзөт.</li>
-                <li><strong>Онлайн курстар</strong> жана <strong>«Менин курстарым»</strong> (<a href="cabinet.html">cabinet.html</a>) — курсту <em>онлайн</em> окугандар үчүн.</li>
+                <li><a href="index.html#online-courses"><strong>Онлайн курстар</strong></a> — курсту <em>онлайн</em> окугандар үчүн.</li>
               </ul>
               <p class="guide-note"><strong>Маанилүү:</strong> электрондук журнал менен онлайн курстар — эки башка система. Алар бири-биринен көз карандысыз иштейт, каттоолору да өзүнчө.</p>
             </li>
@@ -136,7 +135,6 @@
               <ul>
                 <li>Журналда киргенден кийин жогору жакта атыңыз, кызматыңыз жана <strong>«Предмет: …»</strong> белгиси көрүнөт.</li>
                 <li>Онлайн курста жогору жакта атыңыз көрүнөт, <strong>«Менин профилим»</strong> бөлүмүнөн маалыматыңызды текшере аласыз.</li>
-                <li>«Менин курстарым» барагында <strong>«АИС «Мугалим» профили»</strong> толтурулганбы — текшериңиз. Сертификаттагы аты-жөнү ушул жерден алынат.</li>
               </ul>
             </li>
             <li>
@@ -288,7 +286,7 @@
             <h2 id="online-title">Онлайн курстун угуучусу үчүн</h2>
             <button type="button" class="button secondary compact" data-print>🖨 Басып чыгаруу / PDF</button>
           </div>
-          <p>Онлайн курстар <a href="cabinet.html">«Менин курстарым»</a> барагындагы <strong>«Курстар»</strong> тизмесинде. Курстун жанындагы <strong>«Курсту ачуу»</strong> баскычын басыңыз.</p>
+          <p><a href="index.html#online-courses">Башкы беттеги</a> <strong>«Окуу багыттары»</strong> бөлүмүнөн керектүү курсту тандаңыз.</p>
           <p class="guide-note"><strong>Эскертүү:</strong> онлайн курстар электрондук журналдан өзүнчө иштейт. Журналга катталган угуучу онлайн курска автоматтык катталбайт, жана тескерисинче.</p>
 
           <h3 class="guide-sub">А. Институттун сайтындагы 4 онлайн курс</h3>
@@ -301,7 +299,7 @@
             <li>
               <h3>Кириңиз</h3>
               <p><strong>«Кирүү»</strong> өтмөгүндө <strong>ПИН (14 цифра) же Email</strong> жана <strong>Сыр сөз</strong> жазып, <strong>«Кирүү →»</strong> басыңыз.</p>
-              <p class="guide-note"><strong>Башка түзмөктөн кирүү:</strong> каттоо жана прогресс Google Таблицага (булутка) сакталат, ошондуктан башка телефон же компьютерден ошол эле логин жана сыр сөз менен кире аласыз. <strong>«Менин курстарым»</strong> барагындагы профиль ушул браузерде сакталат.</p>
+              <p class="guide-note"><strong>Башка түзмөктөн кирүү:</strong> каттоо жана прогресс Google Таблицага (булутка) сакталат, ошондуктан башка телефон же компьютерден ошол эле логин жана сыр сөз менен кире аласыз.</p>
             </li>
             <li>
               <h3>Модулдарды ирээти менен окуңуз</h3>
@@ -351,7 +349,7 @@
             </li>
             <li>
               <h3>Мугалимдердин журналдарын көрүңүз</h3>
-              <p><strong>«Дагы»</strong> → <strong>«Баары»</strong> баскычын басыңыз. <strong>«Мугалимдердин журналдары»</strong> панели ачылат. Мугалимдин журналын ачып көргөндөн кийин <strong>«Кабинетиме кайтуу»</strong> баскычы менен кайтасыз.</p>
+              <p><strong>«Дагы»</strong> → <strong>«Баары»</strong> баскычын басыңыз. <strong>«Мугалимдердин журналдары»</strong> панели ачылат. Мугалимдин журналын ачып көргөндөн кийин <strong>«Өз журналыма кайтуу»</strong> баскычы менен кайтасыз.</p>
             </li>
             <li>
               <h3>Маалыматты жаңыртыңыз</h3>
@@ -372,22 +370,14 @@
             <button type="button" class="button secondary compact" data-print>🖨 Басып чыгаруу / PDF</button>
           </div>
 
-          <h3 class="guide-sub">А. «Менин курстарым» барагынан</h3>
-          <ol class="guide-steps">
-            <li><h3>Профилди толтуруңуз</h3><p><a href="cabinet.html">«Менин курстарым»</a> барагында <strong>«АИС «Мугалим» профили»</strong> бөлүмүн толтуруңуз: <strong>Ф.И.О. (Толук аты-жөнү)</strong>, <strong>ПИН / ИЖН (АИС «Мугалим», 14 цифра)</strong>, <strong>Район / Шаар</strong>, <strong>Мектептин аталышы</strong>, <strong>Предмет</strong>, <strong>Email (милдеттүү эмес)</strong>. <strong>«Сактоо»</strong> басыңыз. Сертификатка ушул жердеги аты-жөнү жазылат.</p></li>
-            <li><h3>Курстун абалын белгилеңиз</h3><p><strong>«Курстар»</strong> тизмесинен курсту таап, абалын белгилеңиз: <strong>«Баштай элек»</strong>, <strong>«Окуп жатам»</strong> же <strong>«Аяктадым»</strong>.</p></li>
-            <li><h3>Сертификатты ачыңыз</h3><p>Курстун жанындагы <strong>«Сертификат»</strong> баскычын басыңыз. Курс <strong>«Аяктадым»</strong> деп белгиленмейинче, бул алдын ала көрүнүш болот: <em>«Бул алдын ала көрүнүш. Номер жана QR курс «Аяктадым» деп белгиленгенде чыгат.»</em></p></li>
-            <li><h3>Басып чыгарыңыз</h3><p>Курс аяктаганда сертификатта <strong>Каттоо №</strong> жана текшерүү үчүн QR-код чыгат. <strong>«Басып чыгаруу / PDF»</strong> баскычын басып, басып чыгарыңыз же PDF кылып сактаңыз.</p></li>
-          </ol>
-
-          <h3 class="guide-sub">Б. Институттун 4 онлайн курсунан</h3>
+          <h3 class="guide-sub">А. Институттун 4 онлайн курсунан</h3>
           <ol class="guide-steps">
             <li><h3>Шарттарды аткарыңыз</h3><p>Бардык 6 модулда тесттен кеминде 80% алып, 6 практикалык ишти сактаңыз.</p></li>
             <li><h3>Сертификатты ачыңыз</h3><p>Курстун менюсунан <strong>«Сертификат»</strong> бөлүмүн ачыңыз. Шарт аткарыла элек болсо, <strong>«Сертификатка жол»</strong> деген түшүндүрмө көрсөтүлөт.</p></li>
-            <li><h3>Басып чыгарыңыз</h3><p><strong>«Басып чыгаруу / PDF»</strong> баскычын басыңыз. Курс «Менин курстарым» барагында да <strong>«Аяктадым»</strong> болуп белгиленет.</p></li>
+            <li><h3>Басып чыгарыңыз</h3><p><strong>«Басып чыгаруу / PDF»</strong> баскычын басыңыз. Курс аяктады деп белгиленет.</p></li>
           </ol>
 
-          <h3 class="guide-sub">В. Сертификатты текшерүү</h3>
+          <h3 class="guide-sub">Б. Сертификатты текшерүү</h3>
           <ol class="guide-steps">
             <li><h3>Текшерүү барагын ачыңыз</h3><p>Сертификаттагы QR-кодду сканерлеңиз же менюдан <a href="verify.html">«Сертификатты текшерүү»</a> барагын ачыңыз.</p></li>
             <li><h3>Номерди киргизиңиз</h3><p><strong>Сертификаттын номери</strong> талаасына номерди жазыңыз.</p></li>
@@ -469,7 +459,7 @@
             <details><summary>Онлайн курска катталдым, бирок кире албай жатам.</summary><p>«chuy-bilim-beruu» сайтындагы 16 курста жаңы каттоо <strong>«Каралууда»</strong> абалында болот. Администратор <strong>«Уруксат берилди»</strong> деп белгилегенче күтүңүз. Туура эмес аракет көп болсо, 15 мүнөттөн кийин кайра аракет кылыңыз.</p></details>
             <details><summary>Офлайн угуучуга логин керекпи?</summary><p>Жок. Угуучу журналда <strong>«Угуучу»</strong> өтмөгүндө же мугалимдин шилтемеси аркылуу катталат. Катышууну мугалим белгилейт.</p></details>
             <details><summary>Курска каттана албай жатам, курс тизмеде жок.</summary><p>Мугалим <strong>«Курсту аяктоо»</strong> баскан болсо, ал курс жабылат жана тизмеде көрүнбөйт. Мугалимиңизге кайрылыңыз.</p></details>
-            <details><summary>Сертификатта атым чыкпай жатат.</summary><p>«Менин курстарым» барагында <strong>«АИС «Мугалим» профили»</strong> бөлүмүндө Ф.И.О. жазып, <strong>«Сактоо»</strong> басыңыз.</p></details>
+            <details><summary>Сертификатта атым чыкпай жатат.</summary><p>Курстун ичиндеги <strong>«Менин профилим»</strong> бөлүмүндөн аты-жөнүңүздү текшериңиз. Каттоодо аты-жөнүңүздү толук жазыңыз.</p></details>
             <details><summary>Сертификаттын номери жана QR-коду жок.</summary><p>Курс <strong>«Аяктадым»</strong> деп белгиленмейинче номер жана QR чыкпайт. Курстун абалын текшериңиз.</p></details>
             <details><summary>Журналда «Булутка сакталган жок» деп турат.</summary><p>Интернет байланышын текшерип, <strong>«Жаңыртуу»</strong> баскычын басыңыз.</p></details>
             <details><summary>Бул колдонмону басып чыгарса болобу?</summary><p>Ооба. <strong>«Басып чыгаруу / PDF»</strong> баскычын басыңыз. Бир бөлүмдүн жанындагы ошол эле баскыч ошол бөлүмдү гана басып чыгарат.</p></details>
@@ -492,7 +482,6 @@
           <a href="normative.html">Ченемдик база</a>
 
           <a href="guide.html" aria-current="page">Колдонмо</a>
-          <a href="cabinet.html" data-portal="cabinet.html" data-t="myCourses">Менин курстарым</a>
           <a href="journal.html" data-portal="journal.html" data-t="elJournal">Электрондук журнал</a>
           <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
           <a href="index.html" data-portal="index.html" data-t="backHome">Башкы бетке кайтуу</a>
@@ -501,6 +490,6 @@
       <div class="footer-end"><span data-t="footerName">© 2026 Чүй облустук билим берүү институту</span></div>
     </div>
   </footer>
-  <script src="courses/shared/faq-assistant.js?v=20261216faq" defer></script>
+  <script src="courses/shared/faq-assistant.js?v=20261231nocab" defer></script>
 </body>
 </html>

@@ -95,7 +95,7 @@
     adminPanelTitle: { ky: 'Мугалимдердин журналдары', ru: 'Журналы преподавателей' },
     importXlsxBtn: { ky: 'Excel импорт', ru: 'Импорт Excel' },
     closeBtn: { ky: 'Жабуу', ru: 'Закрыть' },
-    returnOwnCabinet: { ky: 'Кабинетиме кайтуу', ru: 'В свой кабинет' },
+    returnOwnCabinet: { ky: 'Өз журналыма кайтуу', ru: 'В свой журнал' },
     secAttendance: { ky: 'Жоктоо', ru: 'Посещаемость' },
     secWorkload: { ky: 'Жүктөм', ru: 'Нагрузка' },
     secExam: { ky: 'Жыйынтык', ru: 'Итоги' },
