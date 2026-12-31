@@ -4,6 +4,25 @@
   const DB_KEY = 'chyi_journal_db_v2';
   const SESSION_KEY = 'chyi_journal_session_v2';
   const CLOUD_URL_KEY = 'chyi_journal_cloud_url_v1';
+  // One-time reset after the journal database was cleared. Only journal keys are removed.
+  const JOURNAL_EPOCH = '20261231jr2';
+  const JOURNAL_EPOCH_KEY = 'chyi_journal_epoch';
+  try {
+    if (localStorage.getItem(JOURNAL_EPOCH_KEY) !== JOURNAL_EPOCH) {
+      const isJournalData = (k) => Boolean(k) && k !== JOURNAL_EPOCH_KEY &&
+        (/^(chyi|chui)[_-]journal([_-]|$)/i.test(k) || /^journal[_-]/i.test(k)) &&
+        !/(lang|language|theme)/i.test(k.replace(/^(chyi|chui)[_-]/i, ''));
+      for (const name of ['localStorage', 'sessionStorage']) {
+        try {
+          const store = window[name];
+          const keys = [];
+          for (let i = 0; i < store.length; i++) keys.push(store.key(i));
+          keys.filter(isJournalData).forEach((k) => store.removeItem(k));
+        } catch {}
+      }
+      localStorage.setItem(JOURNAL_EPOCH_KEY, JOURNAL_EPOCH);
+    }
+  } catch {}
 
   const DISTRICTS = [
     { key: 'oktyabr', ky: 'Октябрь (Бишкек)', ru: 'Октябрьский (Бишкек)', shortKy: 'Октябрь', shortRu: 'Октябрьский' },
@@ -84,7 +103,8 @@
     savedNow: { ky: 'Сакталды ✓', ru: 'Сохранено ✓' },
     invalidCreds: { ky: 'Логин же сыр сөз туура эмес', ru: 'Неверный логин или пароль' },
     userExists: { ky: 'Мындай логин бар', ru: 'Логин уже занят' },
-    addCourseBtn: { ky: '+ Курс', ru: '+ Курс' },
+    addCourseBtn: { ky: '+ Жаңы курс', ru: '+ Новый курс' },
+    resetLoginHint: { ky: 'Аккаунтуңуз жок болсо, «Жаңы мугалим» бөлүмүндө жаңы аккаунт ачыңыз.', ru: 'Если у вас нет аккаунта, создайте его в разделе «Новый преподаватель».' },
     courseActive: { ky: 'Ачык', ru: 'Открыт' },
     courseDone: { ky: 'Аяктады', ru: 'Завершён' },
     finishCourseBtn: { ky: 'Курсту аяктоо', ru: 'Завершить курс' },
@@ -118,7 +138,7 @@
     authCardTitle: { ky: 'Журналга кирүү', ru: 'Вход в журнал' },
     authCardSub: { ky: 'Төмөндөн керектүү бөлүмдү тандаңыз.', ru: 'Выберите нужный раздел ниже.' },
     guideTitle: { ky: 'Журналды кантип колдонуу керек?', ru: 'Как пользоваться журналом?' },
-    wsStep1: { ky: 'Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Курс» басыңыз.', ru: 'Выберите курс выше. Если нужен новый курс, нажмите «+ Курс».' },
+    wsStep1: { ky: 'Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Жаңы курс» басыңыз.', ru: 'Выберите курс выше. Если нужен новый курс, нажмите «+ Новый курс».' },
     wsStep2: { ky: '«Угуучулар» бөлүмүнө угуучуларды кошуңуз.', ru: 'Добавьте слушателей в разделе «Слушатели».' },
     wsStep3: { ky: '«Жоктоо» бөлүмүндө ар бир күнү ким келгенин белгилеңиз.', ru: 'В разделе «Посещаемость» каждый день отмечайте, кто присутствовал.' },
     pickCourse: { ky: '1. Курсту тандаңыз', ru: '1. Выберите курс' },
@@ -196,40 +216,19 @@
     };
   }
 
-  function seedDatabase() {
-    const seeded = {
-      users: {
-        bekturganov: {
-          username: 'bekturganov',
-          fullName: 'Бектурганов Ж.',
-          position: 'Куратор',
-          role: 'teacher',
-          pinHash: sha256('1234'),
-          updatedAt: new Date().toISOString(),
-          courses: Array.from({ length: 10 }, (_, i) => createEmptyCourse(i + 1, 'Бектурганов Ж.')),
-        },
-        satindi: {
-          username: 'satindi',
-          fullName: 'А.Сатинди',
-          position: 'Орун басар',
-          role: 'admin',
-          pinHash: sha256('0000'),
-          updatedAt: new Date().toISOString(),
-          courses: [createEmptyCourse(1, 'А.Сатинди')],
-        },
-      },
-    };
-    safeSet(DB_KEY, JSON.stringify(seeded));
-    return seeded;
+  function emptyDatabase() {
+    const empty = { users: {} };
+    safeSet(DB_KEY, JSON.stringify(empty));
+    return empty;
   }
 
   let db = (() => {
     try {
       const raw = safeGet(DB_KEY);
-      if (!raw) return seedDatabase();
+      if (!raw) return emptyDatabase();
       const p = JSON.parse(raw);
-      return p?.users ? p : seedDatabase();
-    } catch { return seedDatabase(); }
+      return p?.users ? p : emptyDatabase();
+    } catch { return emptyDatabase(); }
   })();
 
   // Subject tagging (backward compatible): every teacher and course belongs to one subject.
@@ -281,13 +280,7 @@
     const u = targetUser();
     if (!u) return null;
     if (!Array.isArray(u.courses)) u.courses = [];
-    let vis = visibleCourses(u);
-    if (!vis.length) {
-      const nc = createEmptyCourse(u.courses.length + 1, u.fullName);
-      nc.subjectId = defaultNewSubject(u);
-      u.courses.push(nc);
-      vis = visibleCourses(u);
-    }
+    const vis = visibleCourses(u);
     if (activeCourseIdx >= vis.length) activeCourseIdx = 0;
     return vis[activeCourseIdx] || null;
   }
@@ -671,11 +664,10 @@
     return true;
   }
 
-  // Teachers that exist only on this device (e.g. built-in seeds or registered offline) are uploaded once.
+  // Never upload every local account automatically. Only explicit new registrations and edits are queued.
   function queueLocalOnlyUsers() {
-    if (!lastServerKeys || !isCloudActive()) return;
-    for (const k of Object.keys(db.users)) if (!lastServerKeys.has(k.toLowerCase())) markDirty(k);
-    if (dirtySet.size) flushPush();
+    if (!isCloudActive()) return;
+    if (dirtySet.size && db.users[currentUserKey]) flushPush();
   }
 
   // --- Idle detection + safe re-render ---
@@ -1148,7 +1140,20 @@
     activeDayIdx = -1;
     return true;
   }
-  function openCourseDialog(c) {
+  function startNewCourse() {
+    const u = targetUser();
+    if (!u) return;
+    const nc = createEmptyCourse((u.courses || []).length + 1, u.fullName);
+    nc.subjectId = defaultNewSubject(u);
+    const today = todayIso();
+    nc.dates = Array.from({ length: 10 }, (_, i) => addDays(today, i));
+    nc.startDate = nc.dates[0];
+    nc.endDate = nc.dates[nc.dates.length - 1];
+    nc.cityYear = 'Бишкек - ' + today.slice(0, 4);
+    openCourseDialog(nc, true);
+  }
+
+  function openCourseDialog(c, isNew = false) {
     const u = targetUser();
     const l = getLang();
     const titles = [];
@@ -1170,8 +1175,8 @@
     end.addEventListener('change', markRegen);
     const body = el('div', { className: 'j-form' }, [
       dl,
-      el('div', { className: 'j-form-row' }, [field(L('Барактын аты', 'Название листа'), tab), field(L('Тайпанын куратору', 'Куратор группы'), curator)]),
       field(L('Курстун аталышы', 'Название курса'), title),
+      el('div', { className: 'j-form-row' }, [field(L('Кыска аталышы', 'Короткое название'), tab), field(L('Тайпанын куратору', 'Куратор группы'), curator)]),
       el('div', { className: 'j-form-row' }, [field(L('Башталышы', 'Начало'), start), field(L('Аякташы', 'Окончание'), end)]),
       el('label', { className: 'j-check' }, [regen, el('span', { textContent: L('Сабак күндөрүн ушул даталар боюнча түзүү (коюлган белгилер сакталат)', 'Построить дни занятий по этим датам (отметки сохранятся)') })]),
       el('label', { className: 'j-check' }, [skipSun, el('span', { textContent: L('Жекшембини кошпоо', 'Без воскресений') })]),
@@ -1181,11 +1186,11 @@
     ]);
     const done = c.status === 'completed';
     openDialog({
-      title: L('Курстун маалыматы', 'Данные курса'),
+      title: isNew ? L('Жаңы курс', 'Новый курс') : L('Курстун маалыматы', 'Данные курса'),
       body,
       wide: true,
       actions: [
-        u && visibleCourses(u).length > 1 ? {
+        u && !isNew ? {
           label: L('Курсту өчүрүү', 'Удалить курс'),
           kind: 'danger',
           cls: 'j-push-left',
@@ -1200,11 +1205,20 @@
             }, 30);
           },
         } : null,
-        { label: done ? jt('reopenCourseBtn') : jt('finishCourseBtn'), onClick: () => { c.status = done ? 'active' : 'completed'; touchSave(true); renderWorkspace(); } },
+        isNew ? { label: L('Жокко чыгаруу', 'Отмена') } : { label: done ? jt('reopenCourseBtn') : jt('finishCourseBtn'), onClick: () => { c.status = done ? 'active' : 'completed'; touchSave(true); renderWorkspace(); } },
         {
-          label: L('Сактоо', 'Сохранить'),
+          label: isNew ? L('Курсту түзүү', 'Создать курс') : L('Сактоо', 'Сохранить'),
           kind: 'primary',
           onClick: () => {
+            if (isNew && !title.value.trim()) {
+              err.textContent = L('Курстун аталышын жазыңыз.', 'Напишите название курса.');
+              title.focus();
+              return false;
+            }
+            if (isNew && (!isIso(start.value) || !isIso(end.value) || end.value < start.value)) {
+              err.textContent = L('Башталышы жана аякташы туура тандалышы керек.', 'Укажите корректные даты начала и окончания.');
+              return false;
+            }
             if (regen.checked && !regenerateDates(c, start.value, end.value, skipSun.checked)) {
               err.textContent = L('Башталышы жана аякташы туура тандалышы керек.', 'Укажите корректные даты начала и окончания.');
               return false;
@@ -1218,9 +1232,17 @@
             c.deputyName = deputy.value.trim();
             const m = Number(minA.value);
             c.minAttendance = Number.isFinite(m) && m > 0 && m <= 100 ? m : 80;
-            touchSave(true);
+            if (isNew) {
+              u.courses = Array.isArray(u.courses) ? u.courses : [];
+              u.courses.push(c);
+              activeCourseIdx = Math.max(0, visibleCourses(u).indexOf(c));
+              activeDayIdx = -1;
+              searchQuery = '';
+              listFilter = 'all';
+            }
+            touchSave(isNew);
             renderWorkspace();
-            toast(L('Курс сакталды ✓', 'Курс сохранён ✓'));
+            toast(isNew ? L('Курс түзүлдү ✓', 'Курс создан ✓') : L('Курс сакталды ✓', 'Курс сохранён ✓'));
             return true;
           },
         },
@@ -2144,26 +2166,19 @@
         dataset: { status: c.status === 'completed' ? 'completed' : 'active' },
         onClick: () => { activeCourseIdx = idx; activeDayIdx = -1; searchQuery = ''; listFilter = 'all'; renderWorkspace(); },
       }, [
-        el('span', { className: 'j-tab-name', textContent: c.tabName || (idx + 1) + ' курс' }),
-        c.courseTitle ? el('span', { className: 'j-tab-title', textContent: c.courseTitle }) : null,
+        el('span', { className: 'j-tab-name', textContent: c.courseTitle && /^\d+ курс$/.test(c.tabName || '') ? c.courseTitle : (c.tabName || (idx + 1) + ' курс') }),
+        c.courseTitle && !/^\d+ курс$/.test(c.tabName || '') ? el('span', { className: 'j-tab-title', textContent: c.courseTitle }) : null,
         cnt ? el('span', { className: 'j-tab-count', textContent: String(cnt) }) : null,
       ]);
     });
-    nodes.push(el('button', {
-      type: 'button',
-      className: 'j-course-tab j-course-add',
-      textContent: jt('addCourseBtn'),
-      onClick: () => {
-        const nc = createEmptyCourse(u.courses.length + 1, u.fullName);
-        nc.subjectId = defaultNewSubject(u);
-        u.courses.push(nc);
-        activeCourseIdx = visibleCourses(u).length - 1;
-        activeDayIdx = -1;
-        touchSave(true);
-        renderWorkspace();
-        openCourseDialog(activeCourse());
-      },
-    }));
+    if (nodes.length) {
+      nodes.push(el('button', {
+        type: 'button',
+        className: 'j-course-tab j-course-add',
+        textContent: jt('addCourseBtn'),
+        onClick: startNewCourse,
+      }));
+    }
     bar.replaceChildren(...nodes);
     centerChild(bar, bar.querySelector('[aria-selected="true"]'));
   }
@@ -2193,9 +2208,28 @@
     );
   }
 
+  function renderNoCourses() {
+    const u = targetUser();
+    const filtered = isAdminSession() && adminSubjectFilter !== 'all' && (u?.courses || []).length > 0;
+    return el('section', { className: 'j-panel jr-no-courses' }, [
+      el('div', { className: 'j-empty-state j-empty-rich' }, [
+        el('strong', { textContent: filtered ? L('Бул предметте курс жок', 'По этому предмету курсов нет') : L('Азырынча курс жок', 'Курсов пока нет') }),
+        el('p', { textContent: L('«+ Жаңы курс» баскычын басып, курстун аталышын жана даталарын жазыңыз. Андан кийин угуучуларды кошо аласыз.', 'Нажмите «+ Новый курс» и укажите название и даты курса. После этого можно добавить слушателей.') }),
+        el('div', { className: 'j-empty-actions' }, [
+          el('button', { type: 'button', className: 'button primary jr-new-course', textContent: jt('addCourseBtn'), onClick: startNewCourse }),
+        ]),
+      ]),
+    ]);
+  }
+
   function renderSection() {
     const host = document.querySelector('#section-content');
     const c = C();
+    if (host && !c && targetUser()) {
+      closeMenu();
+      host.replaceChildren(renderNoCourses());
+      return;
+    }
     if (!host || !c) return;
     closeMenu();
     if (!SECTIONS.includes(activeSection)) activeSection = 'attendance';
@@ -2256,7 +2290,7 @@
     const initials = (shown.fullName || 'М').split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     document.querySelector('#teacher-avatar').textContent = initials;
     document.querySelector('#teacher-display-name').textContent = shown.fullName;
-    document.querySelector('#teacher-display-meta').textContent = [shown.position || '', (shown.courses || []).length + ' курс'].filter(Boolean).join(' · ');
+    document.querySelector('#teacher-display-meta').textContent = [shown.position || '', L('Курстар: ', 'Курсов: ') + (shown.courses || []).length].filter(Boolean).join(' · ');
 
     const isAdmin = logged.role === 'admin';
     document.querySelector('#admin-panel-btn').hidden = !isAdmin;
@@ -2270,6 +2304,9 @@
       btxt.textContent = shown.fullName + ' · ';
     } else ban.hidden = true;
 
+    const hasCourse = Boolean(activeCourse());
+    wsv?.classList.toggle('jr-empty-courses', !hasCourse);
+    if (!hasCourse) document.querySelector('#course-meta-bar')?.replaceChildren();
     renderCourseTabs();
     renderCourseHeader();
     renderSection();
@@ -2540,7 +2577,7 @@
         subjectId,
         pinHash,
         updatedAt: new Date().toISOString(),
-        courses: Array.from({ length: 3 }, (_, i) => Object.assign(createEmptyCourse(i + 1, fullName), { subjectId: isRealSubject(subjectId) ? subjectId : 'other' })),
+        courses: [],
       };
       if (isGasActive()) {
         // Atomic cloud registration: the server rejects a login that already exists and we only continue once it is stored.

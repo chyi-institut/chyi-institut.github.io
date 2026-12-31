@@ -436,3 +436,107 @@ body.journal-simple .j-teacher-card { border-radius: 18px; border-color: rgba(59
   body.journal-simple .j-save-badge { white-space: normal; max-width: 100%; min-width: 0; flex: 1 1 100%; order: 9; }
   body.journal-simple .j-save-badge:empty { display: none; }
 }
+
+/* ===== 20261231jr2: no placeholder courses, docked assistant on phones ===== */
+body.journal-simple .jr-reset-hint {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f4ff;
+  color: #3f386b;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+body.journal-simple .jr-empty-courses > :is(.jr-label, #course-tabs-bar, #course-meta-bar, #section-nav) { display: none !important; }
+body.journal-simple .jr-no-courses { padding-block: clamp(24px, 6vw, 48px); }
+body.journal-simple .jr-no-courses .j-empty-actions { display: flex; justify-content: center; margin-top: 16px; }
+body.journal-simple .button.jr-new-course { min-height: 52px; padding: 12px 28px; font-size: 1.05rem; justify-content: center; }
+body.journal-simple .j-course-add {
+  background: #ffc71f;
+  border: 1.5px solid #ffc71f;
+  color: #2a1b66;
+  font-weight: 800;
+}
+body.journal-simple .j-course-strip { flex-wrap: wrap; overflow: visible; }
+body.journal-simple .j-course-tab { max-width: 100%; white-space: normal; min-height: 46px; cursor: pointer; }
+
+@media screen and (max-width: 767px) {
+  body.journal-simple .button.jr-new-course { width: 100%; }
+
+  /* The page scrolls in its own area; the assistant has a separate bar below it. */
+  html:has(> body.journal-simple:has(.chyi-faq-root)) {
+    --jr-dock: calc(58px + env(safe-area-inset-bottom, 0px));
+    height: 100%;
+    overflow: hidden;
+    overflow: clip;
+    background: #ffffff;
+  }
+  body.journal-simple.journal-page:has(.chyi-faq-root) {
+    height: calc(100vh - 58px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.journal-simple.journal-page .chyi-faq-root {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    height: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 6px 14px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border-top: 1px solid rgba(59, 40, 136, 0.12);
+  }
+  body.journal-simple.journal-page .chyi-faq-fab {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 0.92rem !important;
+    font-family: "Manrope", system-ui, sans-serif;
+    box-shadow: none;
+    background: #eeebff;
+    color: #3b2888;
+  }
+  body.journal-simple.journal-page .chyi-faq-fab::before { display: none; }
+  body.journal-simple.journal-page .chyi-faq-panel {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-height: calc(100dvh - 90px) !important;
+  }
+  body.journal-simple.journal-page #auth-view { padding-bottom: 0; }
+  body.journal-simple.journal-page .journal-main { padding-bottom: 1.5rem; }
+  body.journal-simple.journal-page .j-toast { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+  body.journal-simple.journal-page .j-more-list { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+}
+@media print {
+  html:has(> body.journal-simple), body.journal-simple { height: auto !important; overflow: visible !important; }
+}
+@media (max-width: 767px) {
+  body.journal-simple #workspace-view .j-toolbar-actions { width: 100%; }
+  body.journal-simple #admin-subject-filter {
+    max-width: none;
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(59, 40, 136, 0.16);
+    background-color: #fff;
+    color: #3b2888;
+    padding-inline: 12px;
+  }
+}
+@media screen and (max-width: 767px) {
+  body.journal-simple.journal-page:has(.chyi-faq-root) {
+    position: fixed;
+    inset: 0 0 auto 0;
+    width: 100%;
+  }
+}
