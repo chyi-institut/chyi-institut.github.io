@@ -26,8 +26,11 @@ function setup() {
     var cache = CacheService.getScriptCache();
     cache.put('adm_setup_check', '1', 10);
     cache.remove('adm_setup_check');
+    // Drive уруксатын алуу үчүн (сүрөт жүктөө): «ЧОББИ — Сайт сүрөттөрү» папкасын түзөт/текшерет.
+    var imageFolder = getImageFolder_();
     var status = setupStatus_();
     Logger.log('Даяр: ' + content.getName() + '; ' + index.getName());
+    Logger.log('Сүрөт папкасы: ' + imageFolder.getName());
     Logger.log(status.setupRequired ? 'Админ панелде биринчи жолу орнотуу керек.' : 'Админ мурунтан орнотулган.');
     return status;
   } finally {
@@ -44,12 +47,12 @@ var TAB_SCHEMAS = {
   news: {
     sheet: 'Жарыялар',
     keyField: 'id',
-    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'text_ky', 'text_ru', 'image_url', 'link_url', 'source_ky', 'source_ru', 'updated_at']
+    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'text_ky', 'text_ru', 'image_url', 'link_url', 'source_ky', 'source_ru', 'updated_at', 'video_url']
   },
   events: {
     sheet: 'Иш-чаралар',
     keyField: 'id',
-    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'place_ky', 'place_ru', 'link_url', 'updated_at']
+    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'place_ky', 'place_ru', 'link_url', 'updated_at', 'image_url', 'video_url']
   },
   courses: {
     sheet: 'Курстар',
@@ -65,8 +68,16 @@ var TAB_SCHEMAS = {
     sheet: 'Байланыш',
     keyField: 'key',
     cols: ['key', 'value_ky', 'value_ru', 'updated_at']
+  },
+  media: {
+    sheet: 'Медиа',
+    keyField: 'id',
+    cols: ['id', 'type', 'title_ky', 'title_ru', 'url', 'image', 'date', 'visible', 'order', 'updated_at']
   }
 };
+
+var IMAGE_FOLDER_NAME = 'ЧОББИ — Сайт сүрөттөрү';
+var IMAGE_FOLDER_PROP = 'SITE_IMAGE_FOLDER_ID';
 
 function doGet(e) {
   var params = (e && e.parameter) || {};
@@ -129,6 +140,9 @@ function doPost(e) {
     } else if (action === 'admin_set_teacher_status') {
       requireSession_(body.token);
       result = adminSetTeacherStatus_(body);
+    } else if (action === 'admin_upload_image') {
+      requireSession_(body.token);
+      result = adminUploadImage_(body);
     } else if (action === 'admin_change_password') {
       var s = requireSession_(body.token);
       result = adminChangePassword_(s.login, body.currentPassword, body.newPassword);
@@ -326,6 +340,34 @@ function ensureTab_(ss, schema) {
     sh = ss.insertSheet(schema.sheet);
     sh.getRange(1, 1, 1, schema.cols.length).setValues([schema.cols]);
     sh.setFrozenRows(1);
+    return sh;
+  }
+  // Жаңы мамычаларды барактын АЯГЫНА гана кошот (иретин өзгөртпөйт).
+  var lastCol = sh.getLastColumn();
+  if (lastCol < 1) {
+    sh.getRange(1, 1, 1, schema.cols.length).setValues([schema.cols]);
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  var header = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim(); });
+  while (header.length && !header[header.length - 1]) header.pop();
+  if (!header.length) {
+    sh.getRange(1, 1, 1, schema.cols.length).setValues([schema.cols]);
+    sh.setFrozenRows(1);
+    return sh;
+  }
+  var missing = [];
+  for (var c = 0; c < schema.cols.length; c++) {
+    if (header.indexOf(schema.cols[c]) === -1) missing.push(schema.cols[c]);
+  }
+  // Бардык жетишпеген мамычалар схеманын аягында болсо гана кошулат.
+  var tail = schema.cols.slice(schema.cols.length - missing.length);
+  if (missing.length && missing.join('|') === tail.join('|')) {
+    var start = header.length + 1;
+    if (sh.getMaxColumns() < start + missing.length - 1) {
+      sh.insertColumnsAfter(sh.getMaxColumns(), start + missing.length - 1 - sh.getMaxColumns());
+    }
+    sh.getRange(1, start, 1, missing.length).setValues([missing]).setFontWeight('bold');
   }
   return sh;
 }
@@ -372,6 +414,7 @@ function getPublicSiteContent_() {
   var events = readSectionRows_(ss, 'events').filter(function (x) { return x.active; });
   var courses = readSectionRows_(ss, 'courses');
   var normative = readSectionRows_(ss, 'normative').filter(function (x) { return x.active; });
+  var media = readMediaRows_(ss).filter(function (x) { return x.visible; });
   var contactRows = readSectionRows_(ss, 'contact');
   var contact = {};
   for (var i = 0; i < contactRows.length; i++) {
@@ -386,8 +429,29 @@ function getPublicSiteContent_() {
     events: events,
     courses: courses,
     normative: normative,
-    contact: contact
+    contact: contact,
+    media: media
   };
+}
+
+function readMediaRows_(ss) {
+  var rows = readSectionRows_(ss, 'media').filter(function (x) {
+    return (x.url || x.image);
+  });
+  rows.forEach(function (x) {
+    x.type = String(x.type || '').trim().toLowerCase();
+    if (x.type !== 'video' && x.type !== 'image') x.type = 'image';
+    if (x.type === 'image' && !x.url && x.image) x.url = x.image;
+  });
+  rows.sort(function (a, b) {
+    var ao = a.order === '' ? Infinity : Number(a.order);
+    var bo = b.order === '' ? Infinity : Number(b.order);
+    if (isNaN(ao)) ao = Infinity;
+    if (isNaN(bo)) bo = Infinity;
+    if (ao !== bo) return ao - bo;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+  return rows;
 }
 
 function adminListAll_() {
@@ -398,7 +462,8 @@ function adminListAll_() {
     events: readSectionRows_(ss, 'events'),
     courses: readSectionRows_(ss, 'courses'),
     normative: readSectionRows_(ss, 'normative'),
-    contact: readSectionRows_(ss, 'contact')
+    contact: readSectionRows_(ss, 'contact'),
+    media: readMediaRows_(ss)
   };
 }
 
@@ -417,11 +482,25 @@ function adminSaveItem_(sectionKey, item) {
   }
   item.updated_at = new Date().toISOString();
 
+  if (sectionKey === 'media') {
+    item.type = String(item.type || '').trim().toLowerCase() === 'video' ? 'video' : 'image';
+    if (item.type === 'image' && !String(item.url || '').trim() && String(item.image || '').trim()) item.url = item.image;
+    if (!String(item.url || '').trim()) throw new Error(item.type === 'video' ? 'Видео шилтемесин жазыңыз.' : 'Сүрөт жүктөңүз же сүрөт шилтемесин жазыңыз.');
+    ['url', 'image'].forEach(function (k) {
+      var v = String(item[k] || '').trim();
+      if (v && !/^https?:\/\//i.test(v)) throw new Error('Шилтеме https:// менен башталышы керек.');
+      item[k] = v;
+    });
+  }
+
   var rowValues = schema.cols.map(function (col) {
     if (col === 'active' || col === 'visible') {
       return item[col] === false ? 'false' : 'true';
     }
-    return item[col] === null || item[col] === undefined ? '' : String(item[col]);
+    var v = item[col] === null || item[col] === undefined ? '' : String(item[col]);
+    // Формула катары аткарылбашы үчүн
+    if (v.charAt(0) === '=') v = "'" + v;
+    return v;
   });
 
   var lastRow = sh.getLastRow();
@@ -583,4 +662,67 @@ function adminSetTeacherStatus_(body) {
 
   sh.getRange(rowIndex, 9).setValue(status);
   return { ok: true, spreadsheetId: sheetId, rowIndex: rowIndex, status: status };
+}
+
+/* ==================== IMAGE UPLOAD (Drive) ==================== */
+function getImageFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty(IMAGE_FOLDER_PROP);
+  if (id) {
+    try {
+      var existing = DriveApp.getFolderById(id);
+      if (existing) return existing;
+    } catch (e) {
+      // Папка өчүрүлгөн болсо, кайра түзүлөт
+    }
+  }
+  var folder = null;
+  var it = DriveApp.getFoldersByName(IMAGE_FOLDER_NAME);
+  if (it.hasNext()) folder = it.next();
+  if (!folder) folder = DriveApp.createFolder(IMAGE_FOLDER_NAME);
+  props.setProperty(IMAGE_FOLDER_PROP, folder.getId());
+  return folder;
+}
+
+function adminUploadImage_(body) {
+  var data = String(body.data || '');
+  var comma = data.indexOf(',');
+  if (/^data:/i.test(data) && comma !== -1) data = data.slice(comma + 1);
+  data = data.replace(/\s+/g, '');
+  if (!data) return { ok: false, error: 'Сүрөт маалыматы бош.' };
+  if (data.length > 12 * 1024 * 1024) return { ok: false, error: 'Сүрөт өтө чоң (8 МБ чейин).' };
+
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(data);
+  } catch (e) {
+    return { ok: false, error: 'Сүрөт маалыматын окуу мүмкүн болгон жок.' };
+  }
+  if (!bytes.length) return { ok: false, error: 'Сүрөт маалыматы бош.' };
+  if (bytes.length > 8 * 1024 * 1024) return { ok: false, error: 'Сүрөт өтө чоң (8 МБ чейин).' };
+
+  function b(i) { return bytes[i] < 0 ? bytes[i] + 256 : bytes[i]; }
+  var mime = '';
+  var ext = '';
+  if (bytes.length > 3 && b(0) === 0xFF && b(1) === 0xD8 && b(2) === 0xFF) { mime = 'image/jpeg'; ext = 'jpg'; }
+  else if (bytes.length > 8 && b(0) === 0x89 && b(1) === 0x50 && b(2) === 0x4E && b(3) === 0x47) { mime = 'image/png'; ext = 'png'; }
+  else if (bytes.length > 12 && b(0) === 0x52 && b(1) === 0x49 && b(2) === 0x46 && b(3) === 0x46 && b(8) === 0x57 && b(9) === 0x45 && b(10) === 0x42 && b(11) === 0x50) { mime = 'image/webp'; ext = 'webp'; }
+  if (!mime) return { ok: false, error: 'Файл сүрөт эмес. JPG, PNG же WEBP жүктөңүз.' };
+
+  var base = String(body.name || 'image').replace(/\.[a-z0-9]+$/i, '').replace(/[^\w\-\u0400-\u04FF]+/g, '_').slice(0, 60) || 'image';
+  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Bishkek', 'yyyyMMdd_HHmmss');
+  var folder = getImageFolder_();
+  var file = folder.createFile(Utilities.newBlob(bytes, mime, 'chyi_' + stamp + '_' + base + '.' + ext));
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    return { ok: false, error: 'Сүрөт сакталды, бирок аны жалпыга ачуу мүмкүн болгон жок: ' + String(e && e.message || e), fileId: file.getId() };
+  }
+  var fileId = file.getId();
+  return {
+    ok: true,
+    fileId: fileId,
+    url: 'https://lh3.googleusercontent.com/d/' + fileId + '=w1600',
+    thumbUrl: 'https://lh3.googleusercontent.com/d/' + fileId + '=w400'
+  };
 }

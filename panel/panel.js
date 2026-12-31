@@ -15,6 +15,7 @@
     courses: [],
     normative: [],
     contact: [],
+    media: [],
     teachers: [],
     teacherFilter: 'all',
     teacherCourse: '',
@@ -50,6 +51,7 @@
       navNormative: 'Документтер',
       navTeachers: 'Мугалимдер',
       navContact: 'Байланыш',
+      navMedia: 'Медиа',
       viewPublicSite: '🌐 Сайтты көрүү ↗',
       openContentSheet: '📄 «Сайт мазмуну» таблицасы ↗',
       settingsBtn: '⚙ Туташтыруу / Сыр сөз',
@@ -105,6 +107,7 @@
       navNormative: 'Документы',
       navTeachers: 'Учителя',
       navContact: 'Контакты',
+      navMedia: 'Медиа',
       viewPublicSite: '🌐 Открыть сайт ↗',
       openContentSheet: '📄 Таблица «Сайт мазмуну» ↗',
       settingsBtn: '⚙ Подключение / Пароль',
@@ -223,6 +226,7 @@
       state.courses = all.courses || [];
       state.normative = all.normative || [];
       state.contact = all.contact || [];
+      state.media = Array.isArray(all.media) ? all.media : [];
       state.teachers = tch.teachers || [];
       updateBadges();
       $('sync-status').textContent = window.__CHYI_PANEL_MOCK__ ? tr('demoMode') : tr('synced');
@@ -242,6 +246,8 @@
     var totalCourses = (window.CHYI_DEPARTMENTS || []).reduce(function (s, d) { return s + d.courses.length; }, 0) || 21;
     $('badge-courses').textContent = String(totalCourses);
     var pending = state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length;
+    var bm = $('badge-media');
+    if (bm) bm.textContent = String(state.media.length);
     var bp = $('badge-pending');
     bp.textContent = String(pending);
     bp.hidden = pending === 0;
@@ -254,7 +260,7 @@
     });
     var titleKey = {
       dashboard: 'navDashboard', news: 'navNews', events: 'navEvents',
-      courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', contact: 'navContact'
+      courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', contact: 'navContact', media: 'navMedia'
     }[sec] || 'navDashboard';
     $('section-heading').textContent = tr(titleKey);
     $('sidebar').classList.remove('is-open');
@@ -270,6 +276,7 @@
     else if (state.section === 'normative') renderNormative(root);
     else if (state.section === 'teachers') renderTeachers(root);
     else if (state.section === 'contact') renderContact(root);
+    else if (state.section === 'media') renderMedia(root);
   }
 
   function renderDashboard(root) {
@@ -306,6 +313,215 @@
     $('qa-teachers').onclick = function () { switchSection('teachers'); };
   }
 
+
+  /* ==================== MEDIA: images & video links ==================== */
+  var mediaUploadBusy = 0;
+
+  function driveImageUrl(u, size) {
+    var s = String(u || '').trim();
+    var m = /(?:drive\.google\.com\/(?:file\/d\/|open\?(?:[^#]*&)?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)|docs\.google\.com\/(?:uc|file\/d\/)\??(?:[^#]*&)?id=)([a-zA-Z0-9_-]{10,})/.exec(s);
+    if (!m) m = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})/.exec(s);
+    if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w' + (size || 1600);
+    return s;
+  }
+
+  function safeHttp(u) {
+    var s = String(u || '').trim();
+    if (!s) return '';
+    try {
+      var p = new URL(s, location.href);
+      return /^https?:$/.test(p.protocol) ? p.href : '';
+    } catch (e) { return ''; }
+  }
+
+  function parseVideoLink(raw) {
+    var s = safeHttp(raw);
+    if (!s) return null;
+    var u;
+    try { u = new URL(s); } catch (e) { return null; }
+    var host = u.hostname.replace(/^(www|m|mobile)\./, '').toLowerCase();
+    var path = u.pathname;
+    var m;
+    if (host === 'youtu.be') {
+      m = /^\/([A-Za-z0-9_-]{11})/.exec(path);
+      if (m) return { provider: 'youtube', id: m[1], label: 'YouTube' };
+    }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      m = /^\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{11})/.exec(path);
+      var v = u.searchParams.get('v');
+      if (!m && v && /^[A-Za-z0-9_-]{11}$/.test(v)) m = [null, v];
+      if (m) return { provider: 'youtube', id: m[1], label: 'YouTube' };
+    }
+    if (host === 'instagram.com' || host === 'instagr.am') {
+      m = /^\/(?:[A-Za-z0-9_.]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/.exec(path);
+      if (m) return { provider: 'instagram', id: m[2], kind: m[1] === 'reels' ? 'reel' : m[1], label: 'Instagram' };
+    }
+    if (host === 'tiktok.com') {
+      m = /\/video\/(\d+)/.exec(path) || /^\/(?:embed(?:\/v2)?|v)\/(\d+)/.exec(path);
+      if (m) return { provider: 'tiktok', id: m[1], label: 'TikTok' };
+      if (host === 'tiktok.com' && /^\/t\//.test(path)) return { provider: 'tiktok', id: '', label: 'TikTok' };
+    }
+    if (host === 'vm.tiktok.com' || host === 'vt.tiktok.com') return { provider: 'tiktok', id: '', label: 'TikTok' };
+    if (host === 'facebook.com' || host === 'fb.watch' || host === 'fb.com' || host === 'web.facebook.com') {
+      return { provider: 'facebook', id: s, label: 'Facebook' };
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      m = /\/(?:video\/)?(\d+)/.exec(path);
+      if (m) return { provider: 'vimeo', id: m[1], label: 'Vimeo' };
+    }
+    return { provider: 'link', id: '', label: '' };
+  }
+
+  function videoHintHtml(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var info = parseVideoLink(s);
+    if (!info) return '<span class="vh-bad">⚠ ' + esc(L('Шилтеме туура эмес (https:// менен башталышы керек).', 'Неверная ссылка (должна начинаться с https://).')) + '</span>';
+    if (info.provider === 'link' || (info.provider === 'tiktok' && !info.id)) {
+      return '<span class="vh-warn">↗ ' + esc(L('Бул шилтеме таанылган жок — сайтта «Видеону көрүү ↗» шилтемеси катары чыгат.', 'Ссылка не распознана — на сайте появится ссылка «Смотреть видео ↗».')) + '</span>';
+    }
+    return '<span class="vh-ok">✓ ' + esc(info.label) + ' · ' + esc(L('сайтта видео ойноткуч болуп чыгат', 'на сайте появится видеоплеер')) + '</span>';
+  }
+
+  function imageFieldHtml(name, value, label) {
+    var v = String(value || '');
+    return '<div class="media-field" data-image-field="' + esc(name) + '">' +
+      '<span class="media-label">' + esc(label || L('Сүрөт', 'Изображение')) + '</span>' +
+      '<div class="media-preview"' + (v ? '' : ' hidden') + '><img src="' + esc(driveImageUrl(v, 400)) + '" alt=""></div>' +
+      '<div class="media-actions">' +
+        '<label class="btn btn-outline btn-sm media-upload-btn">📁 ' + esc(L('Сүрөт жүктөө', 'Загрузить изображение')) +
+          '<input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="media-file" hidden></label>' +
+        '<button type="button" class="btn btn-outline btn-sm media-clear"' + (v ? '' : ' hidden') + '>✕ ' + esc(L('Сүрөттү алып салуу', 'Убрать изображение')) + '</button>' +
+      '</div>' +
+      '<label class="field"><span>' + esc(L('же сүрөт шилтемеси (URL)', 'или ссылка на изображение (URL)')) + '</span>' +
+        '<input name="' + esc(name) + '" type="url" class="media-url" value="' + esc(v) + '" placeholder="https://..."></label>' +
+      '<p class="hint media-status">' + esc(L('JPG, PNG же WEBP. Сүрөт өзү кичирейтилип, Google Drive\'дагы «ЧОББИ — Сайт сүрөттөрү» папкасына сакталат.', 'JPG, PNG или WEBP. Изображение уменьшается и сохраняется в папку «ЧОББИ — Сайт сүрөттөрү» на Google Drive.')) + '</p>' +
+    '</div>';
+  }
+
+  function videoFieldHtml(name, value, required) {
+    var v = String(value || '');
+    return '<div class="media-field video-field">' +
+      '<label class="field"><span>🎬 ' + esc(required ? L('Видео шилтеме *', 'Ссылка на видео *') : L('Видео шилтеме (милдеттүү эмес)', 'Ссылка на видео (необязательно)')) + '</span>' +
+        '<input name="' + esc(name) + '" type="url" class="video-url" value="' + esc(v) + '" placeholder="https://youtu.be/... же Instagram, TikTok, Facebook, Vimeo"></label>' +
+      '<p class="hint video-detect">' + (v ? videoHintHtml(v) : esc(L('YouTube, Instagram, TikTok, Facebook, Vimeo. Видео файл жүктөлбөйт — шилтеме гана коюлат.', 'YouTube, Instagram, TikTok, Facebook, Vimeo. Видеофайл не загружается — добавляется только ссылка.'))) + '</p>' +
+    '</div>';
+  }
+
+  function compressImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var typeOk = /^image\/(jpeg|jpg|png|webp)$/i.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name || '');
+      if (!typeOk) { reject(new Error(L('JPG, PNG же WEBP сүрөт тандаңыз.', 'Выберите изображение JPG, PNG или WEBP.'))); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1600;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          URL.revokeObjectURL(url);
+          resolve(dataUrl);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(L('Сүрөттү окуу мүмкүн болгон жок.', 'Не удалось прочитать изображение.'))); };
+      img.src = url;
+    });
+  }
+
+  function uploadErrorText(err) {
+    var msg = String(err && err.message || err || '');
+    if (/Unknown action/i.test(msg)) {
+      return L('Сервер али жаңыртыла элек: сүрөт жүктөө сервер жаңыртылгандан кийин иштейт. Азырынча сүрөт шилтемесин (URL) койсоңуз болот.', 'Сервер ещё не обновлён: загрузка изображений заработает после обновления сервера. Пока можно указать ссылку (URL) на изображение.');
+    }
+    return L('Сүрөт жүктөлгөн жок: ', 'Изображение не загружено: ') + msg;
+  }
+
+  function setImagePreview(field, url) {
+    var prev = field.querySelector('.media-preview');
+    var img = prev.querySelector('img');
+    var clear = field.querySelector('.media-clear');
+    if (url) {
+      img.src = driveImageUrl(url, 400);
+      prev.hidden = false;
+      clear.hidden = false;
+    } else {
+      img.removeAttribute('src');
+      prev.hidden = true;
+      clear.hidden = true;
+    }
+  }
+
+  function bindMediaFields(root) {
+    root = root || $('modal-body');
+    root.querySelectorAll('[data-image-field]').forEach(function (field) {
+      if (field.dataset.bound) return;
+      field.dataset.bound = '1';
+      var input = field.querySelector('.media-url');
+      var fileInput = field.querySelector('.media-file');
+      var status = field.querySelector('.media-status');
+      var prevImg = field.querySelector('.media-preview img');
+      prevImg.onerror = function () { field.querySelector('.media-preview').classList.add('is-broken'); };
+      prevImg.onload = function () { field.querySelector('.media-preview').classList.remove('is-broken'); };
+      input.addEventListener('input', function () { setImagePreview(field, input.value.trim()); });
+      field.querySelector('.media-clear').onclick = function () {
+        input.value = '';
+        setImagePreview(field, '');
+        status.textContent = L('Сүрөт алынып салынды. Сактоону унутпаңыз.', 'Изображение убрано. Не забудьте сохранить.');
+      };
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        fileInput.value = '';
+        if (!file) return;
+        status.textContent = L('Сүрөт даярдалууда…', 'Подготовка изображения…');
+        mediaUploadBusy++;
+        compressImageFile(file).then(function (dataUrl) {
+          status.textContent = L('Сүрөт жүктөлүүдө…', 'Загрузка изображения…');
+          field.querySelector('.media-preview').hidden = false;
+          field.querySelector('.media-preview img').src = dataUrl;
+          return apiCall('admin_upload_image', { name: file.name || 'image.jpg', mimeType: 'image/jpeg', data: dataUrl.split(',')[1] });
+        }).then(function (res) {
+          if (!res || !res.url) throw new Error(L('Сервер сүрөттүн дарегин кайтарган жок.', 'Сервер не вернул адрес изображения.'));
+          input.value = res.url;
+          setImagePreview(field, res.url);
+          status.textContent = L('✓ Сүрөт жүктөлдү. Эми «Сактоо» баскычын басыңыз.', '✓ Изображение загружено. Теперь нажмите «Сохранить».');
+        }).catch(function (err) {
+          status.textContent = '⚠ ' + uploadErrorText(err);
+          setImagePreview(field, input.value.trim());
+        }).then(function () { mediaUploadBusy = Math.max(0, mediaUploadBusy - 1); });
+      });
+    });
+    root.querySelectorAll('.video-url').forEach(function (inp) {
+      if (inp.dataset.bound) return;
+      inp.dataset.bound = '1';
+      inp.addEventListener('input', function () {
+        var out = inp.closest('.video-field').querySelector('.video-detect');
+        out.innerHTML = inp.value.trim() ? videoHintHtml(inp.value) : '';
+      });
+    });
+  }
+
+  function checkMediaBeforeSave(fd, videoNames) {
+    if (mediaUploadBusy > 0) throw new Error(L('Сүрөт жүктөлүп жатат, бир аз күтө туруңуз.', 'Изображение загружается, подождите немного.'));
+    (videoNames || []).forEach(function (n) {
+      var v = String(fd.get(n) || '').trim();
+      if (v && !safeHttp(v)) throw new Error(L('Видео шилтемеси туура эмес (https:// менен башталышы керек).', 'Неверная ссылка на видео (должна начинаться с https://).'));
+    });
+  }
+
+  function cleanImageValue(v) {
+    var s = String(v || '').trim();
+    if (s && !safeHttp(s)) throw new Error(L('Сүрөт шилтемеси туура эмес (https:// менен башталышы керек).', 'Неверная ссылка на изображение (должна начинаться с https://).'));
+    return s;
+  }
+
   /* ==================== NEWS ==================== */
   function renderNews(root) {
     var q = state.newsQuery.toLowerCase();
@@ -324,11 +540,12 @@
           (items.length ? items.map(function (it) {
             var active = it.active !== false;
             return '<div class="item-row' + (active ? '' : ' is-hidden') + '">' +
-              (it.image_url ? '<img class="item-thumb" src="' + esc(it.image_url) + '" alt="">' : '') +
+              (it.image_url ? '<img class="item-thumb" src="' + esc(driveImageUrl(it.image_url, 400)) + '" alt="">' : '') +
               '<div class="item-main">' +
                 '<div class="item-head">' +
                   '<span class="pill ' + (active ? 'pill-ok' : 'pill-muted') + '">' + esc(active ? tr('published') : tr('hidden')) + '</span>' +
                   '<span class="item-meta">' + esc(it.date || '') + (it.source_ky ? ' · ' + esc(it.source_ky) : '') + '</span>' +
+                  (it.video_url ? '<span class="pill pill-media">🎬 ' + esc(L('Видео', 'Видео')) + '</span>' : '') +
                 '</div>' +
                 '<h4 class="item-title">' + esc(it.title_ky || it.title_ru) + '</h4>' +
                 '<p class="item-desc">' + esc(it.text_ky || it.text_ru) + '</p>' +
@@ -381,10 +598,12 @@
       '<label class="field"><span>Заголовок (на русском, необязательно)</span><input name="title_ru" value="' + esc(it.title_ru || '') + '"></label>' +
       '<label class="field"><span>Текст (кыргызча) *</span><textarea name="text_ky" rows="3" required>' + esc(it.text_ky || '') + '</textarea></label>' +
       '<label class="field"><span>Текст (на русском)</span><textarea name="text_ru" rows="2">' + esc(it.text_ru || '') + '</textarea></label>' +
-      '<label class="field"><span>Сүрөт шилтемеси (URL)</span><input name="image_url" type="url" value="' + esc(it.image_url || '') + '" placeholder="https://..."></label>' +
+      imageFieldHtml('image_url', it.image_url, L('Сүрөт', 'Изображение')) +
+      videoFieldHtml('video_url', it.video_url) +
       '<label class="field"><span>Толук макала шилтемеси (URL)</span><input name="link_url" type="url" value="' + esc(it.link_url || '') + '" placeholder="https://..."></label>' +
       '<label class="check-field"><input type="checkbox" name="active"' + (it.active !== false ? ' checked' : '') + '> Сайтта жарыялоо</label>',
       function (fd) {
+        checkMediaBeforeSave(fd, ['video_url']);
         var payload = {
           id: it.id || '',
           active: fd.get('active') === 'on',
@@ -393,7 +612,8 @@
           title_ru: fd.get('title_ru').trim(),
           text_ky: fd.get('text_ky').trim(),
           text_ru: fd.get('text_ru').trim(),
-          image_url: fd.get('image_url').trim(),
+          image_url: cleanImageValue(fd.get('image_url')),
+          video_url: String(fd.get('video_url') || '').trim(),
           link_url: fd.get('link_url').trim(),
           source_ky: fd.get('source_ky').trim(),
           source_ru: fd.get('source_ky').trim()
@@ -423,9 +643,11 @@
           (items.length ? items.map(function (ev) {
             var active = ev.active !== false;
             return '<div class="item-row' + (active ? '' : ' is-hidden') + '">' +
+              (ev.image_url ? '<img class="item-thumb" src="' + esc(driveImageUrl(ev.image_url, 400)) + '" alt="">' : '') +
               '<div class="item-main">' +
                 '<div class="item-head">' +
                   '<span class="pill ' + (active ? 'pill-ok' : 'pill-muted') + '">' + esc(ev.date || 'Дата жок') + '</span>' +
+                  (ev.video_url ? '<span class="pill pill-media">🎬 Видео</span>' : '') +
                   (ev.place_ky ? '<span class="item-meta">📍 ' + esc(ev.place_ky) + '</span>' : '') +
                 '</div>' +
                 '<h4 class="item-title">' + esc(ev.title_ky || ev.title_ru) + '</h4>' +
@@ -469,8 +691,11 @@
       '<label class="field"><span>Иш-чаранын аталышы (кыргызча) *</span><input name="title_ky" value="' + esc(it.title_ky || '') + '" required></label>' +
       '<label class="field"><span>Название (на русском)</span><input name="title_ru" value="' + esc(it.title_ru || '') + '"></label>' +
       '<label class="field"><span>Шилтеме (милдеттүү эмес)</span><input name="link_url" type="url" value="' + esc(it.link_url || '') + '" placeholder="https://..."></label>' +
+      imageFieldHtml('image_url', it.image_url, L('Сүрөт', 'Изображение')) +
+      videoFieldHtml('video_url', it.video_url) +
       '<label class="check-field"><input type="checkbox" name="active"' + (it.active !== false ? ' checked' : '') + '> Сайтта көрсөтүү</label>',
       function (fd) {
+        checkMediaBeforeSave(fd, ['video_url']);
         var payload = {
           id: it.id || '',
           active: fd.get('active') === 'on',
@@ -479,7 +704,9 @@
           title_ru: fd.get('title_ru').trim(),
           place_ky: fd.get('place_ky').trim(),
           place_ru: fd.get('place_ky').trim(),
-          link_url: fd.get('link_url').trim()
+          link_url: fd.get('link_url').trim(),
+          image_url: cleanImageValue(fd.get('image_url')),
+          video_url: String(fd.get('video_url') || '').trim()
         };
         return apiCall('admin_save_item', { section: 'events', item: payload }).then(function (r) {
           payload.id = r.id || payload.id;
@@ -491,6 +718,165 @@
         });
       }
     );
+  }
+
+  /* ==================== MEDIA (Галерея) ==================== */
+  function mediaThumb(m) {
+    if (m.type === 'video') {
+      var info = parseVideoLink(m.url);
+      if (m.image) return driveImageUrl(m.image, 400);
+      if (info && info.provider === 'youtube') return 'https://i.ytimg.com/vi/' + info.id + '/hqdefault.jpg';
+      return '';
+    }
+    return driveImageUrl(m.url || m.image, 400);
+  }
+
+  function renderMedia(root) {
+    var items = state.media.slice().sort(function (a, b) {
+      var ao = a.order === '' || a.order == null ? Infinity : Number(a.order);
+      var bo = b.order === '' || b.order == null ? Infinity : Number(b.order);
+      if (isNaN(ao)) ao = Infinity;
+      if (isNaN(bo)) bo = Infinity;
+      if (ao !== bo) return ao - bo;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="toolbar">' +
+          '<div class="toolbar-filters"><span class="hint">' + esc(L('Сүрөттөр жана видео шилтемелер сайттын «Медиа / Галерея» бөлүмүндө көрсөтүлөт. Бул жерде эч нерсе жок болсо, ал бөлүм сайтта көрүнбөйт.', 'Изображения и ссылки на видео показываются в разделе «Медиа / Галерея» на сайте. Если здесь пусто, раздел на сайте не отображается.')) + '</span></div>' +
+          '<div class="toolbar-actions">' +
+            '<button type="button" class="btn btn-yellow" id="btn-add-media-image">🖼 ' + esc(L('+ Сүрөт кошуу', '+ Добавить изображение')) + '</button>' +
+            '<button type="button" class="btn btn-violet" id="btn-add-media-video">🎬 ' + esc(L('+ Видео кошуу', '+ Добавить видео')) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="media-admin-grid">' +
+          (items.length ? items.map(function (m) {
+            var vis = m.visible !== false;
+            var th = mediaThumb(m);
+            var info = m.type === 'video' ? parseVideoLink(m.url) : null;
+            return '<div class="media-admin-card' + (vis ? '' : ' is-hidden') + '">' +
+              '<div class="media-admin-thumb' + (m.type === 'video' ? ' is-video' : '') + '">' +
+                (th ? '<img src="' + esc(th) + '" alt="" loading="lazy">' : '<span class="media-admin-ph">' + (m.type === 'video' ? '🎬' : '🖼') + '</span>') +
+                (m.type === 'video' ? '<span class="media-play-badge">▶</span>' : '') +
+              '</div>' +
+              '<div class="media-admin-body">' +
+                '<div class="item-head">' +
+                  '<span class="pill pill-media">' + (m.type === 'video' ? '🎬 ' + esc((info && info.label) || L('Видео', 'Видео')) : '🖼 ' + esc(L('Сүрөт', 'Фото'))) + '</span>' +
+                  '<span class="pill ' + (vis ? 'pill-ok' : 'pill-muted') + '">' + esc(vis ? tr('published') : tr('hidden')) + '</span>' +
+                  (m.order !== '' && m.order != null ? '<span class="item-meta">№ ' + esc(m.order) + '</span>' : '') +
+                '</div>' +
+                '<h4 class="item-title">' + esc(m.title_ky || m.title_ru || L('(аталышы жок)', '(без названия)')) + '</h4>' +
+                '<div class="item-meta media-admin-url">' + esc(m.type === 'video' ? m.url : (m.url || m.image)) + '</div>' +
+              '</div>' +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-mact="toggle" data-id="' + esc(m.id) + '">' + esc(vis ? tr('hide') : tr('show')) + '</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-mact="edit" data-id="' + esc(m.id) + '">' + esc(tr('edit')) + '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-mact="del" data-id="' + esc(m.id) + '">' + esc(tr('del')) + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') : '<div class="empty-state">' + esc(L('Азырынча медиа жок. «+ Сүрөт кошуу» же «+ Видео кошуу» баскычын басыңыз.', 'Медиа пока нет. Нажмите «+ Добавить изображение» или «+ Добавить видео».')) + '</div>') +
+        '</div>' +
+      '</div>';
+
+    $('btn-add-media-image').onclick = function () { openMediaModal(null, 'image'); };
+    $('btn-add-media-video').onclick = function () { openMediaModal(null, 'video'); };
+    root.querySelectorAll('[data-mact]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.id;
+        var m = state.media.find(function (x) { return x.id === id; });
+        if (!m) return;
+        if (btn.dataset.mact === 'edit') openMediaModal(m);
+        else if (btn.dataset.mact === 'toggle') {
+          var updated = Object.assign({}, m, { visible: m.visible === false });
+          apiCall('admin_save_item', { section: 'media', item: updated }).then(function () {
+            m.visible = updated.visible;
+            toast(tr('savedOk'));
+            renderMedia(root);
+          }).catch(function (e) { toast(mediaSaveError(e)); });
+        } else if (btn.dataset.mact === 'del') {
+          if (!confirm(L('Бул медианы өчүрөсүзбү?', 'Удалить этот медиафайл?'))) return;
+          apiCall('admin_delete_item', { section: 'media', id: id }).then(function () {
+            state.media = state.media.filter(function (x) { return x.id !== id; });
+            updateBadges();
+            toast(tr('deletedOk'));
+            renderMedia(root);
+          }).catch(function (e) { toast(mediaSaveError(e)); });
+        }
+      };
+    });
+  }
+
+  function mediaSaveError(e) {
+    var msg = String(e && e.message || e);
+    if (/Белгисиз бөлүм|Unknown action/i.test(msg)) {
+      return L('Сервер али жаңыртыла элек: «Медиа» бөлүмү сервер жаңыртылгандан кийин иштейт.', 'Сервер ещё не обновлён: раздел «Медиа» заработает после обновления сервера.');
+    }
+    return msg;
+  }
+
+  function openMediaModal(item, defaultType) {
+    var it = item || { type: defaultType || 'image', date: new Date().toISOString().slice(0, 10), visible: true, order: '' };
+    var type = it.type === 'video' ? 'video' : 'image';
+    var imgVal = type === 'image' ? (it.url || it.image || '') : '';
+    openModal(item ? L('Медианы өзгөртүү', 'Изменить медиа') : (type === 'video' ? L('Видео кошуу', 'Добавить видео') : L('Сүрөт кошуу', 'Добавить изображение')),
+      '<div class="media-type-switch" role="radiogroup">' +
+        '<label class="media-type-opt"><input type="radio" name="type" value="image"' + (type === 'image' ? ' checked' : '') + '> 🖼 ' + esc(L('Сүрөт', 'Изображение')) + '</label>' +
+        '<label class="media-type-opt"><input type="radio" name="type" value="video"' + (type === 'video' ? ' checked' : '') + '> 🎬 ' + esc(L('Видео (шилтеме)', 'Видео (ссылка)')) + '</label>' +
+      '</div>' +
+      '<div data-media-part="image"' + (type === 'image' ? '' : ' hidden') + '>' +
+        imageFieldHtml('image_src', imgVal, L('Сүрөт', 'Изображение')) +
+      '</div>' +
+      '<div data-media-part="video"' + (type === 'video' ? '' : ' hidden') + '>' +
+        videoFieldHtml('video_link', type === 'video' ? it.url : '', true) +
+        imageFieldHtml('poster_src', type === 'video' ? (it.image || '') : '', L('Видеонун мукаба сүрөтү (милдеттүү эмес)', 'Обложка видео (необязательно)')) +
+      '</div>' +
+      '<label class="field"><span>' + esc(L('Аталышы (кыргызча)', 'Название (на кыргызском)')) + '</span><input name="title_ky" value="' + esc(it.title_ky || '') + '"></label>' +
+      '<label class="field"><span>' + esc(L('Аталышы (орусча, милдеттүү эмес)', 'Название (на русском, необязательно)')) + '</span><input name="title_ru" value="' + esc(it.title_ru || '') + '"></label>' +
+      '<div class="field-grid-2">' +
+        '<label class="field"><span>' + esc(L('Дата', 'Дата')) + '</span><input name="date" type="date" value="' + esc(it.date || '') + '"></label>' +
+        '<label class="field"><span>' + esc(L('Ирети (1, 2, 3…)', 'Порядок (1, 2, 3…)')) + '</span><input name="order" type="number" min="0" step="1" value="' + esc(it.order == null ? '' : it.order) + '"></label>' +
+      '</div>' +
+      '<label class="check-field"><input type="checkbox" name="visible"' + (it.visible !== false ? ' checked' : '') + '> ' + esc(L('Сайтта көрсөтүү', 'Показывать на сайте')) + '</label>',
+      function (fd) {
+        var t = fd.get('type') === 'video' ? 'video' : 'image';
+        checkMediaBeforeSave(fd, ['video_link']);
+        var payload = {
+          id: it.id || '',
+          type: t,
+          title_ky: String(fd.get('title_ky') || '').trim(),
+          title_ru: String(fd.get('title_ru') || '').trim(),
+          date: fd.get('date') || '',
+          order: String(fd.get('order') || '').trim(),
+          visible: fd.get('visible') === 'on',
+          url: '',
+          image: ''
+        };
+        if (t === 'image') {
+          payload.url = cleanImageValue(fd.get('image_src'));
+          payload.image = payload.url;
+          if (!payload.url) throw new Error(L('Сүрөт жүктөңүз же сүрөт шилтемесин жазыңыз.', 'Загрузите изображение или укажите ссылку.'));
+        } else {
+          payload.url = String(fd.get('video_link') || '').trim();
+          payload.image = cleanImageValue(fd.get('poster_src'));
+          if (!payload.url) throw new Error(L('Видео шилтемесин жазыңыз.', 'Укажите ссылку на видео.'));
+        }
+        return apiCall('admin_save_item', { section: 'media', item: payload }).then(function (r) {
+          payload.id = r.id || payload.id;
+          var idx = state.media.findIndex(function (x) { return x.id === payload.id; });
+          if (idx >= 0) state.media[idx] = payload; else state.media.push(payload);
+          updateBadges();
+          toast(tr('savedOk'));
+          renderSection();
+        }).catch(function (e) { throw new Error(mediaSaveError(e)); });
+      }
+    );
+    var body = $('modal-body');
+    body.querySelectorAll('input[name="type"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        body.querySelector('[data-media-part="image"]').hidden = r.value !== 'image';
+        body.querySelector('[data-media-part="video"]').hidden = r.value !== 'video';
+      });
+    });
   }
 
   /* ==================== COURSES ==================== */
@@ -798,6 +1184,8 @@
   function openModal(title, bodyHtml, onSubmit) {
     $('modal-title').textContent = title;
     $('modal-body').innerHTML = bodyHtml;
+    mediaUploadBusy = 0;
+    bindMediaFields($('modal-body'));
     currentModalSubmit = onSubmit;
     $('editor-modal').showModal();
   }
