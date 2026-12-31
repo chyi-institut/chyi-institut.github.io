@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3b2888">
+  <title>Админ панель · ЧОББИ</title>
+  <link rel="icon" href="../institute-logo.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="panel.css?v=20270101adm1">
+  <script src="../courses.js?v=20261231nocab" defer></script>
+  <script src="panel.js?v=20270101adm1" defer></script>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-shell">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="../institute-logo.jpg" alt="ЧОББИ" width="52" height="52">
+        <div>
+          <span class="login-eyebrow" data-t="brandSub">Чүй облустук билим берүү институту</span>
+          <h1 data-t="loginTitle">Админ панель</h1>
+        </div>
+      </div>
+      <p class="login-desc" data-t="loginDesc">Сайттын мазмунун жана мугалимдерге уруксатты башкаруу үчүн кириңиз.</p>
+      <form id="login-form" class="form-stack" autocomplete="off">
+        <label class="field">
+          <span data-t="loginLabel">Логин</span>
+          <input id="login-user" type="text" required autocomplete="username" placeholder="admin">
+        </label>
+        <label class="field">
+          <span data-t="passLabel">Сыр сөз</span>
+          <div class="pass-wrap">
+            <input id="login-pass" type="password" required autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="icon-btn" id="toggle-pass" aria-label="Сыр сөздү көрсөтүү">👁</button>
+          </div>
+        </label>
+        <details id="api-setup-box" class="setup-details">
+          <summary data-t="apiSetupSummary">⚙ Сервер дареги (Apps Script Web App URL)</summary>
+          <label class="field" style="margin-top:10px">
+            <span data-t="apiUrlLabel">Web App URL</span>
+            <input id="login-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+          </label>
+          <p class="hint" data-t="apiUrlHint">Бир жолу жазылат жана ушул браузерде сакталат.</p>
+        </details>
+        <p id="login-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-yellow btn-lg" id="login-submit" data-t="loginBtn">Кирүү</button>
+      </form>
+      <div class="login-foot">
+        <div class="lang-switch" role="group" aria-label="Тил">
+          <button type="button" class="lang-btn is-active" data-lang="ky">КЫР</button>
+          <button type="button" class="lang-btn" data-lang="ru">РУС</button>
+        </div>
+        <a href="../index.html" class="text-link" target="_blank" rel="noopener" data-t="openSite">Сайтты ачуу ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Бөлүмдөр">
+      <div class="sidebar-head">
+        <img src="../institute-logo.jpg" alt="ЧОББИ" width="40" height="40">
+        <div>
+          <strong>ЧОББИ</strong>
+          <span data-t="panelLabel">Админ панель</span>
+        </div>
+        <button type="button" class="mobile-close" id="close-sidebar" aria-label="Жабуу">✕</button>
+      </div>
+      <nav class="side-nav" id="side-nav">
+        <button type="button" class="nav-item is-active" data-section="dashboard">
+          <span class="nav-ico">📊</span><span data-t="navDashboard">Башкы такта</span>
+        </button>
+        <button type="button" class="nav-item" data-section="news">
+          <span class="nav-ico">📰</span><span data-t="navNews">Жарыялар</span>
+          <span class="nav-badge" id="badge-news">0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="events">
+          <span class="nav-ico">📅</span><span data-t="navEvents">Иш-чаралар</span>
+          <span class="nav-badge" id="badge-events">0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="courses">
+          <span class="nav-ico">🎓</span><span data-t="navCourses">Курстар</span>
+          <span class="nav-badge" id="badge-courses">21</span>
+        </button>
+        <button type="button" class="nav-item" data-section="normative">
+          <span class="nav-ico">📚</span><span data-t="navNormative">Документтер</span>
+          <span class="nav-badge" id="badge-normative">0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="teachers">
+          <span class="nav-ico">👩‍🏫</span><span data-t="navTeachers">Мугалимдер</span>
+          <span class="nav-badge badge-warn" id="badge-pending" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-section="contact">
+          <span class="nav-ico">📞</span><span data-t="navContact">Байланыш</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <a class="side-link" href="../index.html" target="_blank" rel="noopener" data-t="viewPublicSite">🌐 Сайтты көрүү ↗</a>
+        <a class="side-link" href="https://docs.google.com/spreadsheets/d/1sRhraYnTlHTsE4sICVN6W9SQK_a5vVZElanbqJOUIrA/edit" target="_blank" rel="noopener" data-t="openContentSheet">📄 «Сайт мазмуну» таблицасы ↗</a>
+        <button type="button" class="side-link" id="open-settings-btn" data-t="settingsBtn">⚙ Туташтыруу / Сыр сөз</button>
+        <button type="button" class="side-link side-logout" id="logout-btn" data-t="logoutBtn">🚪 Чыгуу</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="hamburger" id="open-sidebar" aria-label="Меню">☰</button>
+          <h2 id="section-heading" data-t="navDashboard">Башкы такта</h2>
+        </div>
+        <div class="topbar-right">
+          <span class="sync-pill" id="sync-status">● Синхрондолду</span>
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-all-btn" data-t="refreshBtn">↻ Жаңыртуу</button>
+          <div class="lang-switch" role="group" aria-label="Тил">
+            <button type="button" class="lang-btn is-active" data-lang="ky">КЫР</button>
+            <button type="button" class="lang-btn" data-lang="ru">РУС</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area" id="content-area">
+        <!-- Rendered dynamically per section -->
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <dialog id="editor-modal" class="modal">
+    <form id="editor-form" class="modal-box" method="dialog">
+      <div class="modal-head">
+        <h3 id="modal-title">Түзөтүү</h3>
+        <button type="button" class="icon-btn" id="modal-close" aria-label="Жабуу">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="modal-cancel" data-t="cancelBtn">Жокко чыгаруу</button>
+        <button type="submit" class="btn btn-yellow" id="modal-save" data-t="saveBtn">Сактоо</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -677,6 +677,7 @@ function renderCourseSchedule() {
 }
 
 registerInstituteCourses();
+window.addEventListener('chyi:courses-updated', function () { renderInstituteCourses(); });
 
 function courseChevron() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

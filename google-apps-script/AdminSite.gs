@@ -1,0 +1,486 @@
+/**
+ * Чүй облустук билим берүү институту — Админ панель жана Сайт мазмуну (Apps Script)
+ *
+ * Орнатуу (бир жолу):
+ * 1. Google Drive'дагы «Сайт мазмуну — ЧОББИ» таблицасын ачыңыз.
+ * 2. Жогорку менюдан: Кеңейтүүлөр (Расширения) → Apps Script.
+ * 3. Бардык эски кодду өчүрүп, ушул файлдын кодун толугу менен чаптап, сактаңыз (Ctrl+S).
+ * 4. Жөндөөлөр (Настройки проекта, шестерёнка белгиси) → Свойства скрипта → Добавить свойство:
+ *      ADMIN_LOGIN    = admin   (же өзүңүз каалаган логин)
+ *      ADMIN_PASSWORD = (өзүңүздүн бекем сыр сөзүңүз)
+ *    Сактаңыз.
+ * 5. Оң жогорку бурчта: Начать развёртывание (Deploy) → Новое развёртывание → Веб-приложение:
+ *      - Запуск от имени: Мен (Me)
+ *      - У кого есть доступ: Все (Anyone)
+ *    → Развернуть → Уруксат берүү → чыккан Web App URL дарегин көчүрүп алыңыз.
+ * 6. Ал шилтемени Админ панелдеги «Туташтыруу» бөлүмүнө чаптаңыз.
+ */
+
+var CONTENT_SHEET_ID = '1sRhraYnTlHTsE4sICVN6W9SQK_a5vVZElanbqJOUIrA';
+var COURSE_INDEX_SHEET_ID = '1P6a-3I0ZwQ-_YUjvSL2HT85pn_ZnNY3o3XUvdtBynRo';
+var SESSION_TTL_SEC = 21600; // 6 саат
+var VALID_TEACHER_STATUSES = ['Каралууда', 'Уруксат берилди', 'Өчүрүлгөн'];
+
+var TAB_SCHEMAS = {
+  news: {
+    sheet: 'Жарыялар',
+    keyField: 'id',
+    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'text_ky', 'text_ru', 'image_url', 'link_url', 'source_ky', 'source_ru', 'updated_at']
+  },
+  events: {
+    sheet: 'Иш-чаралар',
+    keyField: 'id',
+    cols: ['id', 'active', 'date', 'title_ky', 'title_ru', 'place_ky', 'place_ru', 'link_url', 'updated_at']
+  },
+  courses: {
+    sheet: 'Курстар',
+    keyField: 'course_id',
+    cols: ['course_id', 'visible', 'department', 'title_ky', 'title_ru', 'lead_ky', 'lead_ru', 'href', 'updated_at']
+  },
+  normative: {
+    sheet: 'Ченемдик документтер',
+    keyField: 'id',
+    cols: ['id', 'active', 'title', 'subject', 'type', 'date', 'number', 'language', 'url', 'note', 'updated_at']
+  },
+  contact: {
+    sheet: 'Байланыш',
+    keyField: 'key',
+    cols: ['key', 'value_ky', 'value_ru', 'updated_at']
+  }
+};
+
+function doGet(e) {
+  var params = (e && e.parameter) || {};
+  var action = String(params.action || 'public_site_content').trim();
+  var callback = params.callback ? String(params.callback).replace(/[^a-zA-Z0-9_$.]/g, '') : '';
+  var result;
+  try {
+    if (action === 'public_site_content') {
+      result = getPublicSiteContent_();
+    } else if (action === 'ping') {
+      result = { ok: true, service: 'chyi-admin', time: new Date().toISOString() };
+    } else {
+      result = { ok: false, error: 'Unsupported GET action. Use POST for admin actions.' };
+    }
+  } catch (err) {
+    result = { ok: false, error: String(err && err.message || err) };
+  }
+  return jsonOut_(result, callback);
+}
+
+function doPost(e) {
+  var body = {};
+  try {
+    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    body = JSON.parse(raw);
+  } catch (err) {
+    return jsonOut_({ ok: false, error: 'Invalid JSON body' });
+  }
+  var action = String(body.action || '').trim();
+  var result;
+  try {
+    if (action === 'public_site_content') {
+      result = getPublicSiteContent_();
+    } else if (action === 'admin_login') {
+      result = adminLogin_(body.login, body.password);
+    } else if (action === 'admin_logout') {
+      result = adminLogout_(body.token);
+    } else if (action === 'admin_verify') {
+      var sess = requireSession_(body.token);
+      result = { ok: true, login: sess.login, expiresAt: sess.expiresAt };
+    } else if (action === 'admin_list_all') {
+      requireSession_(body.token);
+      result = adminListAll_();
+    } else if (action === 'admin_save_item') {
+      requireSession_(body.token);
+      result = adminSaveItem_(body.section, body.item);
+    } else if (action === 'admin_delete_item') {
+      requireSession_(body.token);
+      result = adminDeleteItem_(body.section, body.id, !!body.soft);
+    } else if (action === 'admin_save_contact') {
+      requireSession_(body.token);
+      result = adminSaveContact_(body.items);
+    } else if (action === 'admin_list_teachers') {
+      requireSession_(body.token);
+      result = adminListTeachers_();
+    } else if (action === 'admin_set_teacher_status') {
+      requireSession_(body.token);
+      result = adminSetTeacherStatus_(body);
+    } else if (action === 'admin_change_password') {
+      var s = requireSession_(body.token);
+      result = adminChangePassword_(s.login, body.currentPassword, body.newPassword);
+    } else {
+      result = { ok: false, error: 'Unknown action: ' + action };
+    }
+  } catch (err) {
+    result = { ok: false, error: String(err && err.message || err), code: err && err.code || '' };
+  }
+  return jsonOut_(result);
+}
+
+function jsonOut_(obj, callback) {
+  var text = JSON.stringify(obj);
+  if (callback) {
+    return ContentService.createTextOutput(callback + '(' + text + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(text)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function sha256Hex_(str) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(str || ''), Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+function timingSafeEq_(a, b) {
+  a = String(a || '');
+  b = String(b || '');
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function verifyPassword_(inputPassword) {
+  var props = PropertiesService.getScriptProperties();
+  var storedHash = props.getProperty('ADMIN_PASSWORD_HASH');
+  var storedPlain = props.getProperty('ADMIN_PASSWORD');
+  if (!storedHash && !storedPlain) {
+    throw new Error('ADMIN_PASSWORD орнотула элек. Apps Script → Настройки проекта → Свойства скрипта бөлүмүнө ADMIN_PASSWORD кошуңуз.');
+  }
+  var inputHash = sha256Hex_(inputPassword);
+  if (storedHash) {
+    return timingSafeEq_(inputHash, storedHash.toLowerCase());
+  }
+  if (timingSafeEq_(String(inputPassword || ''), String(storedPlain))) {
+    props.setProperty('ADMIN_PASSWORD_HASH', inputHash);
+    props.deleteProperty('ADMIN_PASSWORD');
+    return true;
+  }
+  return false;
+}
+
+function adminLogin_(login, password) {
+  var props = PropertiesService.getScriptProperties();
+  var expectedLogin = (props.getProperty('ADMIN_LOGIN') || 'admin').trim().toLowerCase();
+  var gotLogin = String(login || '').trim().toLowerCase();
+  if (!gotLogin || !password) {
+    return { ok: false, error: 'Логин жана сыр сөздү жазыңыз.' };
+  }
+  if (!timingSafeEq_(gotLogin, expectedLogin) || !verifyPassword_(password)) {
+    return { ok: false, error: 'Логин же сыр сөз туура эмес.' };
+  }
+  var token = Utilities.getUuid().replace(/-/g, '') + sha256Hex_(Utilities.getUuid() + Date.now()).slice(0, 32);
+  var expiresAt = new Date(Date.now() + SESSION_TTL_SEC * 1000).toISOString();
+  var payload = JSON.stringify({ login: expectedLogin, expiresAt: expiresAt });
+  CacheService.getScriptCache().put('adm_sess_' + token, payload, SESSION_TTL_SEC);
+  return { ok: true, token: token, login: expectedLogin, expiresAt: expiresAt };
+}
+
+function adminLogout_(token) {
+  if (token) CacheService.getScriptCache().remove('adm_sess_' + String(token));
+  return { ok: true };
+}
+
+function requireSession_(token) {
+  if (!token) {
+    var e1 = new Error('Авторизация талап кылынат.');
+    e1.code = 'UNAUTHORIZED';
+    throw e1;
+  }
+  var raw = CacheService.getScriptCache().get('adm_sess_' + String(token));
+  if (!raw) {
+    var e2 = new Error('Сессиянын мөөнөтү бүттү. Кайра кириңиз.');
+    e2.code = 'UNAUTHORIZED';
+    throw e2;
+  }
+  return JSON.parse(raw);
+}
+
+function adminChangePassword_(login, currentPassword, newPassword) {
+  if (!verifyPassword_(currentPassword)) {
+    return { ok: false, error: 'Учурдагы сыр сөз туура эмес.' };
+  }
+  if (!newPassword || String(newPassword).length < 6) {
+    return { ok: false, error: 'Жаңы сыр сөз кеминде 6 белгиден турушу керек.' };
+  }
+  var props = PropertiesService.getScriptProperties();
+  props.setProperty('ADMIN_PASSWORD_HASH', sha256Hex_(newPassword));
+  props.deleteProperty('ADMIN_PASSWORD');
+  return { ok: true, message: 'Сыр сөз жаңыртылды.' };
+}
+
+function getContentSpreadsheet_() {
+  return SpreadsheetApp.openById(CONTENT_SHEET_ID);
+}
+
+function ensureTab_(ss, schema) {
+  var sh = ss.getSheetByName(schema.sheet);
+  if (!sh) {
+    sh = ss.insertSheet(schema.sheet);
+    sh.getRange(1, 1, 1, schema.cols.length).setValues([schema.cols]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function isTruthy_(val) {
+  if (val === true || val === 1) return true;
+  var s = String(val === null || val === undefined ? '' : val).trim().toLowerCase();
+  return s === 'true' || s === '1' || s === 'yes' || s === 'ооба' || s === 'да' || s === 'активдүү';
+}
+
+function readSectionRows_(ss, sectionKey) {
+  var schema = TAB_SCHEMAS[sectionKey];
+  if (!schema) throw new Error('Белгисиз бөлүм: ' + sectionKey);
+  var sh = ensureTab_(ss, schema);
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return [];
+  var values = sh.getRange(2, 1, lastRow - 1, schema.cols.length).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    var obj = {};
+    var hasAny = false;
+    for (var c = 0; c < schema.cols.length; c++) {
+      var col = schema.cols[c];
+      var v = r[c];
+      if (v instanceof Date) {
+        v = Utilities.formatDate(v, Session.getScriptTimeZone() || 'Asia/Bishkek', 'yyyy-MM-dd');
+      }
+      if (col === 'active' || col === 'visible') {
+        obj[col] = v === '' ? true : isTruthy_(v);
+      } else {
+        obj[col] = v === null || v === undefined ? '' : String(v);
+      }
+      if (String(v || '').trim() !== '') hasAny = true;
+    }
+    if (hasAny && obj[schema.keyField]) out.push(obj);
+  }
+  return out;
+}
+
+function getPublicSiteContent_() {
+  var ss = getContentSpreadsheet_();
+  var news = readSectionRows_(ss, 'news').filter(function (x) { return x.active; });
+  var events = readSectionRows_(ss, 'events').filter(function (x) { return x.active; });
+  var courses = readSectionRows_(ss, 'courses');
+  var normative = readSectionRows_(ss, 'normative').filter(function (x) { return x.active; });
+  var contactRows = readSectionRows_(ss, 'contact');
+  var contact = {};
+  for (var i = 0; i < contactRows.length; i++) {
+    contact[contactRows[i].key] = { ky: contactRows[i].value_ky, ru: contactRows[i].value_ru };
+  }
+  news.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  events.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+  return {
+    ok: true,
+    updatedAt: new Date().toISOString(),
+    news: news,
+    events: events,
+    courses: courses,
+    normative: normative,
+    contact: contact
+  };
+}
+
+function adminListAll_() {
+  var ss = getContentSpreadsheet_();
+  return {
+    ok: true,
+    news: readSectionRows_(ss, 'news'),
+    events: readSectionRows_(ss, 'events'),
+    courses: readSectionRows_(ss, 'courses'),
+    normative: readSectionRows_(ss, 'normative'),
+    contact: readSectionRows_(ss, 'contact')
+  };
+}
+
+function adminSaveItem_(sectionKey, item) {
+  var schema = TAB_SCHEMAS[sectionKey];
+  if (!schema) throw new Error('Белгисиз бөлүм: ' + sectionKey);
+  if (!item || typeof item !== 'object') throw new Error('Маалымат бош.');
+
+  var ss = getContentSpreadsheet_();
+  var sh = ensureTab_(ss, schema);
+  var keyField = schema.keyField;
+  var id = String(item[keyField] || '').trim();
+  if (!id) {
+    id = sectionKey + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    item[keyField] = id;
+  }
+  item.updated_at = new Date().toISOString();
+
+  var rowValues = schema.cols.map(function (col) {
+    if (col === 'active' || col === 'visible') {
+      return item[col] === false ? 'false' : 'true';
+    }
+    return item[col] === null || item[col] === undefined ? '' : String(item[col]);
+  });
+
+  var lastRow = sh.getLastRow();
+  var existingRow = -1;
+  if (lastRow >= 2) {
+    var keys = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]).trim() === id) {
+        existingRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (existingRow > 0) {
+    sh.getRange(existingRow, 1, 1, schema.cols.length).setValues([rowValues]);
+  } else {
+    sh.appendRow(rowValues);
+  }
+  return { ok: true, id: id, item: item };
+}
+
+function adminDeleteItem_(sectionKey, id, soft) {
+  var schema = TAB_SCHEMAS[sectionKey];
+  if (!schema) throw new Error('Белгисиз бөлүм: ' + sectionKey);
+  id = String(id || '').trim();
+  if (!id) throw new Error('ID көрсөтүлгөн жок.');
+  var ss = getContentSpreadsheet_();
+  var sh = ensureTab_(ss, schema);
+  var lastRow = sh.getLastRow();
+  if (lastRow < 2) return { ok: false, error: 'Табылган жок.' };
+  var keys = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i < keys.length; i++) {
+    if (String(keys[i][0]).trim() === id) {
+      var rowNum = i + 2;
+      if (soft) {
+        var flagIdx = schema.cols.indexOf('active');
+        if (flagIdx < 0) flagIdx = schema.cols.indexOf('visible');
+        if (flagIdx >= 0) {
+          sh.getRange(rowNum, flagIdx + 1).setValue('false');
+          return { ok: true, id: id, soft: true };
+        }
+      }
+      sh.deleteRow(rowNum);
+      return { ok: true, id: id };
+    }
+  }
+  return { ok: false, error: 'Жазуу табылган жок.' };
+}
+
+function adminSaveContact_(items) {
+  if (!items || typeof items !== 'object') throw new Error('Байланыш маалыматы бош.');
+  var keys = Object.keys(items);
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var v = items[k] || {};
+    adminSaveItem_('contact', { key: k, value_ky: v.ky || '', value_ru: v.ru || '' });
+  }
+  return { ok: true };
+}
+
+function extractSheetId_(url) {
+  var m = /\/d\/([a-zA-Z0-9_-]+)/.exec(String(url || ''));
+  return m ? m[1] : '';
+}
+
+function extractPinFromRow_(emailCell) {
+  var s = String(emailCell || '').trim();
+  var m = /(\d{14})/.exec(s);
+  return m ? m[1] : s;
+}
+
+function adminListTeachers_() {
+  var idxSs = SpreadsheetApp.openById(COURSE_INDEX_SHEET_ID);
+  var idxSh = idxSs.getSheetByName('Курстар') || idxSs.getSheets()[0];
+  var idxRows = idxSh.getDataRange().getValues();
+  var teachers = [];
+  var coursesMeta = [];
+
+  for (var r = 1; r < idxRows.length; r++) {
+    var row = idxRows[r];
+    var num = String(row[0] || '').trim();
+    if (!/^\d+$/.test(num)) continue;
+    var dept = String(row[1] || '').trim();
+    var courseName = String(row[2] || '').trim();
+    var sheetId = extractSheetId_(row[4]);
+    if (!sheetId) continue;
+    coursesMeta.push({ name: courseName, dept: dept, spreadsheetId: sheetId });
+
+    try {
+      var cSs = SpreadsheetApp.openById(sheetId);
+      var pSh = cSs.getSheetByName('Катышуучулар');
+      if (!pSh) continue;
+      var lastRow = pSh.getLastRow();
+      if (lastRow < 2) continue;
+      var numCols = Math.min(Math.max(pSh.getLastColumn(), 9), 12);
+      var vals = pSh.getRange(2, 1, lastRow - 1, numCols).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        var pr = vals[i];
+        var name = String(pr[1] || '').trim();
+        var schoolRaw = String(pr[2] || '').trim();
+        var emailRaw = String(pr[3] || '').trim();
+        if (!name && !emailRaw) continue;
+        var regAt = pr[0] instanceof Date
+          ? Utilities.formatDate(pr[0], Session.getScriptTimeZone() || 'Asia/Bishkek', 'yyyy-MM-dd HH:mm')
+          : String(pr[0] || '');
+        var district = '';
+        var school = schoolRaw;
+        var parts = schoolRaw.split(/\s+[—–-]\s+/);
+        if (parts.length >= 2) {
+          district = parts[0].trim();
+          school = parts.slice(1).join(' — ').trim();
+        }
+        if (numCols >= 12 && pr[11]) district = String(pr[11]).trim();
+        teachers.push({
+          spreadsheetId: sheetId,
+          rowIndex: i + 2,
+          courseName: courseName,
+          department: dept,
+          registeredAt: regAt,
+          name: name,
+          district: district,
+          school: school,
+          schoolRaw: schoolRaw,
+          pin: extractPinFromRow_(emailRaw),
+          emailRaw: emailRaw,
+          completedModules: String(pr[4] || ''),
+          avgScore: String(pr[5] || ''),
+          status: String(pr[8] || 'Каралууда').trim() || 'Каралууда'
+        });
+      }
+    } catch (err) {
+      // Skip unreadable sheet
+    }
+  }
+
+  return { ok: true, teachers: teachers, courses: coursesMeta };
+}
+
+function adminSetTeacherStatus_(body) {
+  var sheetId = String(body.spreadsheetId || '').trim();
+  var rowIndex = Number(body.rowIndex || 0);
+  var status = String(body.status || '').trim();
+  var pin = String(body.pin || '').trim();
+
+  if (!sheetId || rowIndex < 2) throw new Error('Мугалимдин сабы көрсөтүлгөн жок.');
+  if (VALID_TEACHER_STATUSES.indexOf(status) === -1) {
+    throw new Error('Жараксыз абал: ' + status);
+  }
+
+  var ss = SpreadsheetApp.openById(sheetId);
+  var sh = ss.getSheetByName('Катышуучулар');
+  if (!sh) throw new Error('«Катышуучулар» барагы табылган жок.');
+
+  var currentEmail = String(sh.getRange(rowIndex, 4).getValue() || '').trim();
+  if (pin && extractPinFromRow_(currentEmail) !== pin) {
+    throw new Error('Сап өзгөрүп кеткен. Тизмени жаңыртып кайра аракет кылыңыз.');
+  }
+
+  sh.getRange(rowIndex, 9).setValue(status);
+  return { ok: true, spreadsheetId: sheetId, rowIndex: rowIndex, status: status };
+}

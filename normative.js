@@ -141,6 +141,24 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       docs = (Array.isArray(data) ? data : data.documents || []).filter((d) => d && d.title);
+      if (window.CHYI_SYNC && typeof window.CHYI_SYNC.getNormativeDocs === 'function') {
+        try {
+          const liveDocs = await window.CHYI_SYNC.getNormativeDocs();
+          if (Array.isArray(liveDocs) && liveDocs.length) {
+            const byId = new Map(docs.map((d) => [d.id, d]));
+            const extra = [];
+            liveDocs.forEach((ld) => {
+              if (!ld || !ld.title) return;
+              if (ld.id && byId.has(ld.id)) {
+                Object.assign(byId.get(ld.id), ld);
+              } else {
+                extra.push(ld);
+              }
+            });
+            docs = [...extra, ...docs];
+          }
+        } catch (e) {}
+      }
       const types = uniq([...(data.types || []), ...docs.map((d) => d.type)]).filter((t) => docs.some((d) => d.type === t));
       fillSelect($('nb-type'), types, 'Бардык түрлөр');
       fillSelect($('nb-subject'), uniq(docs.map((d) => d.subject || 'Башка')), 'Бардык багыттар');

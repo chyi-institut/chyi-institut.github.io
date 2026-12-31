@@ -1,0 +1,899 @@
+// Separate Admin Panel for ЧОББИ (no hardcoded credentials; server-side auth via AdminSite.gs)
+(function () {
+  var API_KEY = 'chyi_admin_api_url';
+  var TOKEN_KEY = 'chyi_admin_token';
+  var DEFAULT_API_URL = ''; // Optionally set deployed AdminSite.gs URL after first deploy
+
+  var state = {
+    lang: 'ky',
+    section: 'dashboard',
+    token: '',
+    login: '',
+    apiUrl: '',
+    news: [],
+    events: [],
+    courses: [],
+    normative: [],
+    contact: [],
+    teachers: [],
+    teacherFilter: 'all',
+    teacherCourse: '',
+    teacherQuery: '',
+    newsQuery: '',
+    normSubject: ''
+  };
+
+  var T = {
+    ky: {
+      brandSub: 'Чүй облустук билим берүү институту',
+      loginTitle: 'Админ панель',
+      loginDesc: 'Сайттын мазмунун жана мугалимдерге уруксатты башкаруу үчүн кириңиз.',
+      loginLabel: 'Логин',
+      passLabel: 'Сыр сөз',
+      apiSetupSummary: '⚙ Сервер дареги (Apps Script Web App URL)',
+      apiUrlLabel: 'Web App URL',
+      apiUrlHint: 'Бир жолу жазылат жана ушул браузерде сакталат.',
+      loginBtn: 'Кирүү',
+      openSite: 'Сайтты ачуу ↗',
+      panelLabel: 'Админ панель',
+      navDashboard: 'Башкы такта',
+      navNews: 'Жарыялар',
+      navEvents: 'Иш-чаралар',
+      navCourses: 'Курстар',
+      navNormative: 'Документтер',
+      navTeachers: 'Мугалимдер',
+      navContact: 'Байланыш',
+      viewPublicSite: '🌐 Сайтты көрүү ↗',
+      openContentSheet: '📄 «Сайт мазмуну» таблицасы ↗',
+      settingsBtn: '⚙ Туташтыруу / Сыр сөз',
+      logoutBtn: '🚪 Чыгуу',
+      refreshBtn: '↻ Жаңыртуу',
+      cancelBtn: 'Жокко чыгаруу',
+      saveBtn: 'Сактоо',
+      synced: '● Синхрондолду',
+      demoMode: '● Демо / Локалдык текшерүү',
+      published: 'Жарыяланган',
+      hidden: 'Жашырылган',
+      addNews: '+ Жаңы жарыя',
+      addEvent: '+ Жаңы иш-чара',
+      addNorm: '+ Жаңы документ',
+      edit: 'Өзгөртүү',
+      del: 'Өчүрүү',
+      hide: 'Жашыруу',
+      show: 'Көрсөтүү',
+      approve: '✓ Уруксат берүү',
+      disable: '✕ Өчүрүү',
+      statusPending: 'Каралууда',
+      statusApproved: 'Уруксат берилди',
+      statusDisabled: 'Өчүрүлгөн',
+      all: 'Баары',
+      searchPlaceholder: 'Аты, ПИН, район же мектеп боюнча издөө…',
+      savedOk: 'Сакталды ✓ Сайтта дароо жаңырат.',
+      deletedOk: 'Өчүрүлдү ✓',
+      statusUpdated: 'Мугалимдин абалы жаңыртылды ✓'
+    },
+    ru: {
+      brandSub: 'Чуйский областной институт образования',
+      loginTitle: 'Админ-панель',
+      loginDesc: 'Войдите для управления контентом сайта и допусками учителей.',
+      loginLabel: 'Логин',
+      passLabel: 'Пароль',
+      apiSetupSummary: '⚙ Адрес сервера (Apps Script Web App URL)',
+      apiUrlLabel: 'Web App URL',
+      apiUrlHint: 'Вводится один раз и сохраняется в этом браузере.',
+      loginBtn: 'Войти',
+      openSite: 'Открыть сайт ↗',
+      panelLabel: 'Админ-панель',
+      navDashboard: 'Обзор',
+      navNews: 'Объявления',
+      navEvents: 'Мероприятия',
+      navCourses: 'Курсы',
+      navNormative: 'Документы',
+      navTeachers: 'Учителя',
+      navContact: 'Контакты',
+      viewPublicSite: '🌐 Открыть сайт ↗',
+      openContentSheet: '📄 Таблица «Сайт мазмуну» ↗',
+      settingsBtn: '⚙ Подключение / Пароль',
+      logoutBtn: '🚪 Выйти',
+      refreshBtn: '↻ Обновить',
+      cancelBtn: 'Отмена',
+      saveBtn: 'Сохранить',
+      synced: '● Синхронизировано',
+      demoMode: '● Демо / Локальный тест',
+      published: 'Опубликовано',
+      hidden: 'Скрыто',
+      addNews: '+ Новое объявление',
+      addEvent: '+ Новое мероприятие',
+      addNorm: '+ Новый документ',
+      edit: 'Изменить',
+      del: 'Удалить',
+      hide: 'Скрыть',
+      show: 'Показать',
+      approve: '✓ Разрешить',
+      disable: '✕ Отключить',
+      statusPending: 'Каралууда',
+      statusApproved: 'Уруксат берилди',
+      statusDisabled: 'Өчүрүлгөн',
+      all: 'Все',
+      searchPlaceholder: 'Поиск по ФИО, ПИН, району или школе…',
+      savedOk: 'Сохранено ✓ Сразу отобразится на сайте.',
+      deletedOk: 'Удалено ✓',
+      statusUpdated: 'Статус учителя обновлён ✓'
+    }
+  };
+
+  function tr(key) {
+    return (T[state.lang] && T[state.lang][key]) || (T.ky[key]) || key;
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var k = el.getAttribute('data-t');
+      if (T[state.lang] && T[state.lang][k]) el.textContent = T[state.lang][k];
+    });
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.lang === state.lang);
+    });
+    if (!$('app-view').hidden) renderSection();
+  }
+
+  function getSavedApiUrl() {
+    try {
+      return localStorage.getItem(API_KEY) || DEFAULT_API_URL;
+    } catch (e) {
+      return DEFAULT_API_URL;
+    }
+  }
+
+  function apiCall(action, payload) {
+    // Support local headless testing mock
+    if (window.__CHYI_PANEL_MOCK__) {
+      return Promise.resolve(window.__CHYI_PANEL_MOCK__(action, payload || {}));
+    }
+    var url = state.apiUrl || getSavedApiUrl();
+    if (!url) {
+      return Promise.reject(new Error(
+        state.lang === 'ru'
+          ? 'Сначала укажите Web App URL в разделе «Сервер дареги».'
+          : 'Адегенде «Сервер дареги» бөлүмүнө Apps Script Web App URL дарегин жазыңыз.'
+      ));
+    }
+    var body = Object.assign({ action: action, token: state.token }, payload || {});
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (data && data.code === 'UNAUTHORIZED') {
+          logout(true);
+          throw new Error(data.error || 'Unauthorized');
+        }
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Сервер катасы');
+        return data;
+      });
+  }
+
+  function loadAllData() {
+    $('sync-status').textContent = state.lang === 'ru' ? '↻ Загрузка…' : '↻ Жүктөлүүдө…';
+    return Promise.all([
+      apiCall('admin_list_all'),
+      apiCall('admin_list_teachers').catch(function () { return { ok: true, teachers: [] }; })
+    ]).then(function (res) {
+      var all = res[0];
+      var tch = res[1];
+      state.news = all.news || [];
+      state.events = all.events || [];
+      state.courses = all.courses || [];
+      state.normative = all.normative || [];
+      state.contact = all.contact || [];
+      state.teachers = tch.teachers || [];
+      updateBadges();
+      $('sync-status').textContent = window.__CHYI_PANEL_MOCK__ ? tr('demoMode') : tr('synced');
+      $('sync-status').classList.toggle('is-warn', !!window.__CHYI_PANEL_MOCK__);
+      renderSection();
+    }).catch(function (err) {
+      $('sync-status').textContent = '⚠ ' + err.message;
+      $('sync-status').classList.add('is-warn');
+      toast(err.message);
+    });
+  }
+
+  function updateBadges() {
+    $('badge-news').textContent = String(state.news.length);
+    $('badge-events').textContent = String(state.events.length);
+    $('badge-normative').textContent = String(state.normative.length);
+    var totalCourses = (window.CHYI_DEPARTMENTS || []).reduce(function (s, d) { return s + d.courses.length; }, 0) || 21;
+    $('badge-courses').textContent = String(totalCourses);
+    var pending = state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length;
+    var bp = $('badge-pending');
+    bp.textContent = String(pending);
+    bp.hidden = pending === 0;
+  }
+
+  function switchSection(sec) {
+    state.section = sec;
+    document.querySelectorAll('.nav-item').forEach(function (b) {
+      b.classList.toggle('is-active', b.dataset.section === sec);
+    });
+    var titleKey = {
+      dashboard: 'navDashboard', news: 'navNews', events: 'navEvents',
+      courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', contact: 'navContact'
+    }[sec] || 'navDashboard';
+    $('section-heading').textContent = tr(titleKey);
+    $('sidebar').classList.remove('is-open');
+    renderSection();
+  }
+
+  function renderSection() {
+    var root = $('content-area');
+    if (state.section === 'dashboard') renderDashboard(root);
+    else if (state.section === 'news') renderNews(root);
+    else if (state.section === 'events') renderEvents(root);
+    else if (state.section === 'courses') renderCourses(root);
+    else if (state.section === 'normative') renderNormative(root);
+    else if (state.section === 'teachers') renderTeachers(root);
+    else if (state.section === 'contact') renderContact(root);
+  }
+
+  function renderDashboard(root) {
+    var activeNews = state.news.filter(function (x) { return x.active !== false; }).length;
+    var activeEvents = state.events.filter(function (x) { return x.active !== false; }).length;
+    var pendingTeachers = state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length;
+    var approvedTeachers = state.teachers.filter(function (t) { return t.status === 'Уруксат берилди'; }).length;
+    var hiddenCourses = state.courses.filter(function (c) { return c.visible === false; }).length;
+
+    root.innerHTML =
+      '<div class="kpi-grid">' +
+        '<div class="kpi-card" data-go="news"><div class="kpi-label">📰 ' + esc(tr('navNews')) + '</div><div class="kpi-value">' + activeNews + '</div><div class="kpi-sub">Жалпы: ' + state.news.length + '</div></div>' +
+        '<div class="kpi-card" data-go="events"><div class="kpi-label">📅 ' + esc(tr('navEvents')) + '</div><div class="kpi-value">' + activeEvents + '</div><div class="kpi-sub">Жалпы: ' + state.events.length + '</div></div>' +
+        '<div class="kpi-card" data-go="teachers"><div class="kpi-label">⏳ Каралууда (Мугалимдер)</div><div class="kpi-value" style="color:' + (pendingTeachers ? '#c62828' : '#138a55') + '">' + pendingTeachers + '</div><div class="kpi-sub">Уруксат алгандар: ' + approvedTeachers + ' / ' + state.teachers.length + '</div></div>' +
+        '<div class="kpi-card" data-go="courses"><div class="kpi-label">🎓 ' + esc(tr('navCourses')) + '</div><div class="kpi-value">' + (21 - hiddenCourses) + '</div><div class="kpi-sub">Жашырылган: ' + hiddenCourses + '</div></div>' +
+        '<div class="kpi-card" data-go="normative"><div class="kpi-label">📚 ' + esc(tr('navNormative')) + '</div><div class="kpi-value">' + state.normative.length + '</div><div class="kpi-sub">Кошумча документтер</div></div>' +
+      '</div>' +
+      '<div class="panel-card">' +
+        '<h3 style="margin:0 0 14px;font-weight:800">Ыкчам аракеттер</h3>' +
+        '<div class="quick-grid">' +
+          '<button type="button" class="btn btn-yellow" id="qa-news">' + esc(tr('addNews')) + '</button>' +
+          '<button type="button" class="btn btn-violet" id="qa-event">' + esc(tr('addEvent')) + '</button>' +
+          '<button type="button" class="btn btn-outline" id="qa-norm">' + esc(tr('addNorm')) + '</button>' +
+          '<button type="button" class="btn btn-outline" id="qa-teachers">👩‍🏫 Мугалимдерге уруксат берүү (' + pendingTeachers + ')</button>' +
+        '</div>' +
+      '</div>';
+
+    root.querySelectorAll('[data-go]').forEach(function (c) {
+      c.addEventListener('click', function () { switchSection(c.dataset.go); });
+    });
+    $('qa-news').onclick = function () { switchSection('news'); openNewsModal(); };
+    $('qa-event').onclick = function () { switchSection('events'); openEventModal(); };
+    $('qa-norm').onclick = function () { switchSection('normative'); openNormModal(); };
+    $('qa-teachers').onclick = function () { switchSection('teachers'); };
+  }
+
+  /* ==================== NEWS ==================== */
+  function renderNews(root) {
+    var q = state.newsQuery.toLowerCase();
+    var items = state.news.filter(function (x) {
+      if (!q) return true;
+      return (x.title_ky + ' ' + x.title_ru + ' ' + x.text_ky).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="toolbar">' +
+          '<div class="toolbar-filters"><input id="news-q" type="search" placeholder="Жарыя издөө…" value="' + esc(state.newsQuery) + '"></div>' +
+          '<button type="button" class="btn btn-yellow" id="btn-add-news">' + esc(tr('addNews')) + '</button>' +
+        '</div>' +
+        '<div class="item-list" id="news-list">' +
+          (items.length ? items.map(function (it) {
+            var active = it.active !== false;
+            return '<div class="item-row' + (active ? '' : ' is-hidden') + '">' +
+              (it.image_url ? '<img class="item-thumb" src="' + esc(it.image_url) + '" alt="">' : '') +
+              '<div class="item-main">' +
+                '<div class="item-head">' +
+                  '<span class="pill ' + (active ? 'pill-ok' : 'pill-muted') + '">' + esc(active ? tr('published') : tr('hidden')) + '</span>' +
+                  '<span class="item-meta">' + esc(it.date || '') + (it.source_ky ? ' · ' + esc(it.source_ky) : '') + '</span>' +
+                '</div>' +
+                '<h4 class="item-title">' + esc(it.title_ky || it.title_ru) + '</h4>' +
+                '<p class="item-desc">' + esc(it.text_ky || it.text_ru) + '</p>' +
+              '</div>' +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-act="toggle" data-id="' + esc(it.id) + '">' + esc(active ? tr('hide') : tr('show')) + '</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-act="edit" data-id="' + esc(it.id) + '">' + esc(tr('edit')) + '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-act="del" data-id="' + esc(it.id) + '">' + esc(tr('del')) + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') : '<div class="empty-state">Азырынча жаңы жарыя жок. «+ Жаңы жарыя» баскычын басып кошуңуз — сайттын «Жаңылыктар» бөлүмүндө дароо чыгат.</div>') +
+        '</div>' +
+      '</div>';
+
+    $('news-q').oninput = function (e) { state.newsQuery = e.target.value; renderNews(root); };
+    $('btn-add-news').onclick = function () { openNewsModal(); };
+    root.querySelectorAll('[data-act]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.id;
+        var it = state.news.find(function (x) { return x.id === id; });
+        if (!it) return;
+        if (btn.dataset.act === 'edit') openNewsModal(it);
+        else if (btn.dataset.act === 'toggle') {
+          var updated = Object.assign({}, it, { active: it.active === false });
+          apiCall('admin_save_item', { section: 'news', item: updated }).then(function () {
+            it.active = updated.active;
+            toast(tr('savedOk'));
+            renderNews(root);
+          }).catch(function (e) { toast(e.message); });
+        } else if (btn.dataset.act === 'del') {
+          apiCall('admin_delete_item', { section: 'news', id: id }).then(function () {
+            state.news = state.news.filter(function (x) { return x.id !== id; });
+            updateBadges();
+            toast(tr('deletedOk'));
+            renderNews(root);
+          }).catch(function (e) { toast(e.message); });
+        }
+      };
+    });
+  }
+
+  function openNewsModal(item) {
+    var it = item || { date: new Date().toISOString().slice(0, 10), active: true };
+    openModal(item ? 'Жарыяны өзгөртүү' : 'Жаңы жарыя кошуу',
+      '<div class="field-grid-2">' +
+        '<label class="field"><span>Дата</span><input name="date" type="date" value="' + esc(it.date || '') + '" required></label>' +
+        '<label class="field"><span>Булак (милдеттүү эмес)</span><input name="source_ky" value="' + esc(it.source_ky || 'ЧОББИ') + '"></label>' +
+      '</div>' +
+      '<label class="field"><span>Аталышы (кыргызча) *</span><input name="title_ky" value="' + esc(it.title_ky || '') + '" required></label>' +
+      '<label class="field"><span>Заголовок (на русском, необязательно)</span><input name="title_ru" value="' + esc(it.title_ru || '') + '"></label>' +
+      '<label class="field"><span>Текст (кыргызча) *</span><textarea name="text_ky" rows="3" required>' + esc(it.text_ky || '') + '</textarea></label>' +
+      '<label class="field"><span>Текст (на русском)</span><textarea name="text_ru" rows="2">' + esc(it.text_ru || '') + '</textarea></label>' +
+      '<label class="field"><span>Сүрөт шилтемеси (URL)</span><input name="image_url" type="url" value="' + esc(it.image_url || '') + '" placeholder="https://..."></label>' +
+      '<label class="field"><span>Толук макала шилтемеси (URL)</span><input name="link_url" type="url" value="' + esc(it.link_url || '') + '" placeholder="https://..."></label>' +
+      '<label class="check-field"><input type="checkbox" name="active"' + (it.active !== false ? ' checked' : '') + '> Сайтта жарыялоо</label>',
+      function (fd) {
+        var payload = {
+          id: it.id || '',
+          active: fd.get('active') === 'on',
+          date: fd.get('date'),
+          title_ky: fd.get('title_ky').trim(),
+          title_ru: fd.get('title_ru').trim(),
+          text_ky: fd.get('text_ky').trim(),
+          text_ru: fd.get('text_ru').trim(),
+          image_url: fd.get('image_url').trim(),
+          link_url: fd.get('link_url').trim(),
+          source_ky: fd.get('source_ky').trim(),
+          source_ru: fd.get('source_ky').trim()
+        };
+        return apiCall('admin_save_item', { section: 'news', item: payload }).then(function (r) {
+          payload.id = r.id || payload.id;
+          var idx = state.news.findIndex(function (x) { return x.id === payload.id; });
+          if (idx >= 0) state.news[idx] = payload; else state.news.unshift(payload);
+          updateBadges();
+          toast(tr('savedOk'));
+          renderSection();
+        });
+      }
+    );
+  }
+
+  /* ==================== EVENTS ==================== */
+  function renderEvents(root) {
+    var items = state.events.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="toolbar">' +
+          '<div class="toolbar-filters"><span class="hint">Бул тизме сайттын «Курстардын план-графиги» бөлүмүндө көрсөтүлөт.</span></div>' +
+          '<button type="button" class="btn btn-yellow" id="btn-add-event">' + esc(tr('addEvent')) + '</button>' +
+        '</div>' +
+        '<div class="item-list">' +
+          (items.length ? items.map(function (ev) {
+            var active = ev.active !== false;
+            return '<div class="item-row' + (active ? '' : ' is-hidden') + '">' +
+              '<div class="item-main">' +
+                '<div class="item-head">' +
+                  '<span class="pill ' + (active ? 'pill-ok' : 'pill-muted') + '">' + esc(ev.date || 'Дата жок') + '</span>' +
+                  (ev.place_ky ? '<span class="item-meta">📍 ' + esc(ev.place_ky) + '</span>' : '') +
+                '</div>' +
+                '<h4 class="item-title">' + esc(ev.title_ky || ev.title_ru) + '</h4>' +
+                (ev.link_url ? '<div class="item-meta">🔗 ' + esc(ev.link_url) + '</div>' : '') +
+              '</div>' +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-ev="edit" data-id="' + esc(ev.id) + '">' + esc(tr('edit')) + '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-ev="del" data-id="' + esc(ev.id) + '">' + esc(tr('del')) + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') : '<div class="empty-state">Азырынча иш-чара кошула элек. Кошпосоңуз, сайттагы учурдагы план-график калат.</div>') +
+        '</div>' +
+      '</div>';
+
+    $('btn-add-event').onclick = function () { openEventModal(); };
+    root.querySelectorAll('[data-ev]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.id;
+        var ev = state.events.find(function (x) { return x.id === id; });
+        if (!ev) return;
+        if (btn.dataset.ev === 'edit') openEventModal(ev);
+        else {
+          apiCall('admin_delete_item', { section: 'events', id: id }).then(function () {
+            state.events = state.events.filter(function (x) { return x.id !== id; });
+            updateBadges();
+            toast(tr('deletedOk'));
+            renderEvents(root);
+          }).catch(function (e) { toast(e.message); });
+        }
+      };
+    });
+  }
+
+  function openEventModal(ev) {
+    var it = ev || { date: new Date().toISOString().slice(0, 10), active: true };
+    openModal(ev ? 'Иш-чараны өзгөртүү' : 'Жаңы иш-чара кошуу',
+      '<div class="field-grid-2">' +
+        '<label class="field"><span>Дата *</span><input name="date" type="date" value="' + esc(it.date || '') + '" required></label>' +
+        '<label class="field"><span>Өтүүчү жайы</span><input name="place_ky" value="' + esc(it.place_ky || '') + '" placeholder="ЧОББИ / Онлайн"></label>' +
+      '</div>' +
+      '<label class="field"><span>Иш-чаранын аталышы (кыргызча) *</span><input name="title_ky" value="' + esc(it.title_ky || '') + '" required></label>' +
+      '<label class="field"><span>Название (на русском)</span><input name="title_ru" value="' + esc(it.title_ru || '') + '"></label>' +
+      '<label class="field"><span>Шилтеме (милдеттүү эмес)</span><input name="link_url" type="url" value="' + esc(it.link_url || '') + '" placeholder="https://..."></label>' +
+      '<label class="check-field"><input type="checkbox" name="active"' + (it.active !== false ? ' checked' : '') + '> Сайтта көрсөтүү</label>',
+      function (fd) {
+        var payload = {
+          id: it.id || '',
+          active: fd.get('active') === 'on',
+          date: fd.get('date'),
+          title_ky: fd.get('title_ky').trim(),
+          title_ru: fd.get('title_ru').trim(),
+          place_ky: fd.get('place_ky').trim(),
+          place_ru: fd.get('place_ky').trim(),
+          link_url: fd.get('link_url').trim()
+        };
+        return apiCall('admin_save_item', { section: 'events', item: payload }).then(function (r) {
+          payload.id = r.id || payload.id;
+          var idx = state.events.findIndex(function (x) { return x.id === payload.id; });
+          if (idx >= 0) state.events[idx] = payload; else state.events.push(payload);
+          updateBadges();
+          toast(tr('savedOk'));
+          renderSection();
+        });
+      }
+    );
+  }
+
+  /* ==================== COURSES ==================== */
+  function renderCourses(root) {
+    var ovById = {};
+    state.courses.forEach(function (c) { ovById[c.course_id] = c; });
+    var depts = window.CHYI_DEPARTMENTS || [];
+
+    root.innerHTML = depts.map(function (dept) {
+      return '<div class="panel-card">' +
+        '<h3 style="margin:0 0 12px;font-weight:800;color:var(--violet)">' + esc(dept.title[state.lang] || dept.title.ky) + '</h3>' +
+        '<div class="item-list">' +
+          dept.courses.map(function (c) {
+            var ov = ovById[c.id] || {};
+            var visible = ov.visible !== false;
+            var title = ov.title_ky || c.title.ky;
+            var lead = ov.lead_ky || (c.lead && c.lead.ky) || '';
+            return '<div class="item-row' + (visible ? '' : ' is-hidden') + '">' +
+              '<div class="item-main">' +
+                '<div class="item-head">' +
+                  '<span class="pill ' + (visible ? 'pill-ok' : 'pill-danger') + '">' + esc(visible ? tr('published') : tr('hidden')) + '</span>' +
+                  '<h4 class="item-title">' + esc(title) + '</h4>' +
+                '</div>' +
+                '<p class="item-desc">' + esc(lead) + '</p>' +
+              '</div>' +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-cact="toggle" data-cid="' + esc(c.id) + '" data-dept="' + esc(dept.id) + '">' + esc(visible ? tr('hide') : tr('show')) + '</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-cact="edit" data-cid="' + esc(c.id) + '" data-dept="' + esc(dept.id) + '">' + esc(tr('edit')) + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    root.querySelectorAll('[data-cact]').forEach(function (btn) {
+      btn.onclick = function () {
+        var cid = btn.dataset.cid;
+        var deptId = btn.dataset.dept;
+        var dept = depts.find(function (d) { return d.id === deptId; });
+        var base = dept && dept.courses.find(function (c) { return c.id === cid; });
+        if (!base) return;
+        var ov = ovById[cid] || {
+          course_id: cid, visible: true, department: deptId,
+          title_ky: base.title.ky, title_ru: base.title.ru,
+          lead_ky: (base.lead && base.lead.ky) || '', lead_ru: (base.lead && base.lead.ru) || '',
+          href: base.href || ''
+        };
+        if (btn.dataset.cact === 'toggle') {
+          var next = Object.assign({}, ov, { visible: ov.visible === false });
+          apiCall('admin_save_item', { section: 'courses', item: next }).then(function () {
+            var idx = state.courses.findIndex(function (x) { return x.course_id === cid; });
+            if (idx >= 0) state.courses[idx] = next; else state.courses.push(next);
+            toast(tr('savedOk'));
+            renderCourses(root);
+          }).catch(function (e) { toast(e.message); });
+        } else {
+          openModal('Курсту өзгөртүү',
+            '<label class="field"><span>Аталышы (кыргызча)</span><input name="title_ky" value="' + esc(ov.title_ky || base.title.ky) + '" required></label>' +
+            '<label class="field"><span>Название (на русском)</span><input name="title_ru" value="' + esc(ov.title_ru || base.title.ru) + '"></label>' +
+            '<label class="field"><span>Кыскача сүрөттөмө (кыргызча)</span><textarea name="lead_ky" rows="2">' + esc(ov.lead_ky || (base.lead && base.lead.ky) || '') + '</textarea></label>' +
+            '<label class="field"><span>Краткое описание (на русском)</span><textarea name="lead_ru" rows="2">' + esc(ov.lead_ru || (base.lead && base.lead.ru) || '') + '</textarea></label>' +
+            '<label class="field"><span>Курс шилтемеси</span><input name="href" type="url" value="' + esc(ov.href || base.href || '') + '"></label>' +
+            '<label class="check-field"><input type="checkbox" name="visible"' + (ov.visible !== false ? ' checked' : '') + '> Сайтта көрсөтүү</label>',
+            function (fd) {
+              var payload = {
+                course_id: cid,
+                visible: fd.get('visible') === 'on',
+                department: deptId,
+                title_ky: fd.get('title_ky').trim(),
+                title_ru: fd.get('title_ru').trim(),
+                lead_ky: fd.get('lead_ky').trim(),
+                lead_ru: fd.get('lead_ru').trim(),
+                href: fd.get('href').trim()
+              };
+              return apiCall('admin_save_item', { section: 'courses', item: payload }).then(function () {
+                var idx = state.courses.findIndex(function (x) { return x.course_id === cid; });
+                if (idx >= 0) state.courses[idx] = payload; else state.courses.push(payload);
+                toast(tr('savedOk'));
+                renderSection();
+              });
+            }
+          );
+        }
+      };
+    });
+  }
+
+  /* ==================== NORMATIVE ==================== */
+  function renderNormative(root) {
+    var items = state.normative;
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="toolbar">' +
+          '<div class="toolbar-filters"><span class="hint">Кошулган документтер «Ченемдик база» бетиндеги документтерге автоматтык түрдө кошулат.</span></div>' +
+          '<button type="button" class="btn btn-yellow" id="btn-add-norm">' + esc(tr('addNorm')) + '</button>' +
+        '</div>' +
+        '<div class="item-list">' +
+          (items.length ? items.map(function (d) {
+            return '<div class="item-row">' +
+              '<div class="item-main">' +
+                '<div class="item-head">' +
+                  '<span class="pill pill-muted">' + esc(d.subject || 'Жалпы') + '</span>' +
+                  '<span class="item-meta">' + esc(d.type || '') + (d.date ? ' · ' + esc(d.date) : '') + '</span>' +
+                '</div>' +
+                '<h4 class="item-title">' + esc(d.title) + '</h4>' +
+                (d.url ? '<div class="item-meta">🔗 ' + esc(d.url) + '</div>' : '') +
+              '</div>' +
+              '<div class="item-actions">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-nact="edit" data-id="' + esc(d.id) + '">' + esc(tr('edit')) + '</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-nact="del" data-id="' + esc(d.id) + '">' + esc(tr('del')) + '</button>' +
+              '</div>' +
+            '</div>';
+          }).join('') : '<div class="empty-state">Азырынча жаңы ченемдик документ кошула элек.</div>') +
+        '</div>' +
+      '</div>';
+
+    $('btn-add-norm').onclick = function () { openNormModal(); };
+    root.querySelectorAll('[data-nact]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.dataset.id;
+        var d = state.normative.find(function (x) { return x.id === id; });
+        if (!d) return;
+        if (btn.dataset.nact === 'edit') openNormModal(d);
+        else {
+          apiCall('admin_delete_item', { section: 'normative', id: id }).then(function () {
+            state.normative = state.normative.filter(function (x) { return x.id !== id; });
+            updateBadges();
+            toast(tr('deletedOk'));
+            renderNormative(root);
+          }).catch(function (e) { toast(e.message); });
+        }
+      };
+    });
+  }
+
+  function openNormModal(doc) {
+    var d = doc || { active: true, language: 'Кыргызча', type: 'Буйрук', subject: 'Жалпы билим берүү' };
+    openModal(doc ? 'Документти өзгөртүү' : 'Жаңы ченемдик документ',
+      '<label class="field"><span>Документтин аталышы *</span><input name="title" value="' + esc(d.title || '') + '" required></label>' +
+      '<div class="field-grid-2">' +
+        '<label class="field"><span>Папка / Багыт</span><input name="subject" value="' + esc(d.subject || 'Жалпы билим берүү') + '"></label>' +
+        '<label class="field"><span>Документтин түрү</span><input name="type" value="' + esc(d.type || 'Буйрук') + '" placeholder="Мыйзам, Токтом, Буйрук, Стандарт"></label>' +
+      '</div>' +
+      '<div class="field-grid-2">' +
+        '<label class="field"><span>Датасы</span><input name="date" type="date" value="' + esc(d.date || '') + '"></label>' +
+        '<label class="field"><span>Номери</span><input name="number" value="' + esc(d.number || '') + '" placeholder="№ 123/1"></label>' +
+      '</div>' +
+      '<label class="field"><span>Шилтеме (PDF / Google Drive / cbd.minjust.gov.kg) *</span><input name="url" type="url" value="' + esc(d.url || '') + '" required placeholder="https://..."></label>' +
+      '<label class="field"><span>Кыскача эскертме</span><textarea name="note" rows="2">' + esc(d.note || '') + '</textarea></label>' +
+      '<label class="check-field"><input type="checkbox" name="active"' + (d.active !== false ? ' checked' : '') + '> Сайтта көрсөтүү</label>',
+      function (fd) {
+        var payload = {
+          id: d.id || '',
+          active: fd.get('active') === 'on',
+          title: fd.get('title').trim(),
+          subject: fd.get('subject').trim() || 'Жалпы билим берүү',
+          type: fd.get('type').trim() || 'Документ',
+          date: fd.get('date'),
+          number: fd.get('number').trim(),
+          language: d.language || 'Кыргызча',
+          url: fd.get('url').trim(),
+          note: fd.get('note').trim()
+        };
+        return apiCall('admin_save_item', { section: 'normative', item: payload }).then(function (r) {
+          payload.id = r.id || payload.id;
+          var idx = state.normative.findIndex(function (x) { return x.id === payload.id; });
+          if (idx >= 0) state.normative[idx] = payload; else state.normative.unshift(payload);
+          updateBadges();
+          toast(tr('savedOk'));
+          renderSection();
+        });
+      }
+    );
+  }
+
+  /* ==================== TEACHERS (ALL 20 SHEETS) ==================== */
+  function renderTeachers(root) {
+    var q = state.teacherQuery.toLowerCase();
+    var coursesUniq = Array.from(new Set(state.teachers.map(function (t) { return t.courseName; }))).sort();
+    var counts = {
+      all: state.teachers.length,
+      pending: state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length,
+      approved: state.teachers.filter(function (t) { return t.status === 'Уруксат берилди'; }).length,
+      disabled: state.teachers.filter(function (t) { return t.status === 'Өчүрүлгөн'; }).length
+    };
+    var filtered = state.teachers.filter(function (t) {
+      if (state.teacherFilter === 'pending' && t.status !== 'Каралууда') return false;
+      if (state.teacherFilter === 'approved' && t.status !== 'Уруксат берилди') return false;
+      if (state.teacherFilter === 'disabled' && t.status !== 'Өчүрүлгөн') return false;
+      if (state.teacherCourse && t.courseName !== state.teacherCourse) return false;
+      if (q) {
+        var hay = (t.name + ' ' + t.pin + ' ' + t.district + ' ' + t.school + ' ' + t.courseName).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<div class="chips">' +
+          '<button type="button" class="chip' + (state.teacherFilter === 'all' ? ' is-active' : '') + '" data-tf="all">Баары (' + counts.all + ')</button>' +
+          '<button type="button" class="chip' + (state.teacherFilter === 'pending' ? ' is-active' : '') + '" data-tf="pending">⏳ Каралууда (' + counts.pending + ')</button>' +
+          '<button type="button" class="chip' + (state.teacherFilter === 'approved' ? ' is-active' : '') + '" data-tf="approved">✓ Уруксат берилди (' + counts.approved + ')</button>' +
+          '<button type="button" class="chip' + (state.teacherFilter === 'disabled' ? ' is-active' : '') + '" data-tf="disabled">✕ Өчүрүлгөн (' + counts.disabled + ')</button>' +
+        '</div>' +
+        '<div class="toolbar">' +
+          '<div class="toolbar-filters">' +
+            '<input id="t-q" type="search" placeholder="' + esc(tr('searchPlaceholder')) + '" value="' + esc(state.teacherQuery) + '">' +
+            '<select id="t-course"><option value="">Бардык курстар (20)</option>' +
+              coursesUniq.map(function (c) { return '<option value="' + esc(c) + '"' + (state.teacherCourse === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+        (filtered.length ? '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+          '<th>Аты-жөнү / ПИН</th><th>Район · Мектеп</th><th>Курс</th><th>Абалы</th><th>Аракет</th>' +
+        '</tr></thead><tbody>' +
+          filtered.map(function (t, i) {
+            var pillCls = t.status === 'Уруксат берилди' ? 'pill-ok' : (t.status === 'Өчүрүлгөн' ? 'pill-danger' : 'pill-warn');
+            return '<tr>' +
+              '<td><strong>' + esc(t.name) + '</strong><div class="item-meta">ПИН: ' + esc(t.pin) + (t.registeredAt ? ' · ' + esc(t.registeredAt) : '') + '</div></td>' +
+              '<td>' + esc(t.district ? t.district + ' — ' + t.school : t.schoolRaw) + '</td>' +
+              '<td>' + esc(t.courseName) + '</td>' +
+              '<td><span class="pill ' + pillCls + '">' + esc(t.status) + '</span></td>' +
+              '<td><div class="item-actions">' +
+                (t.status !== 'Уруксат берилди' ? '<button type="button" class="btn btn-ok btn-sm" data-tset="Уруксат берилди" data-idx="' + i + '">' + esc(tr('approve')) + '</button>' : '') +
+                (t.status !== 'Өчүрүлгөн' ? '<button type="button" class="btn btn-danger btn-sm" data-tset="Өчүрүлгөн" data-idx="' + i + '">' + esc(tr('disable')) + '</button>' : '') +
+              '</div></td>' +
+            '</tr>';
+          }).join('') +
+        '</tbody></table></div>' : '<div class="empty-state">Бул чыпка боюнча мугалим табылган жок.</div>') +
+      '</div>';
+
+    root.querySelectorAll('[data-tf]').forEach(function (b) {
+      b.onclick = function () { state.teacherFilter = b.dataset.tf; renderTeachers(root); };
+    });
+    $('t-q').oninput = function (e) { state.teacherQuery = e.target.value; renderTeachers(root); };
+    $('t-course').onchange = function (e) { state.teacherCourse = e.target.value; renderTeachers(root); };
+    root.querySelectorAll('[data-tset]').forEach(function (btn) {
+      btn.onclick = function () {
+        var t = filtered[Number(btn.dataset.idx)];
+        var newStatus = btn.dataset.tset;
+        btn.disabled = true;
+        apiCall('admin_set_teacher_status', {
+          spreadsheetId: t.spreadsheetId,
+          rowIndex: t.rowIndex,
+          pin: t.pin,
+          status: newStatus
+        }).then(function () {
+          t.status = newStatus;
+          updateBadges();
+          toast(tr('statusUpdated'));
+          renderTeachers(root);
+        }).catch(function (e) {
+          btn.disabled = false;
+          toast(e.message);
+        });
+      };
+    });
+  }
+
+  /* ==================== CONTACT ==================== */
+  function renderContact(root) {
+    var byKey = {};
+    state.contact.forEach(function (c) { byKey[c.key] = c; });
+    function val(k, lang) { return (byKey[k] && byKey[k]['value_' + lang]) || ''; }
+
+    root.innerHTML =
+      '<div class="panel-card">' +
+        '<form id="contact-form" class="form-stack">' +
+          '<div class="field-grid-2">' +
+            '<label class="field"><span>Дарек (кыргызча)</span><input name="address_ky" value="' + esc(val('address', 'ky')) + '" placeholder="Бишкек ш., Тыныстанов көч. ..."></label>' +
+            '<label class="field"><span>Адрес (на русском)</span><input name="address_ru" value="' + esc(val('address', 'ru')) + '"></label>' +
+          '</div>' +
+          '<div class="field-grid-2">' +
+            '<label class="field"><span>Телефон</span><input name="phone_ky" value="' + esc(val('phone', 'ky')) + '" placeholder="+996 (312) ..."></label>' +
+            '<label class="field"><span>Email</span><input name="email_ky" type="email" value="' + esc(val('email', 'ky')) + '" placeholder="chobbi@edu.gov.kg"></label>' +
+          '</div>' +
+          '<div class="field-grid-2">' +
+            '<label class="field"><span>Иш убактысы (кыргызча)</span><input name="hours_ky" value="' + esc(val('hours', 'ky')) + '" placeholder="Дш–Жм, 09:00–17:30"></label>' +
+            '<label class="field"><span>Часы работы (на русском)</span><input name="hours_ru" value="' + esc(val('hours', 'ru')) + '" placeholder="Пн–Пт, 09:00–17:30"></label>' +
+          '</div>' +
+          '<div><button type="submit" class="btn btn-yellow">' + esc(tr('saveBtn')) + '</button></div>' +
+        '</form>' +
+      '</div>';
+
+    $('contact-form').onsubmit = function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var items = {
+        address: { ky: fd.get('address_ky').trim(), ru: fd.get('address_ru').trim() },
+        phone: { ky: fd.get('phone_ky').trim(), ru: fd.get('phone_ky').trim() },
+        email: { ky: fd.get('email_ky').trim(), ru: fd.get('email_ky').trim() },
+        hours: { ky: fd.get('hours_ky').trim(), ru: fd.get('hours_ru').trim() }
+      };
+      apiCall('admin_save_contact', { items: items }).then(function () {
+        state.contact = Object.keys(items).map(function (k) { return { key: k, value_ky: items[k].ky, value_ru: items[k].ru }; });
+        toast(tr('savedOk'));
+      }).catch(function (err) { toast(err.message); });
+    };
+  }
+
+  /* ==================== MODAL & SETTINGS ==================== */
+  var currentModalSubmit = null;
+  function openModal(title, bodyHtml, onSubmit) {
+    $('modal-title').textContent = title;
+    $('modal-body').innerHTML = bodyHtml;
+    currentModalSubmit = onSubmit;
+    $('editor-modal').showModal();
+  }
+
+  $('modal-close').onclick = $('modal-cancel').onclick = function () {
+    $('editor-modal').close();
+  };
+  $('editor-form').onsubmit = function (e) {
+    e.preventDefault();
+    if (!currentModalSubmit) return;
+    var btn = $('modal-save');
+    btn.disabled = true;
+    Promise.resolve(currentModalSubmit(new FormData(e.target)))
+      .then(function () { $('editor-modal').close(); })
+      .catch(function (err) { toast(err.message || 'Ката кетти'); })
+      .finally(function () { btn.disabled = false; });
+  };
+
+  $('open-settings-btn').onclick = function () {
+    openModal('Туташтыруу жана сыр сөз',
+      '<label class="field"><span>Apps Script Web App URL</span><input name="api_url" type="url" value="' + esc(state.apiUrl) + '" placeholder="https://script.google.com/macros/s/.../exec"></label>' +
+      '<hr style="border:0;border-top:1px solid var(--border);margin:4px 0">' +
+      '<p class="hint" style="margin:0">Сыр сөздү өзгөртүү (милдеттүү эмес):</p>' +
+      '<label class="field"><span>Учурдагы сыр сөз</span><input name="cur_pass" type="password"></label>' +
+      '<label class="field"><span>Жаңы сыр сөз (кеминде 6 белги)</span><input name="new_pass" type="password"></label>',
+      function (fd) {
+        var newUrl = fd.get('api_url').trim();
+        if (newUrl) {
+          state.apiUrl = newUrl;
+          try { localStorage.setItem(API_KEY, newUrl); } catch (e) {}
+        }
+        var cur = fd.get('cur_pass');
+        var np = fd.get('new_pass');
+        if (cur && np) {
+          return apiCall('admin_change_password', { currentPassword: cur, newPassword: np }).then(function () {
+            toast('Сыр сөз жаңыртылды ✓');
+          });
+        }
+        toast('Жөндөөлөр сакталды ✓');
+      }
+    );
+  };
+
+  /* ==================== AUTH & INIT ==================== */
+  function showApp() {
+    $('login-view').hidden = true;
+    $('app-view').hidden = false;
+    loadAllData();
+  }
+
+  function logout(silent) {
+    if (state.token && !silent) apiCall('admin_logout').catch(function () {});
+    state.token = '';
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    $('app-view').hidden = true;
+    $('login-view').hidden = false;
+  }
+
+  $('toggle-pass').onclick = function () {
+    var inp = $('login-pass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  };
+
+  $('login-form').onsubmit = function (e) {
+    e.preventDefault();
+    var errEl = $('login-error');
+    errEl.hidden = true;
+    var urlInput = $('login-api-url').value.trim();
+    if (urlInput) {
+      state.apiUrl = urlInput;
+      try { localStorage.setItem(API_KEY, urlInput); } catch (e) {}
+    }
+    var btn = $('login-submit');
+    btn.disabled = true;
+    apiCall('admin_login', {
+      login: $('login-user').value.trim(),
+      password: $('login-pass').value
+    }).then(function (res) {
+      state.token = res.token;
+      state.login = res.login || 'admin';
+      try { sessionStorage.setItem(TOKEN_KEY, state.token); } catch (e) {}
+      $('login-pass').value = '';
+      showApp();
+    }).catch(function (err) {
+      errEl.textContent = err.message || 'Кирүү ишке ашкан жок.';
+      errEl.hidden = false;
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  };
+
+  $('logout-btn').onclick = function () { logout(false); };
+  $('refresh-all-btn').onclick = function () { loadAllData(); };
+  $('open-sidebar').onclick = function () { $('sidebar').classList.add('is-open'); };
+  $('close-sidebar').onclick = function () { $('sidebar').classList.remove('is-open'); };
+
+  document.querySelectorAll('.nav-item').forEach(function (b) {
+    b.onclick = function () { switchSection(b.dataset.section); };
+  });
+  document.querySelectorAll('.lang-btn').forEach(function (b) {
+    b.onclick = function () { state.lang = b.dataset.lang; applyLang(); };
+  });
+
+  // Boot
+  state.apiUrl = getSavedApiUrl();
+  $('login-api-url').value = state.apiUrl;
+  if (!state.apiUrl && !window.__CHYI_PANEL_MOCK__) {
+    $('api-setup-box').open = true;
+  }
+  try { state.token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+  applyLang();
+
+  if (state.token || (window.__CHYI_PANEL_MOCK__ && window.__CHYI_PANEL_AUTOLOGIN__)) {
+    if (!state.token) state.token = 'mock-token';
+    showApp();
+  }
+})();
