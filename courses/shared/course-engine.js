@@ -1420,15 +1420,9 @@ function isStrictKyrgyzPin(value) {
           '<div id="authMsg">' + initMsgHtml + '</div>' +
           '<form class="auth-form" id="loginForm">' +
             '<div class="pin-auth-info">' + esc(lang === 'ru' ? 'Логин и пароль — ваш ПИН-код.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз.') + '</div>' +
-            '<div class="field"><label for="loginEmail">' + esc(state.legacyLogin ? u.loginIdentifier : (lang === 'ru' ? 'ПИН-код (14 цифр)' : 'ПИН-код (14 цифра)')) + '</label>' +
-            '<input id="loginEmail" required type="text" autocomplete="username" inputmode="' + (state.legacyLogin ? 'text' : 'numeric') + '" value="' + esc(lastLoginPin()) + '" placeholder="' + esc(state.legacyLogin ? u.loginIdentifierPlaceholder : (lang === 'ru' ? '14-значный ПИН-код' : '14 цифралуу ПИН-код')) + '"></div>' +
-            '<div class="field pin-legacy-password"' + (state.legacyLogin ? '' : ' hidden') + '><label for="loginPass">' + esc(u.password) + '</label>' +
-            '<div class="pass-wrap"><input id="loginPass" type="password" placeholder="••••••">' +
-            '<button type="button" class="toggle-pass" data-toggle-pass="loginPass">' + esc(u.showPass) + '</button></div>' +
-            '<div class="field-hint">' + esc(lang === 'ru' ? 'Введите прежний пароль или ваш ПИН-код.' : 'Мурун койгон сыр сөзүңүздү же ПИН-кодуңузду киргизиңиз.') + '</div></div>' +
+            '<div class="field"><label for="loginEmail">' + esc(lang === 'ru' ? 'ПИН-код (14 цифр)' : 'ПИН-код (14 цифра)') + '</label>' +
+            '<input id="loginEmail" required type="text" autocomplete="username" inputmode="numeric" value="' + esc(lastLoginPin()) + '" placeholder="' + esc(lang === 'ru' ? '14-значный ПИН-код' : '14 цифралуу ПИН-код') + '"></div>' +
             '<button class="btn btn-block" type="submit">' + esc(u.loginBtn) + '</button>' +
-            '<button type="button" class="link-btn pin-legacy-toggle" id="pinLegacyToggle" aria-expanded="' + Boolean(state.legacyLogin) + '">' +
-            esc(state.legacyLogin ? (lang === 'ru' ? 'Войти только по ПИН-коду' : 'ПИН-код менен гана кирүү') : (lang === 'ru' ? 'Старый аккаунт: вход по Email, имени или прежнему паролю' : 'Эски аккаунт: Email, аты-жөнү же мурунку сыр сөз менен кирүү')) + '</button>' +
           '</form>'
         : '<h2 id="authTitle">' + esc(u.regHeading) + '</h2>' +
           '<p class="auth-intro" id="authIntro">' + esc(u.regIntro) + '</p>' +
@@ -1500,14 +1494,7 @@ function isStrictKyrgyzPin(value) {
 
       bindHeaderEvents(gate);
 
-      var legacyToggle = document.getElementById('pinLegacyToggle');
-      if (legacyToggle) legacyToggle.addEventListener('click', function () {
-        var value = document.getElementById('loginEmail').value;
-        state.legacyLogin = !state.legacyLogin;
-        renderAuthGate();
-        var input = document.getElementById('loginEmail');
-        if (input) { input.value = value; input.focus(); }
-      });
+
 
       gate.querySelectorAll('[data-auth-tab]').forEach(function (tab) {
         tab.addEventListener('click', function () {
@@ -1665,7 +1652,7 @@ function isStrictKyrgyzPin(value) {
         logForm.addEventListener('submit', function (ev) {
           ev.preventDefault();
           var rawId = document.getElementById('loginEmail').value.trim();
-          var pass = document.getElementById('loginPass').value;
+          var pass = ''; // ПИН-код менен гана кирүү
           var msgEl = document.getElementById('authMsg');
           var users = getUsers();
           var normalizedId = normalizePin(rawId);
