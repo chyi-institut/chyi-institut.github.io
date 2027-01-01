@@ -268,8 +268,10 @@ const kyrgyzMonths = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
   'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь',
 ];
-// Temporary dates for the public course schedule. Each row has an ISO date and a subject ID.
-const provisionalCourseSchedule = [
+// Schedule dates live in course-schedule.js (shared with the admin panel); fallback keeps the homepage working if it is not loaded.
+const provisionalCourseSchedule = typeof CHYI_COURSE_SCHEDULE !== 'undefined' && Array.isArray(CHYI_COURSE_SCHEDULE)
+  ? CHYI_COURSE_SCHEDULE
+  : [
   ['2027-01-18', 'kyrgyz'],
   ['2027-01-20', 'russian'],
   ['2027-01-25', 'english'],

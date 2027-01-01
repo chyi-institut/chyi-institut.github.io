@@ -1390,6 +1390,360 @@
     '</div>';
   }
 
+
+  /* ==================== PLAN-SCHEDULE (ПЛАН-ГРАФИК) ==================== */
+  var PLAN_DISTRICT_LABELS = {
+    alamudun: ['Аламүдүн', 'Аламудун'], sokuluk: ['Сокулук', 'Сокулук'], panfilov: ['Панфилов', 'Панфилов'],
+    'ysyk-ata': ['Ысык-Ата', 'Ысык-Ата'], moscow: ['Москва', 'Москва'], jaiyl: ['Жайыл', 'Жайыл'],
+    kemin: ['Кемин', 'Кемин'], chui: ['Чүй району + Токмок шаары', 'Чуйский район + г. Токмок']
+  };
+  var REPORT_TO_PLAN_DISTRICT = {
+    'Аламүдүн': 'alamudun', 'Сокулук': 'sokuluk', 'Панфилов': 'panfilov', 'Ысык-Ата': 'ysyk-ata',
+    'Москва': 'moscow', 'Жайыл': 'jaiyl', 'Кемин': 'kemin', 'Чүй району': 'chui', 'Токмок шаары': 'chui'
+  };
+
+  function planData() {
+    return (typeof districtTraining !== 'undefined' && districtTraining && Array.isArray(districtTraining.subjects)) ? districtTraining : null;
+  }
+  function scheduleData() {
+    return (typeof CHYI_COURSE_SCHEDULE !== 'undefined' && Array.isArray(CHYI_COURSE_SCHEDULE)) ? CHYI_COURSE_SCHEDULE : [];
+  }
+
+  function planSubjectForCourse(name) {
+    var n = String(name || '').toLowerCase();
+    var rules = [
+      [/12 жыл|он эки/, ''],
+      [/аскер|допризыв/, 'pre-military'],
+      [/бала бакча|тарбиячы|дошкол/, 'preschool'],
+      [/башталгыч|начальн/, 'primary'],
+      [/инклюзив/, 'inclusion'],
+      [/китепкана|библиотек/, 'libraries'],
+      [/дене тарбия|физическ/, 'pe'],
+      [/сүрөт|изобразит|технолог/, 'arts'],
+      [/музыка/, 'music'],
+      [/информатика/, 'computer-science'],
+      [/математика/, 'math'],
+      [/химия/, 'chemistry'],
+      [/биология/, 'biology'],
+      [/география/, 'geography'],
+      [/физика/, 'physics'],
+      [/диндер|религи/, 'religion'],
+      [/адам жана коом|человек и общество/, 'society'],
+      [/тарых|истори/, 'history'],
+      [/кыргыз/, 'kyrgyz'],
+      [/орус|русск/, 'russian'],
+      [/англис|англий/, 'english']
+    ];
+    for (var i = 0; i < rules.length; i++) if (rules[i][0].test(n)) return rules[i][1];
+    return '';
+  }
+
+  function pctOf(fact, plan) {
+    if (!plan) return null;
+    return Math.round((fact / plan) * 100);
+  }
+  function pctText(p) { return p == null ? '—' : p + '%'; }
+  function pctTone(p) {
+    if (p == null) return 'plan-none';
+    if (p < 30) return 'plan-low';
+    if (p < 70) return 'plan-mid';
+    return 'plan-high';
+  }
+  function planBar(p, label) {
+    var w = p == null ? 0 : Math.max(0, Math.min(100, p));
+    return '<div class="plan-bar" title="' + esc(label || '') + '"><span class="plan-bar-fill ' + pctTone(p) + '" style="width:' + w + '%"></span></div>';
+  }
+
+  function buildPlanModel(d) {
+    var plan = planData();
+    if (!plan) return null;
+    var f = state.reportFilters;
+    var order = plan.districtOrder || [];
+    var subjects = plan.subjects || [];
+
+    // course name -> subject id
+    var courseNames = {};
+    (d.courses || []).forEach(function (c) { courseNames[c.name] = true; });
+    (d.byCourse || []).forEach(function (c) { courseNames[c.course] = true; });
+    var courseToSubject = {};
+    Object.keys(courseNames).forEach(function (cn) { courseToSubject[cn] = planSubjectForCourse(cn); });
+
+    var filterPlanDistrict = f.district ? (REPORT_TO_PLAN_DISTRICT[f.district] || '') : '';
+    var filterSubject = f.course ? (courseToSubject[f.course] || planSubjectForCourse(f.course)) : '';
+    var filterCourseUnplanned = !!f.course && !filterSubject;
+    var filterDistrictUnplanned = !!f.district && !filterPlanDistrict;
+
+    function subjIdx(id) { for (var i = 0; i < subjects.length; i++) if (subjects[i].id === id) return i; return -1; }
+    function plannedFor(districtId, subjectId) {
+      var di = order.indexOf(districtId);
+      if (di < 0) return 0;
+      var sum = 0;
+      subjects.forEach(function (s) {
+        if (subjectId && s.id !== subjectId) return;
+        sum += Number(s.planned[di]) || 0;
+      });
+      return sum;
+    }
+
+    // facts from matrix (enrollments = seats)
+    var fact = {}; // planDistrict -> subjectId -> {reg, cert}
+    var unplannedDistricts = {}; // report district not in plan
+    var unplannedCourses = {}; // course not in plan
+    var matrixRows = (d.matrix && d.matrix.rows) || [];
+    var certByCourseDistrict = {};
+    (d.teachers || []).forEach(function (t) {
+      if (t.status !== 'certified') return;
+      var key = t.district + '||' + t.course;
+      certByCourseDistrict[key] = (certByCourseDistrict[key] || 0) + 1;
+    });
+
+    matrixRows.forEach(function (mr) {
+      var pd = REPORT_TO_PLAN_DISTRICT[mr.district] || '';
+      Object.keys(mr.counts || {}).forEach(function (cn) {
+        var reg = Number(mr.counts[cn]) || 0;
+        if (!reg) return;
+        var sid = courseToSubject[cn] || '';
+        var cert = certByCourseDistrict[mr.district + '||' + cn] || 0;
+        if (!pd) {
+          var u = unplannedDistricts[mr.district] || (unplannedDistricts[mr.district] = { reg: 0, cert: 0 });
+          if ((!f.course || cn === f.course)) { u.reg += reg; u.cert += cert; }
+        }
+        if (!sid) {
+          var uc = unplannedCourses[cn] || (unplannedCourses[cn] = { reg: 0, cert: 0 });
+          if (!f.district || mr.district === f.district) { uc.reg += reg; uc.cert += cert; }
+        }
+        if (pd && sid) {
+          if (!fact[pd]) fact[pd] = {};
+          var cell = fact[pd][sid] || (fact[pd][sid] = { reg: 0, cert: 0 });
+          cell.reg += reg;
+          cell.cert += cert;
+        }
+      });
+    });
+
+    var districts = order.filter(function (id) { return !f.district || id === filterPlanDistrict; }).map(function (id) {
+      var reg = 0, cert = 0;
+      subjects.forEach(function (s) {
+        if (filterSubject && s.id !== filterSubject) return;
+        var c = fact[id] && fact[id][s.id];
+        if (c) { reg += c.reg; cert += c.cert; }
+      });
+      var planned = filterCourseUnplanned ? 0 : plannedFor(id, filterSubject);
+      return { id: id, label: L(PLAN_DISTRICT_LABELS[id] ? PLAN_DISTRICT_LABELS[id][0] : id, PLAN_DISTRICT_LABELS[id] ? PLAN_DISTRICT_LABELS[id][1] : id), planned: planned, reg: reg, cert: cert };
+    });
+
+    var subjectRows = subjects.filter(function (s) { return !f.course || s.id === filterSubject; }).map(function (s) {
+      var reg = 0, cert = 0;
+      order.forEach(function (id) {
+        if (f.district && id !== filterPlanDistrict) return;
+        var c = fact[id] && fact[id][s.id];
+        if (c) { reg += c.reg; cert += c.cert; }
+      });
+      var planned = 0;
+      order.forEach(function (id, i) {
+        if (f.district && id !== filterPlanDistrict) return;
+        planned += Number(s.planned[i]) || 0;
+      });
+      if (filterDistrictUnplanned) planned = 0;
+      return { id: s.id, label: state.lang === 'ru' ? (s.ru || s.ky) : s.ky, planned: planned, reg: reg, cert: cert };
+    });
+
+    var totals = { planned: 0, reg: 0, cert: 0 };
+    districts.forEach(function (r) { totals.planned += r.planned; totals.reg += r.reg; totals.cert += r.cert; });
+
+    var matrixDistricts = districts;
+    var matrixSubjects = subjects.filter(function (s) { return !f.course || s.id === filterSubject; });
+
+    return {
+      districts: districts, subjects: subjectRows, totals: totals,
+      matrixDistricts: matrixDistricts, matrixSubjects: matrixSubjects, fact: fact,
+      unplannedDistricts: unplannedDistricts, unplannedCourses: unplannedCourses,
+      courseToSubject: courseToSubject, filterSubject: filterSubject,
+      filterDistrictUnplanned: filterDistrictUnplanned, filterCourseUnplanned: filterCourseUnplanned
+    };
+  }
+
+  function planFactCell(pd, sid, model) {
+    var c = model.fact[pd] && model.fact[pd][sid];
+    return c || { reg: 0, cert: 0 };
+  }
+
+  function renderPlanSection(d) {
+    var model = buildPlanModel(d);
+    if (!model) {
+      return '<div class="report-card"><p class="hint">' + esc(L('План-график маалыматы жүктөлгөн жок (district-training.js).', 'Данные плана не загружены (district-training.js).')) + '</p></div>';
+    }
+    var t = model.totals;
+    var regPct = pctOf(t.reg, t.planned);
+    var certPct = pctOf(t.cert, t.planned);
+    var f = state.reportFilters;
+
+    function bigPlanCard(icon, label, value, sub, barPct, barLabel) {
+      return '<div class="ais-card plan-card">' +
+        '<div class="ais-card-top"><span class="ais-ico">' + icon + '</span><span class="ais-label">' + esc(label) + '</span></div>' +
+        '<div class="ais-num">' + esc(value) + '</div>' +
+        '<div class="ais-total">' + esc(sub) + '</div>' +
+        (barPct !== undefined ? planBar(barPct, barLabel) : '') +
+      '</div>';
+    }
+
+    var notes = [];
+    notes.push(L('План: 2026–2027-окуу жылынын расмий план-графиги. План орундар менен эсептелет, ошондуктан «Катталды» — курс жазууларынын саны.', 'План: официальный план-график 2026–2027 учебного года. План считается в местах, поэтому «Зарегистрировано» — число записей на курсы.'));
+    notes.push(L('Планда Чүй району менен Токмок шаары чогуу берилген.', 'В плане Чуйский район и город Токмок указаны вместе.'));
+    if (f.dateFrom || f.dateTo) notes.push(L('Күн чыпкасы тандалды: факт тандалган мезгил боюнча, план болсо жылдык.', 'Выбран фильтр по датам: факт — за выбранный период, план — годовой.'));
+    if (model.filterDistrictUnplanned) notes.push(L('Тандалган район план-графикте жок.', 'Выбранного района нет в плане.'));
+    if (model.filterCourseUnplanned) notes.push(L('Тандалган курс план-графикте жок.', 'Выбранного курса нет в плане.'));
+
+    var distRows = model.districts.map(function (r) {
+      var rp = pctOf(r.reg, r.planned);
+      var cp = pctOf(r.cert, r.planned);
+      return '<tr><td><strong>' + esc(r.label) + '</strong></td>' +
+        '<td class="num">' + r.planned + '</td><td class="num">' + r.reg + '</td><td class="num">' + r.cert + '</td>' +
+        '<td class="num"><span class="plan-pct ' + pctTone(rp) + '">' + pctText(rp) + '</span></td>' +
+        '<td class="num">' + pctText(cp) + '</td>' +
+        '<td class="plan-bar-cell">' + planBar(rp, L('Катталды / план', 'Зарегистрировано / план')) + '</td></tr>';
+    }).join('');
+    var unplannedDistRows = Object.keys(model.unplannedDistricts).filter(function (dn) {
+      return !f.district || dn === f.district;
+    }).map(function (dn) {
+      var u = model.unplannedDistricts[dn];
+      return '<tr class="plan-unplanned"><td>' + esc(dn) + ' <span class="plan-tag">' + esc(L('планда жок', 'нет в плане')) + '</span></td>' +
+        '<td class="num">—</td><td class="num">' + u.reg + '</td><td class="num">' + u.cert + '</td><td class="num">—</td><td class="num">—</td><td></td></tr>';
+    }).join('');
+
+    var subjRows = model.subjects.map(function (r) {
+      var rp = pctOf(r.reg, r.planned);
+      var cp = pctOf(r.cert, r.planned);
+      return '<tr><td><span class="plan-subj-ico">' + reportSubjectIcon(r.label) + '</span> <strong>' + esc(r.label) + '</strong></td>' +
+        '<td class="num">' + r.planned + '</td><td class="num">' + r.reg + '</td><td class="num">' + r.cert + '</td>' +
+        '<td class="num"><span class="plan-pct ' + pctTone(rp) + '">' + pctText(rp) + '</span></td>' +
+        '<td class="num">' + pctText(cp) + '</td>' +
+        '<td class="plan-bar-cell">' + planBar(rp, L('Катталды / план', 'Зарегистрировано / план')) + '</td></tr>';
+    }).join('');
+    var unplannedCourseRows = Object.keys(model.unplannedCourses).filter(function (cn) {
+      return !f.course || cn === f.course;
+    }).map(function (cn) {
+      var u = model.unplannedCourses[cn];
+      return '<tr class="plan-unplanned"><td>' + esc(cn) + ' <span class="plan-tag">' + esc(L('планда жок', 'нет в плане')) + '</span></td>' +
+        '<td class="num">—</td><td class="num">' + u.reg + '</td><td class="num">' + u.cert + '</td><td class="num">—</td><td class="num">—</td><td></td></tr>';
+    }).join('');
+
+    var headCols = model.matrixSubjects.map(function (s) {
+      return '<th class="mat-col">' + esc(state.lang === 'ru' ? (s.ru || s.ky) : s.ky) + '</th>';
+    }).join('');
+    var colTotals = {};
+    model.matrixSubjects.forEach(function (s) { colTotals[s.id] = { reg: 0, plan: 0 }; });
+    var mRows = model.matrixDistricts.map(function (dr) {
+      var rowReg = 0, rowPlan = 0;
+      var cells = model.matrixSubjects.map(function (s) {
+        var c = planFactCell(dr.id, s.id, model);
+        var di = (planData().districtOrder || []).indexOf(dr.id);
+        var planned = Number(s.planned[di]) || 0;
+        colTotals[s.id].reg += c.reg; colTotals[s.id].plan += planned;
+        rowReg += c.reg; rowPlan += planned;
+        var p = pctOf(c.reg, planned);
+        return '<td class="mat-cell plan-cell ' + pctTone(p) + '" title="' + esc(L('Сертификат: ', 'Сертификат: ') + c.cert) + '">' + c.reg + '/' + planned + '</td>';
+      }).join('');
+      return '<tr><td>' + esc(dr.label) + '</td>' + cells + '<td class="num plan-cell ' + pctTone(pctOf(rowReg, rowPlan)) + '"><strong>' + rowReg + '/' + rowPlan + '</strong></td></tr>';
+    }).join('');
+    var foot = model.matrixSubjects.map(function (s) {
+      return '<td class="mat-cell"><strong>' + colTotals[s.id].reg + '/' + colTotals[s.id].plan + '</strong></td>';
+    }).join('');
+
+    var tableHead = '<thead><tr><th>' + esc(L('Район', 'Район')) + '</th>' +
+      '<th class="num">' + esc(L('План', 'План')) + '</th><th class="num">' + esc(L('Катталды', 'Зарег.')) + '</th>' +
+      '<th class="num">' + esc(L('Сертификат', 'Сертификат')) + '</th><th class="num">' + esc(L('Катталуу %', 'Регистрация %')) + '</th>' +
+      '<th class="num">' + esc(L('Сертификат %', 'Сертификат %')) + '</th><th>' + esc(L('Аткаруу', 'Выполнение')) + '</th></tr></thead>';
+
+    return '<div class="plan-stack">' +
+      '<h3 class="ais-section-title">' + esc(L('План-график: план жана аткаруу', 'План-график: план и выполнение')) + '</h3>' +
+      '<div class="ais-big-grid">' +
+        bigPlanCard('📋', L('Пландалган орундар', 'Мест по плану'), t.planned, L('ЖАЛПЫ', 'ВСЕГО')) +
+        bigPlanCard('📝', L('Катталды', 'Зарегистрировано'), t.reg, L('ПЛАНДАН ', 'ОТ ПЛАНА ') + pctText(regPct), regPct) +
+        bigPlanCard('🎓', L('Сертификат алды', 'Получили сертификат'), t.cert, L('ПЛАНДАН ', 'ОТ ПЛАНА ') + pctText(certPct), certPct) +
+        bigPlanCard('📈', L('Аткаруу %', 'Выполнение %'), pctText(regPct), L('КАТТАЛДЫ / ПЛАН · СЕРТИФИКАТ ', 'ЗАРЕГ. / ПЛАН · СЕРТИФИКАТ ') + pctText(certPct), regPct) +
+      '</div>' +
+      '<p class="plan-note">' + esc(notes.join(' ')) + '</p>' +
+
+      '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Райондор боюнча план жана аткаруу', 'План и выполнение по районам')) + '</h3>' +
+        '<span class="report-card-hint">' + esc(L('Түсү: кызыл < 30%, сары < 70%, жашыл ≥ 70% (катталды / план)', 'Цвет: красный < 30%, жёлтый < 70%, зелёный ≥ 70% (зарегистрировано / план)')) + '</span></div>' +
+        '<div class="report-table-wrap"><table class="report-table plan-table">' + tableHead + '<tbody>' + distRows + unplannedDistRows + '</tbody>' +
+        '<tfoot><tr><td>' + esc(L('Жалпысы', 'Итого')) + '</td><td class="num">' + t.planned + '</td><td class="num">' + t.reg + '</td><td class="num">' + t.cert + '</td>' +
+        '<td class="num">' + pctText(regPct) + '</td><td class="num">' + pctText(certPct) + '</td><td class="plan-bar-cell">' + planBar(regPct) + '</td></tr></tfoot></table></div></div>' +
+
+      '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Предметтер боюнча план жана аткаруу', 'План и выполнение по предметам')) + '</h3></div>' +
+        '<div class="report-table-wrap"><table class="report-table plan-table"><thead><tr><th>' + esc(L('Предмет / Курс', 'Предмет / Курс')) + '</th>' +
+        '<th class="num">' + esc(L('План', 'План')) + '</th><th class="num">' + esc(L('Катталды', 'Зарег.')) + '</th>' +
+        '<th class="num">' + esc(L('Сертификат', 'Сертификат')) + '</th><th class="num">' + esc(L('Катталуу %', 'Регистрация %')) + '</th>' +
+        '<th class="num">' + esc(L('Сертификат %', 'Сертификат %')) + '</th><th>' + esc(L('Аткаруу', 'Выполнение')) + '</th></tr></thead>' +
+        '<tbody>' + subjRows + unplannedCourseRows + '</tbody>' +
+        '<tfoot><tr><td>' + esc(L('Жалпысы', 'Итого')) + '</td><td class="num">' + t.planned + '</td><td class="num">' + t.reg + '</td><td class="num">' + t.cert + '</td>' +
+        '<td class="num">' + pctText(regPct) + '</td><td class="num">' + pctText(certPct) + '</td><td class="plan-bar-cell">' + planBar(regPct) + '</td></tr></tfoot></table></div></div>' +
+
+      '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Район × Предмет: факт / план', 'Район × Предмет: факт / план')) + '</h3>' +
+        '<span class="report-card-hint">' + esc(L('Уячада: катталды / план', 'В ячейке: зарегистрировано / план')) + '</span></div>' +
+        '<div class="report-table-wrap"><table class="report-table matrix-table plan-matrix"><thead><tr><th>' + esc(L('Район', 'Район')) + '</th>' + headCols +
+        '<th class="num">' + esc(L('Жалпы', 'Итого')) + '</th></tr></thead><tbody>' + mRows + '</tbody>' +
+        '<tfoot><tr><td>' + esc(L('Жалпысы', 'Итого')) + '</td>' + foot + '<td class="num">' + t.reg + '/' + t.planned + '</td></tr></tfoot></table></div></div>' +
+
+      renderCourseCalendar(model) +
+    '</div>';
+  }
+
+  function todayIsoBishkek() {
+    try {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bishkek', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+  }
+
+  function formatScheduleDate(iso) {
+    var parts = String(iso).split('-').map(Number);
+    var kyM = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+    var ruM = kyM;
+    if (state.lang === 'ru') {
+      try { return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]))); } catch (e) {}
+    }
+    return parts[2] + '-' + kyM[parts[1] - 1] + ', ' + parts[0];
+  }
+
+  function renderCourseCalendar(model) {
+    var rows = scheduleData();
+    if (!rows.length) return '';
+    var plan = planData();
+    var subjects = (plan && plan.subjects) || [];
+    var today = todayIsoBishkek();
+    var f = state.reportFilters;
+    var items = rows.filter(function (r) {
+      return !model.filterSubject || r[1] === model.filterSubject;
+    }).map(function (r) {
+      var s = null;
+      subjects.forEach(function (x) { if (x.id === r[1]) s = x; });
+      var label = s ? (state.lang === 'ru' ? (s.ru || s.ky) : s.ky) : r[1];
+      var status = r[0] < today ? 'past' : (r[0] === today ? 'now' : 'future');
+      var sr = null;
+      model.subjects.forEach(function (x) { if (x.id === r[1]) sr = x; });
+      return { date: r[0], id: r[1], label: label, status: status, fact: sr };
+    });
+    var html = items.map(function (it) {
+      var badge = it.status === 'past' ? L('Өттү', 'Прошёл') : it.status === 'now' ? L('Жүрүп жатат', 'Идёт') : L('Алдыда', 'Впереди');
+      var factLine = it.fact ? (L('Катталды: ', 'Зарег.: ') + it.fact.reg + ' / ' + L('план: ', 'план: ') + it.fact.planned + ' · ' + L('сертификат: ', 'сертификат: ') + it.fact.cert) : '';
+      return '<li class="cal-item cal-' + it.status + '">' +
+        '<span class="cal-dot" aria-hidden="true"></span>' +
+        '<div class="cal-body">' +
+          '<div class="cal-top"><span class="cal-ico">' + reportSubjectIcon(it.label) + '</span><strong>' + esc(it.label) + '</strong>' +
+          '<span class="cal-badge cal-badge-' + it.status + '">' + esc(badge) + '</span></div>' +
+          '<div class="cal-date">📅 ' + esc(formatScheduleDate(it.date)) + '</div>' +
+          (factLine ? '<div class="cal-fact">' + esc(factLine) + '</div>' : '') +
+        '</div></li>';
+    }).join('');
+    return '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Курстардын календары', 'Календарь курсов')) + '</h3>' +
+      '<span class="report-card-hint">' + esc(L('Көрсөтүлгөн даталар убактылуу жана кийин такталат.', 'Указанные даты предварительные и будут уточнены.')) + '</span></div>' +
+      '<ol class="cal-list">' + html + '</ol></div>';
+  }
+
   function exportReportCsv() {
     var d = state.reportData;
     if (!d) return;
@@ -1454,6 +1808,43 @@
     (d.teachers || []).forEach(function (t) {
       lines.push([t.name, t.district, t.school, t.course, t.registeredAt, t.completedModules, t.avgScore, reportStatusLabel(t.status), t.gender ? reportGenderLabel(t.gender) : '—'].map(csvCell).join(','));
     });
+
+    var pm = buildPlanModel(d);
+    if (pm) {
+      lines.push('');
+      lines.push([L('ПЛАН-ГРАФИК: РАЙОНДОР БОЮНЧА ПЛАН ЖАНА АТКАРУУ', 'ПЛАН-ГРАФИК: ПЛАН И ВЫПОЛНЕНИЕ ПО РАЙОНАМ')].map(csvCell).join(','));
+      lines.push([L('Район', 'Район'), L('План (орун)', 'План (мест)'), L('Катталды', 'Зарегистрировано'), L('Сертификат алды', 'Получили сертификат'), L('Катталуу %', 'Регистрация %'), L('Сертификат %', 'Сертификат %')].map(csvCell).join(','));
+      pm.districts.forEach(function (r) {
+        lines.push([r.label, r.planned, r.reg, r.cert, pctText(pctOf(r.reg, r.planned)), pctText(pctOf(r.cert, r.planned))].map(csvCell).join(','));
+      });
+      Object.keys(pm.unplannedDistricts).forEach(function (dn) {
+        var u = pm.unplannedDistricts[dn];
+        lines.push([dn + ' (' + L('планда жок', 'нет в плане') + ')', '—', u.reg, u.cert, '—', '—'].map(csvCell).join(','));
+      });
+      lines.push([L('ЖАЛПЫСЫ', 'ИТОГО'), pm.totals.planned, pm.totals.reg, pm.totals.cert, pctText(pctOf(pm.totals.reg, pm.totals.planned)), pctText(pctOf(pm.totals.cert, pm.totals.planned))].map(csvCell).join(','));
+      lines.push('');
+      lines.push([L('ПЛАН-ГРАФИК: ПРЕДМЕТТЕР БОЮНЧА ПЛАН ЖАНА АТКАРУУ', 'ПЛАН-ГРАФИК: ПЛАН И ВЫПОЛНЕНИЕ ПО ПРЕДМЕТАМ')].map(csvCell).join(','));
+      lines.push([L('Предмет / Курс', 'Предмет / Курс'), L('План (орун)', 'План (мест)'), L('Катталды', 'Зарегистрировано'), L('Сертификат алды', 'Получили сертификат'), L('Катталуу %', 'Регистрация %'), L('Сертификат %', 'Сертификат %')].map(csvCell).join(','));
+      pm.subjects.forEach(function (r) {
+        lines.push([r.label, r.planned, r.reg, r.cert, pctText(pctOf(r.reg, r.planned)), pctText(pctOf(r.cert, r.planned))].map(csvCell).join(','));
+      });
+      Object.keys(pm.unplannedCourses).forEach(function (cn) {
+        var u = pm.unplannedCourses[cn];
+        lines.push([cn + ' (' + L('планда жок', 'нет в плане') + ')', '—', u.reg, u.cert, '—', '—'].map(csvCell).join(','));
+      });
+      lines.push('');
+      var sched = scheduleData();
+      if (sched.length) {
+        var plan = planData();
+        lines.push([L('КУРСТАРДЫН КАЛЕНДАРЫ (даталар убактылуу)', 'КАЛЕНДАРЬ КУРСОВ (даты предварительные)')].map(csvCell).join(','));
+        lines.push([L('Дата', 'Дата'), L('Предмет / Курс', 'Предмет / Курс')].map(csvCell).join(','));
+        sched.forEach(function (r) {
+          var s = null;
+          ((plan && plan.subjects) || []).forEach(function (x) { if (x.id === r[1]) s = x; });
+          lines.push([r[0], s ? (state.lang === 'ru' ? (s.ru || s.ky) : s.ky) : r[1]].map(csvCell).join(','));
+        });
+      }
+    }
 
     var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     var url = URL.createObjectURL(blob);
@@ -1641,6 +2032,9 @@
 
         // AIS-style dashboard (cards)
         renderReportDashboard(d) +
+
+        // Plan-schedule: plan vs fact
+        renderPlanSection(d) +
 
         // Bar Chart by District
         '<div class="report-card">' +

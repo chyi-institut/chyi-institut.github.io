@@ -772,3 +772,49 @@ html, body {
   .ais-big-grid { grid-template-columns: repeat(4, 1fr) !important; }
   .ais-mini-grid { grid-template-columns: repeat(6, 1fr) !important; }
 }
+
+
+/* ==================== ПЛАН-ГРАФИК (PLAN VS FACT) ==================== */
+.plan-stack { display: flex; flex-direction: column; gap: 18px; margin-top: 6px; }
+.plan-card .ais-num { margin-top: 10px; }
+.plan-card .plan-bar { margin-top: 14px; }
+.plan-note { margin: -6px 0 0; text-align: center; font-size: 0.78rem; color: #7a809f; line-height: 1.45; }
+.plan-bar { height: 10px; background: #eceef6; border-radius: 999px; overflow: hidden; min-width: 90px; }
+.plan-bar-fill { display: block; height: 100%; border-radius: 999px; }
+.plan-bar-cell { min-width: 120px; }
+.plan-low { background: #ef4444; }
+.plan-mid { background: #f59e0b; }
+.plan-high { background: #16a34a; }
+.plan-none { background: #c5bfd8; }
+.plan-pct { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; color: #fff; }
+.plan-pct.plan-none { color: #5d6486; }
+.plan-table td:first-child { white-space: normal; }
+.plan-subj-ico { margin-right: 2px; }
+.plan-unplanned td { color: #6b7194; background: #fafafa; }
+.plan-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #eceef6; color: #5d6486; font-size: 0.7rem; font-weight: 700; }
+.plan-matrix td.plan-cell { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.plan-matrix td.plan-cell.plan-low { background: #fde8e8; color: #b91c1c; }
+.plan-matrix td.plan-cell.plan-mid { background: #fef3d6; color: #92580a; }
+.plan-matrix td.plan-cell.plan-high { background: #dcf5e6; color: #15703d; }
+.plan-matrix td.plan-cell.plan-none { background: #f3f4f8; color: #8a90ad; }
+
+.cal-list { list-style: none; margin: 0; padding: 0 0 0 6px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; }
+.cal-item { position: relative; display: flex; gap: 12px; padding: 10px 12px 10px 18px; border-radius: 14px; background: #f8f9fd; border: 1px solid #e8ebf5; }
+.cal-dot { position: absolute; left: 7px; top: 18px; width: 8px; height: 8px; border-radius: 50%; background: #9aa0bd; }
+.cal-item.cal-future .cal-dot { background: #3b82f6; }
+.cal-item.cal-now .cal-dot { background: #f59e0b; }
+.cal-item.cal-past .cal-dot { background: #16a34a; }
+.cal-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.cal-date { font-size: 0.82rem; color: #4d5378; font-weight: 600; }
+.cal-fact { font-size: 0.76rem; color: #6b7194; }
+.cal-badge { margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+.cal-badge-future { background: #e0ebff; color: #1d4ed8; }
+.cal-badge-now { background: #fef3c7; color: #b45309; }
+.cal-badge-past { background: #dcfce7; color: #15803d; }
+@media (max-width: 760px) { .cal-list { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  .plan-bar, .plan-bar-fill, .plan-pct, .plan-matrix td.plan-cell, .cal-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cal-list { grid-template-columns: repeat(2, 1fr) !important; }
+  .cal-item, .plan-card { break-inside: avoid; }
+}
