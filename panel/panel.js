@@ -2857,7 +2857,7 @@
           var locked = journalDateLocked(g, dt);
           return '<th class="jp-day' + (state.journalFocusDay === di ? ' jp-focus-day' : '') + (locked ? ' is-locked' : '') + '"' + (state.journalFocusDay === di ? ' id="jp-focus-day"' : '') + '>' +
             '<span>' + esc(jFmtDate(dt).slice(0, 5)) + '</span>' +
-            '<button type="button" class="jl-toggle no-print" data-jlock="' + di + '" data-locked="' + (locked ? '1' : '0') + '" title="' + esc(locked ? L('Ачуу', 'Открыть') : L('Жабуу', 'Закрыть')) + '">' + (locked ? '🔒' : '🔓') + '</button></th>';
+            '<button type="button" class="jl-toggle no-print" data-jlock="' + di + '" data-locked="' + (locked ? '1' : '0') + '" title="' + esc(locked ? L('Ачуу', 'Открыть') : L('Жабуу', 'Закрыть')) + '">' + (locked ? '🔒 ' + esc(L('Жабык', 'Закрыт')) : '✅ ' + esc(L('Ачык', 'Открыт'))) + '</button></th>';
         }).join('') +
         '<th class="num">+</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th></tr></thead><tbody>' +
         (list.length ? list.map(function (s, i) {
