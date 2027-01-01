@@ -143,6 +143,9 @@ function doPost(e) {
     } else if (action === 'admin_upload_image') {
       requireSession_(body.token);
       result = adminUploadImage_(body);
+    } else if (action === 'admin_reports') {
+      requireSession_(body.token);
+      result = adminReports_(body);
     } else if (action === 'admin_change_password') {
       var s = requireSession_(body.token);
       result = adminChangePassword_(s.login, body.currentPassword, body.newPassword);
@@ -724,5 +727,453 @@ function adminUploadImage_(body) {
     fileId: fileId,
     url: 'https://lh3.googleusercontent.com/d/' + fileId + '=w1600',
     thumbUrl: 'https://lh3.googleusercontent.com/d/' + fileId + '=w400'
+  };
+}
+
+
+// ==================== ОТЧЁТТОР (LIVE REPORTS) ====================
+
+var CHUY_DISTRICTS = [
+  'Аламүдүн',
+  'Жайыл',
+  'Кемин',
+  'Москва',
+  'Панфилов',
+  'Сокулук',
+  'Ысык-Ата',
+  'Чүй району',
+  'Токмок шаары',
+  'Бишкек шаары'
+];
+var DISTRICT_UNSPECIFIED = 'Район көрсөтүлгөн эмес';
+var REPORT_CACHE_KEY = 'chyi_admin_reports_raw_v1';
+var REPORT_CACHE_TTL_SEC = 60;
+var REPORT_INCOMPLETE_DAYS = 30;
+
+function normalizeDistrict_(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return DISTRICT_UNSPECIFIED;
+  var low = s.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  var aliases = [
+    ['аламүдүн', 'Аламүдүн'], ['аламудун', 'Аламүдүн'], ['аламедин', 'Аламүдүн'],
+    ['жайыл', 'Жайыл'], ['джайыл', 'Жайыл'], ['кара-балта', 'Жайыл'],
+    ['кемин', 'Кемин'],
+    ['москва', 'Москва'], ['москов', 'Москва'], ['беловод', 'Москва'],
+    ['панфилов', 'Панфилов'], ['кайыңды', 'Панфилов'], ['каинды', 'Панфилов'],
+    ['сокулук', 'Сокулук'],
+    ['ысык-ата', 'Ысык-Ата'], ['ысыката', 'Ысык-Ата'], ['иссык-ата', 'Ысык-Ата'], ['кант', 'Ысык-Ата'],
+    ['токмок', 'Токмок шаары'], ['токмак', 'Токмок шаары'],
+    ['бишкек', 'Бишкек шаары'],
+    ['чүй', 'Чүй району'], ['чуй', 'Чүй району']
+  ];
+  for (var i = 0; i < aliases.length; i++) {
+    if (low.indexOf(aliases[i][0]) !== -1) return aliases[i][1];
+  }
+  return s;
+}
+
+function parseSheetDate_(val, tz) {
+  if (!val) return { iso: '', display: '', ms: 0 };
+  var d = null;
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    d = val;
+  } else {
+    var s = String(val).trim();
+    if (!s) return { iso: '', display: '', ms: 0 };
+    var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+    if (m) {
+      d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+    } else {
+      var m2 = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(s);
+      if (m2) {
+        d = new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3]), Number(m2[4] || 0), Number(m2[5] || 0), Number(m2[6] || 0));
+      } else {
+        var parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) d = parsed;
+      }
+    }
+  }
+  if (!d || isNaN(d.getTime())) return { iso: '', display: String(val || ''), ms: 0 };
+  var zone = tz || 'Asia/Bishkek';
+  return {
+    iso: Utilities.formatDate(d, zone, 'yyyy-MM-dd'),
+    display: Utilities.formatDate(d, zone, 'yyyy-MM-dd HH:mm'),
+    ms: d.getTime()
+  };
+}
+
+function parseModuleRatio_(text) {
+  var s = String(text || '').trim();
+  var m = /^(\d+)\s*\/\s*(\d+)$/.exec(s);
+  if (m) return { done: Number(m[1]), total: Number(m[2]) };
+  var n = Number(s);
+  if (isFinite(n) && s !== '') return { done: n, total: 6 };
+  return { done: 0, total: 6 };
+}
+
+function readCourseProgressMap_(cSs, tz) {
+  var map = {};
+  var sh = cSs.getSheetByName('Прогресс');
+  if (!sh) return map;
+  var lastRow = sh.getLastRow();
+  var lastCol = sh.getLastColumn();
+  if (lastRow < 2 || lastCol < 3) return map;
+
+  var headers = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  function colIdx(exact, prefix, fallback) {
+    for (var c = 0; c < headers.length; c++) {
+      var h = String(headers[c] || '').trim();
+      if (exact && h === exact) return c;
+      if (prefix && h.indexOf(prefix) === 0) return c;
+    }
+    return fallback < lastCol ? fallback : -1;
+  }
+
+  var emailCol = colIdx('Электрондук почта', null, 2);
+  var doneCol = colIdx('Бүткөн модулдар', null, 27);
+  var avgCol = colIdx(null, 'Орточо %', 28);
+  var stateCol = colIdx('Курстун абалы', null, 36);
+  var certCol = colIdx('Сертификат', null, 37);
+  var lastColIdx = colIdx('Акыркы аракет', null, 5);
+
+  if (emailCol < 0) return map;
+  var rows = sh.getRange(2, 1, lastRow - 1, lastCol).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var emailRaw = String(r[emailCol] || '').trim();
+    if (!emailRaw) continue;
+    var certVal = certCol >= 0 ? r[certCol] : '';
+    var certParsed = certVal ? parseSheetDate_(certVal, tz) : { iso: '', display: '', ms: 0 };
+    var certStr = certParsed.iso || String(certVal || '').trim();
+    var avgRaw = avgCol >= 0 ? r[avgCol] : '';
+    var avgStr = avgRaw !== '' && avgRaw !== null && avgRaw !== undefined ? String(avgRaw).trim() : '';
+    if (avgStr && !/%$/.test(avgStr) && isFinite(Number(avgStr))) avgStr = avgStr + '%';
+    var entry = {
+      doneText: doneCol >= 0 ? String(r[doneCol] || '').trim() : '',
+      avgPct: avgStr,
+      courseState: stateCol >= 0 ? String(r[stateCol] || '').trim() : '',
+      certDate: certStr,
+      lastActivity: lastColIdx >= 0 ? parseSheetDate_(r[lastColIdx], tz).display : ''
+    };
+    map[emailRaw.toLowerCase()] = entry;
+    var pin = extractPinFromRow_(emailRaw);
+    if (pin && pin !== emailRaw) map[pin.toLowerCase()] = entry;
+  }
+  return map;
+}
+
+function classifyReportStatus_(accessStatus, prog, completedModules, regMs, nowMs) {
+  var st = String(accessStatus || '').trim();
+  if (!st || st === 'Каралууда') return 'pending';
+  if (st === 'Өчүрүлгөн') return 'no_cert';
+
+  var hasCert = !!(prog && prog.certDate);
+  var isFinished = !!(prog && prog.courseState === 'Бүттү');
+  var ratio = parseModuleRatio_((prog && prog.doneText) || completedModules);
+  var allDone = ratio.total > 0 && ratio.done >= ratio.total;
+  if (hasCert || isFinished || allDone) return 'certified';
+
+  if (regMs > 0 && (nowMs - regMs) > REPORT_INCOMPLETE_DAYS * 86400000) {
+    return 'no_cert';
+  }
+  return 'studying';
+}
+
+function collectRawReportData_() {
+  var tz = Session.getScriptTimeZone() || 'Asia/Bishkek';
+  var nowMs = Date.now();
+  var idxSs = SpreadsheetApp.openById(COURSE_INDEX_SHEET_ID);
+  var idxSh = idxSs.getSheetByName('Курстар') || idxSs.getSheets()[0];
+  var idxRows = idxSh.getDataRange().getValues();
+  var coursesMeta = [];
+  var enrollments = [];
+
+  for (var r = 1; r < idxRows.length; r++) {
+    var row = idxRows[r];
+    var num = String(row[0] || '').trim();
+    if (!/^\d+$/.test(num)) continue;
+    var dept = String(row[1] || '').trim();
+    var courseName = String(row[2] || '').trim();
+    var sheetId = extractSheetId_(row[4]);
+    if (!sheetId) continue;
+    coursesMeta.push({ name: courseName, department: dept });
+
+    try {
+      var cSs = SpreadsheetApp.openById(sheetId);
+      var pSh = cSs.getSheetByName('Катышуучулар');
+      if (!pSh) continue;
+      var lastRow = pSh.getLastRow();
+      if (lastRow < 2) continue;
+
+      var progMap = readCourseProgressMap_(cSs, tz);
+      var numCols = Math.min(Math.max(pSh.getLastColumn(), 9), 12);
+      var vals = pSh.getRange(2, 1, lastRow - 1, numCols).getValues();
+
+      for (var i = 0; i < vals.length; i++) {
+        var pr = vals[i];
+        var name = String(pr[1] || '').trim();
+        var schoolRaw = String(pr[2] || '').trim();
+        var emailRaw = String(pr[3] || '').trim();
+        if (!name && !emailRaw) continue;
+
+        var reg = parseSheetDate_(pr[0], tz);
+        var districtRaw = '';
+        var school = schoolRaw;
+        var parts = schoolRaw.split(/\s+[—–-]\s+/);
+        if (parts.length >= 2) {
+          districtRaw = parts[0].trim();
+          school = parts.slice(1).join(' — ').trim();
+        }
+        if (numCols >= 12 && pr[11]) districtRaw = String(pr[11]).trim();
+        var district = normalizeDistrict_(districtRaw);
+
+        var pin = extractPinFromRow_(emailRaw);
+        var rawKey = (pin || emailRaw || name).toLowerCase();
+        var teacherKey = sha256Hex_('rpt:' + rawKey).slice(0, 12);
+
+        var prog = progMap[emailRaw.toLowerCase()] || (pin ? progMap[pin.toLowerCase()] : null) || null;
+        var accessStatus = String(pr[8] || 'Каралууда').trim() || 'Каралууда';
+        var completedModules = (prog && prog.doneText) || String(pr[4] || '').trim() || '0/6';
+        var avgScore = (prog && prog.avgPct) || String(pr[5] || '').trim();
+        var status = classifyReportStatus_(accessStatus, prog, completedModules, reg.ms, nowMs);
+
+        enrollments.push({
+          k: teacherKey,
+          name: name,
+          district: district,
+          school: school,
+          course: courseName,
+          department: dept,
+          regIso: reg.iso,
+          registeredAt: reg.display,
+          status: status,
+          accessStatus: accessStatus,
+          completedModules: completedModules,
+          avgScore: avgScore,
+          certDate: (prog && prog.certDate) || '',
+          courseState: (prog && prog.courseState) || ''
+        });
+      }
+    } catch (err) {
+      // Skip unreadable sheet
+    }
+  }
+
+  return {
+    generatedAt: Utilities.formatDate(new Date(nowMs), tz, 'yyyy-MM-dd HH:mm'),
+    courses: coursesMeta,
+    enrollments: enrollments
+  };
+}
+
+function pickUniqueStatus_(prev, next) {
+  var rank = { certified: 4, studying: 3, pending: 2, no_cert: 1 };
+  if (!prev) return next;
+  return (rank[next] || 0) > (rank[prev] || 0) ? next : prev;
+}
+
+function emptyCounts_() {
+  return { total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0 };
+}
+
+function adminReports_(body) {
+  body = body || {};
+  var forceRefresh = !!body.refresh;
+  var cache = CacheService.getScriptCache();
+  var raw = null;
+  var fromCache = false;
+
+  if (!forceRefresh) {
+    try {
+      var cached = cache.get(REPORT_CACHE_KEY);
+      if (cached) {
+        raw = JSON.parse(cached);
+        fromCache = true;
+      }
+    } catch (e) {}
+  }
+
+  if (!raw) {
+    raw = collectRawReportData_();
+    try {
+      var serialized = JSON.stringify(raw);
+      if (serialized.length < 95000) {
+        cache.put(REPORT_CACHE_KEY, serialized, REPORT_CACHE_TTL_SEC);
+      }
+    } catch (e) {}
+  }
+
+  var dateFrom = String(body.dateFrom || '').trim();
+  var dateTo = String(body.dateTo || '').trim();
+  var filterDistrict = String(body.district || '').trim();
+  var filterCourse = String(body.course || '').trim();
+
+  var filtered = [];
+  for (var i = 0; i < raw.enrollments.length; i++) {
+    var e = raw.enrollments[i];
+    if (filterDistrict && e.district !== filterDistrict) continue;
+    if (filterCourse && e.course !== filterCourse) continue;
+    if (dateFrom && (!e.regIso || e.regIso < dateFrom)) continue;
+    if (dateTo && (!e.regIso || e.regIso > dateTo)) continue;
+    filtered.push(e);
+  }
+
+  // Ordered district list: canonical 10 + any extra + unspecified (if present)
+  var districtOrder = CHUY_DISTRICTS.slice();
+  var hasUnspecified = false;
+  for (var dIdx = 0; dIdx < filtered.length; dIdx++) {
+    var dName = filtered[dIdx].district;
+    if (dName === DISTRICT_UNSPECIFIED) {
+      hasUnspecified = true;
+    } else if (districtOrder.indexOf(dName) === -1) {
+      districtOrder.push(dName);
+    }
+  }
+  if (hasUnspecified) districtOrder.push(DISTRICT_UNSPECIFIED);
+
+  var enrollSummary = emptyCounts_();
+  var globalUniqueStatus = {};
+
+  var byDistrictMap = {};
+  var districtUniqueStatus = {};
+  for (var di = 0; di < districtOrder.length; di++) {
+    var dn = districtOrder[di];
+    byDistrictMap[dn] = {
+      district: dn,
+      total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0,
+      uniqueTotal: 0, uniqueStudying: 0, uniqueCertified: 0, uniqueNoCert: 0, uniquePending: 0
+    };
+    districtUniqueStatus[dn] = {};
+  }
+
+  var byCourseMap = {};
+  var courseOrder = [];
+  for (var ci = 0; ci < raw.courses.length; ci++) {
+    var cm = raw.courses[ci];
+    if (!byCourseMap[cm.name]) {
+      courseOrder.push(cm.name);
+      byCourseMap[cm.name] = {
+        course: cm.name,
+        department: cm.department,
+        total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0
+      };
+    }
+  }
+
+  var matrixCounts = {};
+  var teachersOut = [];
+
+  for (var j = 0; j < filtered.length; j++) {
+    var row = filtered[j];
+    enrollSummary.total++;
+    enrollSummary[row.status]++;
+    globalUniqueStatus[row.k] = pickUniqueStatus_(globalUniqueStatus[row.k], row.status);
+
+    var dObj = byDistrictMap[row.district];
+    if (dObj) {
+      dObj.total++;
+      dObj[row.status]++;
+      districtUniqueStatus[row.district][row.k] = pickUniqueStatus_(districtUniqueStatus[row.district][row.k], row.status);
+    }
+
+    if (!byCourseMap[row.course]) {
+      courseOrder.push(row.course);
+      byCourseMap[row.course] = {
+        course: row.course,
+        department: row.department,
+        total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0
+      };
+    }
+    var cObj = byCourseMap[row.course];
+    cObj.total++;
+    cObj[row.status]++;
+
+    if (!matrixCounts[row.district]) matrixCounts[row.district] = {};
+    matrixCounts[row.district][row.course] = (matrixCounts[row.district][row.course] || 0) + 1;
+
+    teachersOut.push({
+      name: row.name,
+      district: row.district,
+      school: row.school,
+      course: row.course,
+      department: row.department,
+      registeredAt: row.registeredAt,
+      status: row.status,
+      accessStatus: row.accessStatus,
+      completedModules: row.completedModules,
+      avgScore: row.avgScore,
+      certDate: row.certDate,
+      courseState: row.courseState
+    });
+  }
+
+  var uniqueSummary = emptyCounts_();
+  for (var gk in globalUniqueStatus) {
+    if (!Object.prototype.hasOwnProperty.call(globalUniqueStatus, gk)) continue;
+    uniqueSummary.total++;
+    uniqueSummary[globalUniqueStatus[gk]]++;
+  }
+
+  var byDistrict = [];
+  for (var k = 0; k < districtOrder.length; k++) {
+    var dKey = districtOrder[k];
+    var dRow = byDistrictMap[dKey];
+    var uMap = districtUniqueStatus[dKey];
+    for (var uk in uMap) {
+      if (!Object.prototype.hasOwnProperty.call(uMap, uk)) continue;
+      dRow.uniqueTotal++;
+      var us = uMap[uk];
+      if (us === 'studying') dRow.uniqueStudying++;
+      else if (us === 'certified') dRow.uniqueCertified++;
+      else if (us === 'no_cert') dRow.uniqueNoCert++;
+      else if (us === 'pending') dRow.uniquePending++;
+    }
+    byDistrict.push(dRow);
+  }
+
+  var byCourse = [];
+  for (var m = 0; m < courseOrder.length; m++) {
+    byCourse.push(byCourseMap[courseOrder[m]]);
+  }
+
+  var matrixRows = [];
+  for (var mr = 0; mr < districtOrder.length; mr++) {
+    var md = districtOrder[mr];
+    matrixRows.push({
+      district: md,
+      counts: matrixCounts[md] || {},
+      total: byDistrictMap[md].total
+    });
+  }
+
+  return {
+    ok: true,
+    generatedAt: raw.generatedAt,
+    fromCache: fromCache,
+    incompleteDays: REPORT_INCOMPLETE_DAYS,
+    districts: districtOrder,
+    courses: raw.courses,
+    filters: {
+      dateFrom: dateFrom,
+      dateTo: dateTo,
+      district: filterDistrict,
+      course: filterCourse
+    },
+    summary: {
+      enrollments: enrollSummary,
+      uniqueTeachers: uniqueSummary
+    },
+    byDistrict: byDistrict,
+    byCourse: byCourse,
+    matrix: {
+      districts: districtOrder,
+      courses: courseOrder,
+      rows: matrixRows
+    },
+    teachers: teachersOut,
+    rules: {
+      ky: 'Сертификат алды — бардык 6 модулду бүтүргөн же «Прогресс» барагында сертификат катталгандар. Окуп жатат — уруксат берилип, акыркы 30 күндө окуп жаткандар. Сертификат ала алган жок — «Өчүрүлгөн» же катталганына 30 күндөн ашып, бирок курсту бүтүрбөгөндөр. Күтүүдө — администрациянын уруксатын күтүп жаткандар.',
+      ru: 'Получили сертификат — завершили все 6 модулей или имеют отметку сертификата на листе «Прогресс». Обучаются — допущены и проходят курс в течение последних 30 дней. Не получили сертификат — статус «Өчүрүлгөн» или прошло более 30 дней с регистрации без завершения курса. Ожидают — ждут допуска администрации.'
+    }
   };
 }
