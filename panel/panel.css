@@ -850,3 +850,30 @@ html, body {
   .main-col { margin: 0 !important; }
   .jp-removed td { opacity: 1; }
 }
+
+/* ===== Журналдын толтурулушу ===== */
+.jf-cell { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+.jf-bar { flex: 1 1 70px; height: 9px; border-radius: 99px; background: #eceaf6; overflow: hidden; min-width: 60px; }
+.jf-fill { display: block; height: 100%; border-radius: 99px; }
+.jf-low { background: #e5484d; }
+.jf-mid { background: #f0a020; }
+.jf-high { background: #2fa36b; }
+.jf-none { background: #c9c5dc; }
+.pill-muted { background: #eeecf6; color: #5d5780; }
+.jf-link { background: none; border: 0; padding: 0; color: #3b2888; cursor: pointer; text-align: left; font: inherit; }
+.jf-link:hover { text-decoration: underline; }
+.jf-problems { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.jf-problem { border: 1px solid #e6e2f2; border-radius: 12px; padding: 10px 12px; background: #fff; }
+.jf-problem-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.jf-problem-head .jf-cell { min-width: 150px; }
+.jf-dates { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.jf-date { border: 1px solid #f0b4b6; background: #fdecec; color: #9b2226; border-radius: 8px; padding: 3px 8px; cursor: pointer; font: inherit; font-size: .85rem; }
+.jf-date small { opacity: .75; }
+.jf-missing-grades { margin-top: 6px; font-size: .9rem; }
+.jf-rules { margin: 10px 4px 0; }
+.jp-focus-day { outline: 3px solid #f0a020; outline-offset: -3px; background: #fff6dc !important; }
+.jf-widget-stats { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 6px 0 10px; color: #4a4470; }
+.jf-widget-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.jf-widget-list li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) auto; gap: 10px; align-items: center; }
+@media (max-width: 600px) { .jf-widget-list li { grid-template-columns: 1fr; } }
+.jp-cards .ais-num { font-size: clamp(1.4rem, 2.2vw, 2.2rem); white-space: nowrap; }
