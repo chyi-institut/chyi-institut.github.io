@@ -283,6 +283,7 @@
 
   function renderSection() {
     var root = $('content-area');
+    root.classList.toggle('is-reports', state.section === 'reports');
     if (state.section === 'dashboard') renderDashboard(root);
     else if (state.section === 'news') renderNews(root);
     else if (state.section === 'events') renderEvents(root);
@@ -1260,6 +1261,131 @@
     return s;
   }
 
+
+  function reportGenderLabel(g) {
+    if (g === 'f') return L('Аял', 'Жен.');
+    if (g === 'm') return L('Эркек', 'Муж.');
+    return '—';
+  }
+
+  function reportSubjectIcon(name) {
+    var n = String(name || '').toLowerCase();
+    var rules = [
+      [/12 жыл|он эки/, '🏫'],
+      [/аскер/, '🎖'],
+      [/бала бакча|тарбиячы/, '🧸'],
+      [/башталгыч/, '🧒'],
+      [/инклюзив/, '♿'],
+      [/китепкана/, '📚'],
+      [/дене тарбия/, '🏃'],
+      [/сүрөт|технолог/, '🎨'],
+      [/музыка/, '🎵'],
+      [/информатика/, '💻'],
+      [/математика/, '➗'],
+      [/химия/, '🧪'],
+      [/биология/, '🧬'],
+      [/география/, '🌍'],
+      [/физика/, '⚛️'],
+      [/тарых/, '📖'],
+      [/адам жана коом|коом/, '🤝'],
+      [/дин/, '🕌'],
+      [/тил|адабият/, '🗣']
+    ];
+    for (var i = 0; i < rules.length; i++) if (rules[i][0].test(n)) return rules[i][1];
+    return '📘';
+  }
+
+  var REPORT_DISTRICT_ICONS = ['🏙️', '🌄', '⛰️', '🌾', '🏞️', '🏡', '🌻', '🏔️', '🏘️', '🌆', '📍'];
+
+  function reportBigCard(cls, icon, label, value, subs) {
+    return '<div class="ais-card ' + cls + '">' +
+      '<div class="ais-card-top"><span class="ais-ico">' + icon + '</span><span class="ais-label">' + esc(label) + '</span></div>' +
+      '<div class="ais-num">' + esc(value) + '</div>' +
+      '<div class="ais-total">' + esc(L('ЖАЛПЫ', 'ВСЕГО')) + '</div>' +
+      '<div class="ais-subs" style="grid-template-columns:repeat(' + subs.length + ',minmax(0,1fr))">' +
+        subs.map(function (s) {
+          return '<div class="ais-sub ' + s.tone + '"><span class="ais-sub-label">' + (s.icon ? s.icon + ' ' : '') + esc(s.label) + '</span><strong>' + esc(s.value) + '</strong></div>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }
+
+  function reportMiniCard(attrs, icon, name, value, certified, studying) {
+    return '<button type="button" class="ais-mini" ' + attrs + ' title="' + esc(L('Мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список учителей')) + '">' +
+      '<span class="ais-mini-top"><span class="ais-mini-ico">' + icon + '</span><span class="ais-mini-name">' + esc(name) + '</span></span>' +
+      '<span class="ais-mini-num">' + esc(value) + '</span>' +
+      '<span class="ais-total">' + esc(L('ЖАЛПЫ', 'ВСЕГО')) + '</span>' +
+      '<span class="ais-mini-line">✅ ' + certified + ' ' + esc(L('сертификат', 'сертификат')) + ' · 📘 ' + studying + ' ' + esc(L('окууда', 'обучаются')) + '</span>' +
+    '</button>';
+  }
+
+  function renderReportDashboard(d) {
+    var su = (d.summary && d.summary.uniqueTeachers) || { total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0 };
+    var se = (d.summary && d.summary.enrollments) || { total: 0, studying: 0, certified: 0, no_cert: 0, pending: 0 };
+    var det = d.details || null;
+    var f = state.reportFilters;
+    var dash = '—';
+
+    var g = det && det.gender ? det.gender : null;
+    var genderKnown = !!(g && (Number(g.female) + Number(g.male)) > 0);
+    var femaleVal = genderKnown ? g.female : dash;
+    var maleVal = genderKnown ? g.male : dash;
+
+    var approvedVal = det && det.approved != null ? det.approved : dash;
+    var monthVal = det && det.certifiedThisMonth != null ? det.certifiedThisMonth : dash;
+    var pctVal = det ? (se.total ? Math.round((se.certified / se.total) * 100) + '%' : '0%') : dash;
+    var disabledVal = det && det.noCertDisabled != null ? det.noCertDisabled : dash;
+    var expiredVal = det && det.noCertExpired != null ? det.noCertExpired : dash;
+
+    var periodBits = [];
+    if (f.dateFrom || f.dateTo) periodBits.push(L('Мезгил: ', 'Период: ') + (f.dateFrom || '…') + ' — ' + (f.dateTo || '…'));
+    else periodBits.push(L('Бардык мезгил', 'Весь период'));
+    if (f.district) periodBits.push(f.district);
+    if (f.course) periodBits.push(f.course);
+    periodBits.push(L('Жаңыртылды: ', 'Обновлено: ') + (d.generatedAt || dash));
+
+    var districtCards = (d.byDistrict || []).map(function (r, i) {
+      var val = r.uniqueTotal != null ? r.uniqueTotal : r.total;
+      return reportMiniCard('data-drill-district="' + esc(r.district) + '"', REPORT_DISTRICT_ICONS[i % REPORT_DISTRICT_ICONS.length], r.district, val, r.certified || 0, r.studying || 0);
+    }).join('');
+
+    var subjectCards = (d.byCourse || []).map(function (c) {
+      return reportMiniCard('data-drill-course="' + esc(c.course) + '"', reportSubjectIcon(c.course), c.course, c.total || 0, c.certified || 0, c.studying || 0);
+    }).join('');
+
+    return '<div class="ais-dash">' +
+      '<div class="ais-title-wrap">' +
+        '<h2 class="ais-title">' + esc(L('Чүй облустук билим берүү институту — курстардын отчёту', 'Чуйский областной институт образования — отчёт по курсам')) + '</h2>' +
+        '<p class="ais-period">' + esc(periodBits.join(' · ')) + '</p>' +
+      '</div>' +
+      '<div class="ais-big-grid">' +
+        reportBigCard('ais-registered', '👩‍🏫', L('Катталган мугалимдер', 'Зарегистрированные учителя'), su.total, [
+          { icon: '👩', label: L('аялдар', 'женщины'), value: femaleVal, tone: 'tone-beige' },
+          { icon: '👨', label: L('эркектер', 'мужчины'), value: maleVal, tone: 'tone-blue' }
+        ]) +
+        reportBigCard('ais-studying', '📘', L('Окуп жатат', 'Обучаются'), se.studying, [
+          { icon: '✅', label: L('Уруксат берилди', 'Допущены'), value: se.studying || 0, tone: 'tone-green' },
+          { icon: '⏳', label: L('Күтүүдө', 'Ожидают'), value: se.pending || 0, tone: 'tone-beige' }
+        ]) +
+        reportBigCard('ais-cert', '🎓', L('Сертификат алды', 'Получили сертификат'), se.certified, [
+          { icon: '📅', label: L('Ушул айда', 'В этом месяце'), value: monthVal, tone: 'tone-green' },
+          { icon: '📊', label: L('Катталгандардан', 'От зарегистрированных'), value: pctVal, tone: 'tone-grey' }
+        ]) +
+        reportBigCard('ais-nocert', '📕', L('Сертификат ала алган жок', 'Не получили сертификат'), se.no_cert, [
+          { icon: '⛔', label: L('Өчүрүлгөн', 'Отключены'), value: disabledVal, tone: 'tone-grey' },
+          { icon: '⌛', label: L('Мөөнөтү өткөн', 'Срок истёк'), value: expiredVal, tone: 'tone-beige' }
+        ]) +
+      '</div>' +
+      (g && !genderKnown && su.total > 0
+        ? '<p class="ais-gender-note">' + esc(L('Жынысы аныкталган жок: ПИН таблицада ачык сакталбайт (хэштелген түрдө), ошондуктан аял/эркек саны «—».', 'Пол не определён: ПИН не хранится в таблице в открытом виде (только хэш), поэтому число женщин/мужчин — «—».')) + '</p>'
+        : '') +
+      '<h3 class="ais-section-title">' + esc(L('Райондор боюнча', 'По районам')) + '</h3>' +
+      '<div class="ais-mini-grid">' + districtCards + '</div>' +
+      '<h3 class="ais-section-title">' + esc(L('Предметтер боюнча', 'По предметам')) + '</h3>' +
+      '<div class="ais-mini-grid">' + subjectCards + '</div>' +
+    '</div>';
+  }
+
   function exportReportCsv() {
     var d = state.reportData;
     if (!d) return;
@@ -1276,14 +1402,18 @@
       L('Окуп жатат', 'Обучаются'),
       L('Сертификат алды', 'Получили сертификат'),
       L('Сертификат ала алган жок', 'Не получили сертификат'),
-      L('Күтүүдө', 'В ожидании')
+      L('Күтүүдө', 'В ожидании'),
+      L('Аялдар', 'Женщины'),
+      L('Эркектер', 'Мужчины')
     ].map(csvCell).join(','));
+    function gcell(g, k) { return g && (Number(g.female) + Number(g.male)) > 0 ? g[k] : '—'; }
     (d.byDistrict || []).forEach(function (r) {
-      lines.push([r.district, r.uniqueTotal, r.total, r.studying, r.certified, r.no_cert, r.pending].map(csvCell).join(','));
+      lines.push([r.district, r.uniqueTotal, r.total, r.studying, r.certified, r.no_cert, r.pending, gcell(r.gender, 'female'), gcell(r.gender, 'male')].map(csvCell).join(','));
     });
     var su = (d.summary && d.summary.uniqueTeachers) || {};
     var se = (d.summary && d.summary.enrollments) || {};
-    lines.push([L('ЖАЛПЫСЫ', 'ИТОГО'), su.total || 0, se.total || 0, se.studying || 0, se.certified || 0, se.no_cert || 0, se.pending || 0].map(csvCell).join(','));
+    var sg = d.details && d.details.gender;
+    lines.push([L('ЖАЛПЫСЫ', 'ИТОГО'), su.total || 0, se.total || 0, se.studying || 0, se.certified || 0, se.no_cert || 0, se.pending || 0, gcell(sg, 'female'), gcell(sg, 'male')].map(csvCell).join(','));
     lines.push('');
 
     // Section 2: By Subject
@@ -1295,10 +1425,12 @@
       L('Окуп жатат', 'Обучаются'),
       L('Сертификат алды', 'Получили сертификат'),
       L('Сертификат ала алган жок', 'Не получили сертификат'),
-      L('Күтүүдө', 'В ожидании')
+      L('Күтүүдө', 'В ожидании'),
+      L('Аялдар', 'Женщины'),
+      L('Эркектер', 'Мужчины')
     ].map(csvCell).join(','));
     (d.byCourse || []).forEach(function (c) {
-      lines.push([c.course, c.department, c.total, c.studying, c.certified, c.no_cert, c.pending].map(csvCell).join(','));
+      lines.push([c.course, c.department, c.total, c.studying, c.certified, c.no_cert, c.pending, gcell(c.gender, 'female'), gcell(c.gender, 'male')].map(csvCell).join(','));
     });
     lines.push('');
 
@@ -1312,10 +1444,11 @@
       L('Катталган күнү', 'Дата регистрации'),
       L('Бүткөн модулдар', 'Пройдено модулей'),
       L('Орточо %', 'Средний %'),
-      L('Абалы', 'Статус')
+      L('Абалы', 'Статус'),
+      L('Жынысы', 'Пол')
     ].map(csvCell).join(','));
     (d.teachers || []).forEach(function (t) {
-      lines.push([t.name, t.district, t.school, t.course, t.registeredAt, t.completedModules, t.avgScore, reportStatusLabel(t.status)].map(csvCell).join(','));
+      lines.push([t.name, t.district, t.school, t.course, t.registeredAt, t.completedModules, t.avgScore, reportStatusLabel(t.status), t.gender ? reportGenderLabel(t.gender) : '—'].map(csvCell).join(','));
     });
 
     var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1502,34 +1635,8 @@
           '</div>' +
         '</div>' +
 
-        // Summary KPI Cards
-        '<div class="report-kpi-grid">' +
-          '<div class="report-kpi kpi-total">' +
-            '<span class="report-kpi-label">' + esc(L('Катталган мугалимдер', 'Зарегистрировано')) + '</span>' +
-            '<span class="report-kpi-val">' + su.total + '</span>' +
-            '<span class="report-kpi-sub">' + esc(L('Курс жазуулары: ', 'Записей на курсы: ')) + se.total + '</span>' +
-          '</div>' +
-          '<div class="report-kpi kpi-study">' +
-            '<span class="report-kpi-label">' + esc(L('Окуп жатат', 'Обучаются')) + '</span>' +
-            '<span class="report-kpi-val">' + se.studying + '</span>' +
-            '<span class="report-kpi-sub">' + esc(L('Жеке мугалим: ', 'Уникальных: ')) + su.studying + '</span>' +
-          '</div>' +
-          '<div class="report-kpi kpi-cert">' +
-            '<span class="report-kpi-label">' + esc(L('Сертификат алды', 'Получили сертификат')) + '</span>' +
-            '<span class="report-kpi-val">' + se.certified + '</span>' +
-            '<span class="report-kpi-sub">' + certPct + '% · ' + esc(L('Жеке: ', 'Уник.: ')) + su.certified + '</span>' +
-          '</div>' +
-          '<div class="report-kpi kpi-nocert">' +
-            '<span class="report-kpi-label">' + esc(L('Сертификат ала алган жок', 'Не получили сертификат')) + '</span>' +
-            '<span class="report-kpi-val">' + se.no_cert + '</span>' +
-            '<span class="report-kpi-sub">' + esc(L('Жеке мугалим: ', 'Уникальных: ')) + su.no_cert + '</span>' +
-          '</div>' +
-          '<div class="report-kpi kpi-pending">' +
-            '<span class="report-kpi-label">' + esc(L('Күтүүдө', 'В ожидании')) + '</span>' +
-            '<span class="report-kpi-val">' + se.pending + '</span>' +
-            '<span class="report-kpi-sub">' + esc(L('Уруксат күтүп жатат', 'Ждут допуска')) + '</span>' +
-          '</div>' +
-        '</div>' +
+        // AIS-style dashboard (cards)
+        renderReportDashboard(d) +
 
         // Bar Chart by District
         '<div class="report-card">' +

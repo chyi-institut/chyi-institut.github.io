@@ -746,7 +746,7 @@ var CHUY_DISTRICTS = [
   'Бишкек шаары'
 ];
 var DISTRICT_UNSPECIFIED = 'Район көрсөтүлгөн эмес';
-var REPORT_CACHE_KEY = 'chyi_admin_reports_raw_v1';
+var REPORT_CACHE_KEY = 'chyi_admin_reports_raw_v2'; // v2: gender / noCertReason / certIso
 var REPORT_CACHE_TTL_SEC = 60;
 var REPORT_INCOMPLETE_DAYS = 30;
 
@@ -862,6 +862,15 @@ function readCourseProgressMap_(cSs, tz) {
   return map;
 }
 
+// Жынысы ПИНдин биринчи цифрасынан: 1 — аял, 2 — эркек. ПИН таблицада ачык сакталса гана
+// аныкталат; хэштелген псевдо-дарек (p…@pin.chyi-institut.kg) же кадимки email болсо '' (белгисиз).
+function genderFromIdentifier_(emailRaw) {
+  var s = String(emailRaw || '').trim().replace(/[\s-]+/g, '');
+  var m = /^([12])\d{13}(?:@|$)/.exec(s);
+  if (!m) return '';
+  return m[1] === '1' ? 'f' : 'm';
+}
+
 function classifyReportStatus_(accessStatus, prog, completedModules, regMs, nowMs) {
   var st = String(accessStatus || '').trim();
   if (!st || st === 'Каралууда') return 'pending';
@@ -936,6 +945,8 @@ function collectRawReportData_() {
         var completedModules = (prog && prog.doneText) || String(pr[4] || '').trim() || '0/6';
         var avgScore = (prog && prog.avgPct) || String(pr[5] || '').trim();
         var status = classifyReportStatus_(accessStatus, prog, completedModules, reg.ms, nowMs);
+        var noCertReason = '';
+        if (status === 'no_cert') noCertReason = accessStatus === 'Өчүрүлгөн' ? 'disabled' : 'expired';
 
         enrollments.push({
           k: teacherKey,
@@ -951,7 +962,10 @@ function collectRawReportData_() {
           completedModules: completedModules,
           avgScore: avgScore,
           certDate: (prog && prog.certDate) || '',
-          courseState: (prog && prog.courseState) || ''
+          courseState: (prog && prog.courseState) || '',
+          gender: genderFromIdentifier_(emailRaw),
+          noCertReason: noCertReason,
+          certIso: (prog && prog.certDate) || ''
         });
       }
     } catch (err) {
@@ -1063,6 +1077,18 @@ function adminReports_(body) {
   var matrixCounts = {};
   var teachersOut = [];
 
+  // v4 кошумчалары: жынысы (жеке мугалимдер боюнча), «ала алган жок» себептери, ушул айдагы сертификаттар.
+  var tzNow = Session.getScriptTimeZone() || 'Asia/Bishkek';
+  var thisMonth = Utilities.formatDate(new Date(), tzNow, 'yyyy-MM');
+  var genderByKey = {};
+  var districtGender = {};
+  var courseGender = {};
+  var noCertDisabled = 0, noCertExpired = 0, certifiedThisMonth = 0;
+  function genderBucket_(map, key) {
+    if (!map[key]) map[key] = {};
+    return map[key];
+  }
+
   for (var j = 0; j < filtered.length; j++) {
     var row = filtered[j];
     enrollSummary.total++;
@@ -1091,7 +1117,18 @@ function adminReports_(body) {
     if (!matrixCounts[row.district]) matrixCounts[row.district] = {};
     matrixCounts[row.district][row.course] = (matrixCounts[row.district][row.course] || 0) + 1;
 
+    if (row.gender) genderByKey[row.k] = row.gender;
+    else if (!genderByKey[row.k]) genderByKey[row.k] = '';
+    genderBucket_(districtGender, row.district)[row.k] = row.gender || genderBucket_(districtGender, row.district)[row.k] || '';
+    genderBucket_(courseGender, row.course)[row.k] = row.gender || genderBucket_(courseGender, row.course)[row.k] || '';
+    if (row.status === 'no_cert') {
+      if (row.noCertReason === 'disabled') noCertDisabled++; else noCertExpired++;
+    }
+    if (row.status === 'certified' && row.certIso && String(row.certIso).slice(0, 7) === thisMonth) certifiedThisMonth++;
+
     teachersOut.push({
+      gender: row.gender || '',
+      noCertReason: row.noCertReason || '',
       name: row.name,
       district: row.district,
       school: row.school,
@@ -1114,6 +1151,18 @@ function adminReports_(body) {
     uniqueSummary[globalUniqueStatus[gk]]++;
   }
 
+  function countGender_(bucket) {
+    var out = { female: 0, male: 0, unknown: 0 };
+    for (var key in bucket) {
+      if (!Object.prototype.hasOwnProperty.call(bucket, key)) continue;
+      if (bucket[key] === 'f') out.female++;
+      else if (bucket[key] === 'm') out.male++;
+      else out.unknown++;
+    }
+    return out;
+  }
+  var genderSummary = countGender_(genderByKey);
+
   var byDistrict = [];
   for (var k = 0; k < districtOrder.length; k++) {
     var dKey = districtOrder[k];
@@ -1128,12 +1177,15 @@ function adminReports_(body) {
       else if (us === 'no_cert') dRow.uniqueNoCert++;
       else if (us === 'pending') dRow.uniquePending++;
     }
+    dRow.gender = countGender_(districtGender[dKey] || {});
     byDistrict.push(dRow);
   }
 
   var byCourse = [];
   for (var m = 0; m < courseOrder.length; m++) {
-    byCourse.push(byCourseMap[courseOrder[m]]);
+    var cRow = byCourseMap[courseOrder[m]];
+    cRow.gender = countGender_(courseGender[cRow.course] || {});
+    byCourse.push(cRow);
   }
 
   var matrixRows = [];
@@ -1162,6 +1214,14 @@ function adminReports_(body) {
     summary: {
       enrollments: enrollSummary,
       uniqueTeachers: uniqueSummary
+    },
+    details: {
+      gender: genderSummary,
+      noCertDisabled: noCertDisabled,
+      noCertExpired: noCertExpired,
+      certifiedThisMonth: certifiedThisMonth,
+      thisMonth: thisMonth,
+      approved: enrollSummary.studying + enrollSummary.certified + noCertExpired
     },
     byDistrict: byDistrict,
     byCourse: byCourse,
