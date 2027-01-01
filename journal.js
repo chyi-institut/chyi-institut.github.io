@@ -68,7 +68,6 @@
     heroTitle: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     loginTab: { ky: 'Кирүү', ru: 'Вход' },
     enrollTab: { ky: 'Курска жазылуу', ru: 'Запись на курс' },
-    registerTab: { ky: 'Жаңы мугалим', ru: 'Новый преподаватель' },
     loginLabel: { ky: 'Логин', ru: 'Логин' },
     pinLabel: { ky: 'Сыр сөз', ru: 'Пароль' },
     loginButton: { ky: 'Кирүү', ru: 'Войти' },
@@ -108,7 +107,7 @@
     invalidCreds: { ky: 'Логин же сыр сөз туура эмес', ru: 'Неверный логин или пароль' },
     userExists: { ky: 'Мындай логин бар', ru: 'Логин уже занят' },
     addCourseBtn: { ky: '+ Жаңы курс', ru: '+ Новый курс' },
-    resetLoginHint: { ky: 'Аккаунтуңуз жок болсо, «Жаңы мугалим» бөлүмүндө жаңы аккаунт ачыңыз.', ru: 'Если у вас нет аккаунта, создайте его в разделе «Новый преподаватель».' },
+    resetLoginHint: { ky: 'Аккаунтту институттун администрациясы ачып берет.', ru: 'Аккаунт создаёт администрация института.' },
     courseActive: { ky: 'Ачык', ru: 'Открыт' },
     courseDone: { ky: 'Аяктады', ru: 'Завершён' },
     finishCourseBtn: { ky: 'Курсту аяктоо', ru: 'Завершить курс' },
@@ -570,16 +569,6 @@
     } finally {
       pushInFlight = false;
     }
-  }
-
-  async function apiRegisterTeacher(teacher) {
-    const data = await gasPost({ action: 'registerTeacher', teacher });
-    if (!data?.ok) {
-      const e = new Error(data?.code === 'USER_EXISTS' ? jt('userExists') : (data?.error || 'Ката'));
-      e.userExists = data?.code === 'USER_EXISTS';
-      throw e;
-    }
-    return data.teacher || teacher;
   }
 
   async function apiFetchPublicCourses() {
@@ -1970,9 +1959,7 @@
   }
   function fillSubjectSelects() {
     const ph = getLang() === 'ru' ? '— Выберите предмет —' : '— Предметти тандаңыз —';
-    const reg = document.querySelector('#reg-subject');
     const enr = document.querySelector('#enroll-subject');
-    if (reg) subjectOptions(reg, ph, false);
     if (enr) {
       subjectOptions(enr, ph, false);
       if (!enr.dataset.wired) { enr.dataset.wired = '1'; enr.addEventListener('change', () => refreshEnrollmentCourses()); }
@@ -2403,24 +2390,19 @@
   function initEvents() {
     const tabLogin = document.querySelector('#tab-login-btn');
     const tabEnroll = document.querySelector('#tab-enroll-btn');
-    const tabReg = document.querySelector('#tab-register-btn');
     const loginForm = document.querySelector('#login-form');
     const enrollForm = document.querySelector('#enroll-form');
-    const regForm = document.querySelector('#register-form');
 
     function showAuthTab(mode) {
       tabLogin.setAttribute('aria-selected', String(mode === 'login'));
       tabEnroll.setAttribute('aria-selected', String(mode === 'enroll'));
-      tabReg.setAttribute('aria-selected', String(mode === 'register'));
       loginForm.hidden = mode !== 'login';
       enrollForm.hidden = mode !== 'enroll';
-      regForm.hidden = mode !== 'register';
       if (mode === 'enroll') refreshEnrollmentCourses();
     }
 
     tabLogin?.addEventListener('click', () => showAuthTab('login'));
     tabEnroll?.addEventListener('click', () => showAuthTab('enroll'));
-    tabReg?.addEventListener('click', () => showAuthTab('register'));
 
     if (new URLSearchParams(location.search).get('enroll') === '1') {
       showAuthTab('enroll');
@@ -2531,111 +2513,6 @@
       } finally {
         enrollBusy = false;
         if (submitBtn) submitBtn.disabled = false;
-      }
-    });
-
-    let regBusy = false;
-    wireForm(regForm, async () => {
-      const fullName = document.querySelector('#reg-fullname').value.trim();
-      const position = document.querySelector('#reg-position').value.trim() || 'Куратор';
-      const role = document.querySelector('#reg-role').value === 'admin' ? 'admin' : 'teacher';
-      const subjectId = document.querySelector('#reg-subject')?.value || (role === 'admin' ? 'all' : '');
-      if (role === 'teacher' && !isRealSubject(subjectId)) {
-        const st = document.querySelector('#reg-status');
-        st.className = 'j-status-msg is-error';
-        st.textContent = getLang() === 'ru' ? 'Выберите предмет / направление' : 'Предметти / багытты тандаңыз';
-        document.querySelector('#reg-subject')?.focus();
-        return;
-      }
-      const username = document.querySelector('#reg-username').value.trim().toLowerCase();
-      const pinHash = sha256(document.querySelector('#reg-password').value);
-      const statusEl = document.querySelector('#reg-status');
-      statusEl.className = 'j-status-msg';
-
-      if (hasLocalApi) {
-        const res = await fetch(`${apiBase}/api/register-teacher`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, fullName, position, role, pinHash, subjectId }),
-        });
-        if (!res.ok) {
-          statusEl.classList.add('is-error');
-          statusEl.textContent = jt('userExists');
-          return;
-        }
-        const data = await res.json();
-        db.users[data.teacher.username] = data.teacher;
-        saveDb();
-        currentUserKey = data.teacher.username;
-        inspectingUserKey = '';
-        activeCourseIdx = 0;
-        safeSet(SESSION_KEY, currentUserKey);
-        renderWorkspace();
-        return;
-      }
-
-      const regBtn = regForm.querySelector('[data-action="submit"]');
-      if (isGasActive()) {
-        if (regBusy) return;
-        regBusy = true;
-        if (regBtn) regBtn.disabled = true;
-        statusEl.textContent = jt('cloudRegistering');
-      }
-      try {
-      if (isGasActive()) {
-        // Refresh the teacher list first so a login taken on another device is detected before we try to register.
-        const pulled = await apiPullAllTeachers();
-        if (!pulled) { statusEl.classList.add('is-error'); statusEl.textContent = netMsg(); return; }
-      }
-      if (db.users[username]) {
-        statusEl.classList.add('is-error');
-        statusEl.textContent = jt('userExists');
-        return;
-      }
-      const newTeacher = {
-        username,
-        fullName,
-        position,
-        role,
-        subjectId,
-        pinHash,
-        updatedAt: new Date().toISOString(),
-        courses: [],
-      };
-      if (isGasActive()) {
-        // Atomic cloud registration: the server rejects a login that already exists and we only continue once it is stored.
-        try {
-          db.users[username] = await apiRegisterTeacher(newTeacher);
-        } catch (err) {
-          statusEl.classList.add('is-error');
-          statusEl.textContent = err.userExists ? jt('userExists') : (err.message || netMsg());
-          return;
-        }
-        statusEl.textContent = '';
-      } else {
-        db.users[username] = newTeacher;
-        if (isCloudActive()) markDirty(username);
-      }
-      saveDb();
-      const pendingAdmin = db.users[username]?.role === 'admin' && db.users[username]?.adminApproval === 'pending';
-      if (pendingAdmin) {
-        statusEl.className = 'j-status-msg is-ok';
-        statusEl.textContent = getLang() === 'ru'
-          ? 'Заявка принята. Аккаунт администратора заработает после подтверждения в админ-панели.'
-          : 'Арыз кабыл алынды. Администратор аккаунту админ панелде бекитилгенден кийин иштейт.';
-        return;
-      }
-      currentUserKey = username;
-      inspectingUserKey = '';
-      activeCourseIdx = 0;
-      safeSet(SESSION_KEY, currentUserKey);
-      renderWorkspace();
-      startSyncLoop();
-      if (isGasActive()) setSyncBadge('cloud');
-      else if (dirtySet.size) flushPush();
-      } finally {
-        regBusy = false;
-        if (regBtn) regBtn.disabled = false;
       }
     });
 

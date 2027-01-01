@@ -1478,7 +1478,8 @@ function journalData_() {
     syncSheetFound: !!read.sheet,
     accounts: accounts,
     groups: groups,
-    districts: JOURNAL_DISTRICTS
+    districts: JOURNAL_DISTRICTS,
+    subjects: JOURNAL_SUBJECTS
   };
 }
 
@@ -1490,6 +1491,82 @@ function journalFindListener_(course, id) {
   return null;
 }
 
+function journalCreateAccount_(ss, read, body, actor) {
+  var uname = String(body.username || '').trim().toLowerCase();
+  var fullName = String(body.fullName || '').trim();
+  var pw = String(body.password || '');
+  var role = String(body.role || 'teacher');
+  var subjectId = String(body.subjectId || '').trim();
+  if (!fullName) return { ok: false, error: 'Ф.И.О. жазыңыз' };
+  if (/^[=+@-]/.test(fullName)) return { ok: false, error: 'Ф.И.О. туура эмес' };
+  if (!/^[a-z0-9_.-]{3,32}$/.test(uname)) return { ok: false, error: 'Логин 3–32 белгиден турушу керек: латын тамгалары, сандар, _, . же -' };
+  if (pw.length < 4) return { ok: false, error: 'Сыр сөз кеминде 4 белгиден турушу керек' };
+  if (role !== 'teacher' && role !== 'admin') return { ok: false, error: 'Ролу туура эмес' };
+  if (subjectId && !Object.prototype.hasOwnProperty.call(JOURNAL_SUBJECTS, subjectId)) return { ok: false, error: 'Предмет табылган жок' };
+
+  var headers = ['username', 'fullName', 'role', 'subjectId', 'updatedAt', 'json', 'json_2', 'json_3', 'json_4', 'json_5', 'json_6', 'json_7', 'json_8'];
+  var sh = read.sheet || ss.getSheetByName(JOURNAL_SYNC_SHEET);
+  if (!sh) sh = ss.insertSheet(JOURNAL_SYNC_SHEET);
+  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+
+  var exists = false;
+  read.users.forEach(function (e) {
+    if (e.username === uname || String(e.data.username || '').trim().toLowerCase() === uname) exists = true;
+  });
+  [sh, ss.getSheetByName('Teachers_JSON')].forEach(function (sheet) {
+    if (!sheet || sheet.getLastRow() < 2) return;
+    var h = journalHeaderMap_(sheet);
+    var col = h.map['username'] !== undefined ? h.map['username'] : 0;
+    sheet.getRange(2, col + 1, sheet.getLastRow() - 1, 1).getValues().forEach(function (r) {
+      if (String(r[0] || '').trim().toLowerCase() === uname) exists = true;
+    });
+  });
+  if (exists) return { ok: false, code: 'USER_EXISTS', error: 'Бул логин мурунтан эле бар' };
+
+  var nowIso = new Date().toISOString();
+  var u = {
+    username: uname,
+    fullName: fullName.slice(0, 160),
+    position: 'Куратор',
+    role: role,
+    subjectId: subjectId || (role === 'admin' ? 'all' : ''),
+    pinHash: sha256Hex_(pw),
+    createdAt: nowIso,
+    createdBy: 'admin',
+    updatedAt: nowIso,
+    blocked: false,
+    courses: []
+  };
+  if (role === 'admin') u.adminApproval = 'approved';
+
+  var hm = journalHeaderMap_(sh);
+  var width = Math.max(sh.getLastColumn(), headers.length);
+  var row = new Array(width).fill('');
+  var set = function (name, value) {
+    if (hm.map[name] === undefined) throw new Error('Журнал таблицасында мамыча жок: ' + name);
+    row[hm.map[name]] = value;
+  };
+  set('username', uname);
+  set('fullname', u.fullName);
+  set('role', u.role);
+  set('subjectid', u.subjectId || 'other');
+  set('updatedat', nowIso);
+  set('json', JSON.stringify(u));
+
+  var target = sh.getLastRow() + 1;
+  if (target > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), target - sh.getMaxRows());
+  var range = sh.getRange(target, 1, 1, width);
+  // Store the new row as plain text so numeric logins keep leading zeros.
+  range.setNumberFormat('@');
+  range.setValues([row]);
+  journalLog_(ss, 'Жаңы аккаунт админ панелден ачылды', 'Админ панель (' + (actor || 'admin') + ')', '—',
+    'Аккаунт: ' + uname + ' · ' + u.fullName + ' · ' + (role === 'admin' ? 'Администратор' : 'Мугалим'));
+  SpreadsheetApp.flush();
+  var fresh = journalData_();
+  fresh.changed = { op: 'create_account', username: uname };
+  return fresh;
+}
+
 function journalUpdate_(body, actor) {
   var op = String(body.op || '');
   var lock = LockService.getScriptLock();
@@ -1497,6 +1574,7 @@ function journalUpdate_(body, actor) {
   try {
     var ss = SpreadsheetApp.openById(JOURNAL_SHEET_ID);
     var read = journalReadUsers_(ss);
+    if (op === 'create_account') return journalCreateAccount_(ss, read, body, actor);
     var uname = String(body.username || '').trim().toLowerCase();
     var entry = null;
     read.users.forEach(function (e) { if (e.username === uname || String(e.data.username || '').toLowerCase() === uname) entry = e; });

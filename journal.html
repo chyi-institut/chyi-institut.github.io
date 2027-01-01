@@ -12,14 +12,14 @@
   <link rel="stylesheet" href="styles.css?v=20261216faq">
   <link rel="stylesheet" href="journal.css?v=20261231jr2">
   <link rel="stylesheet" href="home-redesign.css?v=20261231jr2">
-  <link rel="stylesheet" href="journal-redesign.css?v=20261231jr2">
+  <link rel="stylesheet" href="journal-redesign.css?v=20270101noreg">
   <link rel="stylesheet" href="guide.css?v=20261216nb">
   <script src="auth-epoch.js?v=20261231wipe"></script>
   <script src="courses.js?v=20261231nocab" defer></script>
   <script src="portal.js?v=20261231pin" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213d" defer></script>
-  <script src="journal.js?v=20270101journal" defer></script>
+  <script src="journal.js?v=20270101noreg" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
 <body class="journal-page home-redesign journal-simple" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
@@ -114,11 +114,10 @@
         <div class="j-card jr-auth-card">
           <h2 class="jr-auth-title" data-j="authCardTitle">Журналга кирүү</h2>
           <p class="jr-auth-sub" data-j="authCardSub">Төмөндөн керектүү бөлүмдү тандаңыз.</p>
-          <p class="jr-reset-hint" data-j="resetLoginHint">Аккаунтуңуз жок болсо, «Жаңы мугалим» бөлүмүндө жаңы аккаунт ачыңыз.</p>
+          <p class="jr-reset-hint" data-j="resetLoginHint">Аккаунтту институттун администрациясы ачып берет.</p>
           <div class="j-tabs-pill" role="tablist">
             <button type="button" id="tab-login-btn" role="tab" aria-selected="true" data-j="loginTab">Кирүү</button>
             <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу</button>
-            <button type="button" id="tab-register-btn" role="tab" aria-selected="false" data-j="registerTab">Каттоо</button>
           </div>
 
           <!-- Teacher Login -->
@@ -169,42 +168,6 @@
             <button class="button primary" type="button" data-action="submit" data-j="enrollButton">Катталуу</button>
           </form>
 
-          <!-- Teacher Account Registration -->
-          <form id="register-form" class="j-form" hidden>
-            <label class="j-field">
-              <span data-j="fullNameLabel">Ф.И.О.</span>
-              <input id="reg-fullname" name="fullname" required>
-            </label>
-            <div class="j-form-row">
-              <label class="j-field">
-                <span data-j="roleTitleLabel">Кызматы</span>
-                <input id="reg-position" name="position">
-              </label>
-              <label class="j-field">
-                <span data-j="accountRoleLabel">Ролу</span>
-                <select id="reg-role" name="role">
-                  <option value="teacher" data-j="roleTeacher">Мугалим</option>
-                  <option value="admin" data-j="roleAdmin">Администратор</option>
-                </select>
-              </label>
-            </div>
-            <label class="j-field">
-              <span data-j="subjectLabel">Предмет / Багыт</span>
-              <select id="reg-subject" name="subject"></select>
-            </label>
-            <div class="j-form-row">
-              <label class="j-field">
-                <span data-j="newUsernameLabel">Логин</span>
-                <input id="reg-username" name="username" required pattern="[A-Za-z0-9_.\-]{3,32}">
-              </label>
-              <label class="j-field">
-                <span data-j="newPinLabel">Сыр сөз</span>
-                <input id="reg-password" name="password" type="password" minlength="4" required>
-              </label>
-            </div>
-            <p id="reg-status" class="j-status-msg" role="status"></p>
-            <button class="button primary" type="button" data-action="submit" data-j="registerButton">Каттоо</button>
-          </form>
         </div>
       </div>
     </section>

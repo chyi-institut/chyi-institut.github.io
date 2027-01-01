@@ -130,7 +130,7 @@ body.journal-simple .jr-auth-title { margin: 0; font-size: 1.3rem; font-weight: 
 body.journal-simple .jr-auth-sub { margin: 4px 0 14px; color: #565078; font-size: 0.92rem; }
 body.journal-simple .j-tabs-pill {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   background: #f1effb;

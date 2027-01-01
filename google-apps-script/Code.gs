@@ -623,10 +623,16 @@ function handleSaveTeacher(ss, body) {
   const uname = normUsername(teacher.username);
   teacher.username = uname;
   const existing = users[uname];
+  if (!existing) {
+    return { ok: false, code: 'SELF_REGISTRATION_DISABLED', error: 'Аккаунтту институттун администрациясы ачып берет. / Аккаунт создаёт администрация института.' };
+  }
   const prevSaveAt = (existing && existing.lastTeacherSaveAt) || '';
 
   if (existing) {
     // Админ панелден коюлган аккаунт абалы (бөгөт, админди бекитүү, сыр сөздү жаңыртуу) эски кардар сактаганда жоголбосун.
+    ['createdAt', 'createdBy'].forEach(function (k) {
+      if (existing[k] !== undefined) teacher[k] = existing[k];
+    });
     ['blocked', 'adminApproval'].forEach(function (k) {
       if (existing[k] !== undefined && teacher[k] === undefined) teacher[k] = existing[k];
     });
@@ -687,30 +693,8 @@ function handleSaveTeacher(ss, body) {
 }
 
 function handleRegisterTeacher(ss, body) {
-  const incoming = body.teacher || body;
-  const uname = normUsername(incoming.username);
-  if (!uname || !incoming.pinHash || !String(incoming.fullName || '').trim()) {
-    return { ok: false, error: 'Толук толтуруңуз' };
-  }
-  const users = readAllUsers(ss);
-  if (users[uname]) return { ok: false, code: 'USER_EXISTS', error: 'Бул логин мурунтан эле бар' };
-  const teacher = JSON.parse(JSON.stringify(incoming));
-  teacher.username = uname;
-  teacher.role = teacher.role === 'admin' ? 'admin' : 'teacher';
-  // Жаңы «Администратор» аккаунту админ панелден бекитилгенге чейин күтөт.
-  delete teacher.blocked;
-  delete teacher.pinAdminSet;
-  if (teacher.role === 'admin') teacher.adminApproval = 'pending';
-  else delete teacher.adminApproval;
-  teacher.courses = Array.isArray(teacher.courses) ? teacher.courses : [];
-  const nowIso = new Date().toISOString();
-  teacher.updatedAt = nowIso;
-  teacher.lastTeacherSaveAt = nowIso;
-  summarizeTeacherChanges(ss, null, teacher);
-  writeUserRowOnly(ss, teacher);
-  users[uname] = teacher;
-  refreshAllReports(ss, users);
-  return { ok: true, teacher: teacher };
+  // Эски кэштелген баракчалар да өз алдынча аккаунт ача албайт.
+  return { ok: false, code: 'SELF_REGISTRATION_DISABLED', error: 'Аккаунтту институттун администрациясы ачып берет. / Аккаунт создаёт администрация института.' };
 }
 
 function doPost(e) {

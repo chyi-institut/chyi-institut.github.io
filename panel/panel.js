@@ -2462,6 +2462,7 @@
   }
 
   function logout(silent) {
+    state.journalNewAcc = null;
     stopReportAutoRefresh();
     state.reportTimer = null;
     state.reportData = null;
@@ -2555,6 +2556,7 @@
       var ae = document.activeElement;
       if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && $('content-area').contains(ae)) return;
       if ($('editor-modal') && $('editor-modal').open) return;
+      if (state.journalView === 'accounts' && state.journalNewAcc && (state.journalNewAcc.open || state.journalNewAcc.created)) return;
       loadJournal(false, true);
     }, 60000);
   }
@@ -2766,7 +2768,7 @@
         '<td class="no-print"><button type="button" class="btn btn-outline btn-sm" data-jopen="' + esc(g.key) + '">' + esc(L('Ачуу', 'Открыть')) + '</button></td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="10" class="jp-empty">' + esc(empty
-      ? L('Журналда азырынча эч нерсе жок: мугалимдер «Жаңы мугалим» бөлүмүндө катталганда курстар ушул жерде көрүнөт.', 'В журнале пока ничего нет: курсы появятся здесь, когда преподаватели зарегистрируются в разделе «Новый преподаватель».')
+      ? L('Журналда азырынча эч нерсе жок: мугалимди «Журнал аккаунттары» бөлүмүнөн кошуңуз.', 'В журнале пока ничего нет: добавьте учителя в разделе «Аккаунты журнала».')
       : L('Бул чыпка боюнча курс табылган жок.', 'По этому фильтру курсы не найдены.')) + '</td></tr>';
     return cards + journalFiltersHtml(d) +
       (pendingAdmins ? '<p class="jp-note no-print">⏳ ' + esc(L('Бекитүүнү күткөн администратор аккаунттары: ', 'Аккаунты администраторов, ожидающие подтверждения: ')) + pendingAdmins + ' — <button type="button" class="link-btn" data-jview="accounts">' + esc(L('аккаунттарга өтүү', 'перейти к аккаунтам')) + '</button></p>' : '') +
@@ -2845,6 +2847,175 @@
       '<div class="report-card">' + content + '</div>';
   }
 
+  function journalNewAccount() {
+    if (!state.journalNewAcc) state.journalNewAcc = { open: false, busy: false, error: '', created: null, copied: false, fullName: '', username: '', password: '', role: 'teacher', subjectId: '' };
+    return state.journalNewAcc;
+  }
+
+  function journalNewAccountHtml(d) {
+    var n = journalNewAccount();
+    if (n.created) {
+      var c = n.created;
+      return '<div class="report-card jp-newacc jp-created no-print" id="jp-created" role="status">' +
+        '<div class="report-card-head"><h3>✓ ' + esc(L('Аккаунт ачылды', 'Аккаунт создан')) + '</h3></div>' +
+        '<p>' + esc(c.fullName) + ' · ' + esc(c.role === 'admin' ? L('Администратор', 'Администратор') : L('Мугалим', 'Учитель')) + '</p>' +
+        '<dl class="jp-creds"><div><dt>' + esc(L('Логин', 'Логин')) + '</dt><dd>' + esc(c.username) + '</dd></div>' +
+        (c.password ? '<div><dt>' + esc(L('Сыр сөз', 'Пароль')) + '</dt><dd>' + esc(c.password) + '</dd></div>' : '') + '</dl>' +
+        '<p class="hint">' + esc(n.copied
+          ? L('Кирүү маалыматтары көчүрүлдү. Сыр сөз кайра көрсөтүлбөйт.', 'Данные для входа скопированы. Пароль больше не будет показан.')
+          : L('Сыр сөз ушул жерде бир гана жолу көрсөтүлөт. Мугалимге берүү үчүн бир жолу көчүрүп алсаңыз болот.', 'Пароль показывается здесь только один раз. Его можно один раз скопировать, чтобы передать учителю.')) + '</p>' +
+        '<div class="jp-newacc-actions">' +
+          (n.copied ? '' : '<button type="button" class="btn btn-yellow btn-sm" id="jp-copy-creds">📋 ' + esc(L('Кирүү маалыматтарын көчүрүү', 'Скопировать данные для входа')) + '</button>') +
+          '<button type="button" class="btn btn-outline btn-sm" id="jp-close-creds">' + esc(L('Жабуу', 'Закрыть')) + '</button>' +
+        '</div>' +
+        '<p class="form-error" id="jp-copy-error" role="alert"></p></div>';
+    }
+    if (!n.open) return '<div class="jp-newacc-open no-print"><button type="button" class="btn btn-yellow" id="jp-newacc-open">＋ ' + esc(L('Жаңы мугалим', 'Новый учитель')) + '</button></div>';
+
+    var subjects = d.subjects || {};
+    if (!d.subjects) {
+      subjects = { history:'Тарых', kyrgyz:'Кыргыз тили жана адабияты', russian:'Орус тили жана адабияты', foreign:'Чет тили', math:'Математика', informatics:'Информатика', physics:'Физика', chemistry:'Химия', biology:'Биология', geography:'География', primary:'Башталгыч класстар', preschool:'Бала бакча тарбиячылары', pe:'Дене тарбия', art:'Сүрөт искусство жана технология', music:'Музыка', military:'Аскерге чейинки даярдык', inclusive:'Инклюзивдик билим берүү', library:'Китепкана башчылары', admin:'Мектеп жетекчилери / Администрация', other:'Санариптештирүү / Башка' };
+    }
+    var opts = '<option value="">' + esc(L('— Тандалган жок —', '— Не выбрано —')) + '</option>' + Object.keys(subjects).filter(function (k) { return k !== 'all'; }).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (n.subjectId === k ? ' selected' : '') + '>' + esc(subjects[k]) + '</option>';
+    }).join('');
+    return '<div class="report-card jp-newacc no-print">' +
+      '<div class="report-card-head"><h3>＋ ' + esc(L('Жаңы мугалим', 'Новый учитель')) + '</h3><span class="report-card-hint">' + esc(L('Аккаунт дароо активдүү болот.', 'Аккаунт сразу будет активен.')) + '</span></div>' +
+      '<form id="jp-newacc-form" class="jp-newacc-form" autocomplete="off">' +
+        '<label class="field"><span>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</span><input name="fullName" id="jp-na-fullname" required maxlength="160" value="' + esc(n.fullName) + '"></label>' +
+        '<label class="field"><span>' + esc(L('Логин', 'Логин')) + '</span><input name="username" id="jp-na-username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="asanova" value="' + esc(n.username) + '"><small class="hint">' + esc(L('Латын тамгалары, сандар, _, . же - (3–32 белги)', 'Латинские буквы, цифры, _, . или - (3–32 символа)')) + '</small></label>' +
+        '<div class="field jp-na-pass"><label for="jp-na-password">' + esc(L('Сыр сөз (кеминде 4 белги)', 'Пароль (минимум 4 символа)')) + '</label><div class="jp-na-passrow"><span class="jp-na-passinput"><input type="password" name="password" id="jp-na-password" required minlength="4" maxlength="128" autocomplete="new-password" value="' + esc(n.password) + '"></span>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="jp-na-generate">' + esc(L('Автоматтык түзүү', 'Сгенерировать')) + '</button></div></div>' +
+        '<label class="field"><span>' + esc(L('Ролу', 'Роль')) + '</span><select name="role" id="jp-na-role"><option value="teacher"' + (n.role !== 'admin' ? ' selected' : '') + '>' + esc(L('Мугалим', 'Учитель')) + '</option><option value="admin"' + (n.role === 'admin' ? ' selected' : '') + '>' + esc(L('Администратор', 'Администратор')) + '</option></select></label>' +
+        '<label class="field"><span>' + esc(L('Предмет / багыт (милдеттүү эмес)', 'Предмет / направление (необязательно)')) + '</span><select name="subjectId" id="jp-na-subject">' + opts + '</select></label>' +
+        '<p class="form-error jp-na-error" id="jp-na-error" role="alert">' + esc(n.error || '') + '</p>' +
+        '<div class="jp-newacc-actions jp-na-full"><button type="submit" class="btn btn-yellow" id="jp-na-submit"' + (n.busy ? ' disabled' : '') + '>' + esc(n.busy ? L('Ачылууда…', 'Создание…') : L('Аккаунт ачуу', 'Создать аккаунт')) + '</button>' +
+          '<button type="button" class="btn btn-outline" id="jp-na-cancel"' + (n.busy ? ' disabled' : '') + '>' + esc(L('Баш тартуу', 'Отмена')) + '</button></div>' +
+      '</form></div>';
+  }
+
+  function journalGeneratePassword() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+    var out = '';
+    var limit = 256 - (256 % chars.length);
+    while (out.length < 10) {
+      var a = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+      else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+      for (var j = 0; j < a.length && out.length < 10; j++) if (a[j] < limit) out += chars.charAt(a[j] % chars.length);
+    }
+    return out;
+  }
+
+  function bindJournalNewAccount(root) {
+    var n = journalNewAccount();
+    var redraw = function () { if (state.section === 'journal') renderJournal($('content-area')); };
+    var open = root.querySelector('#jp-newacc-open');
+    if (open) open.onclick = function () {
+      n.open = true; n.error = ''; redraw();
+      var f = $('jp-na-fullname'); if (f) f.focus();
+    };
+    var closeC = root.querySelector('#jp-close-creds');
+    if (closeC) closeC.onclick = function () { state.journalNewAcc = null; redraw(); };
+    var copy = root.querySelector('#jp-copy-creds');
+    if (copy) copy.onclick = function () {
+      if (!n.created || n.copied || n.copying) return;
+      var c = n.created;
+      var url = new URL('../journal.html', location.href).href;
+      var text = L('Электрондук журнал', 'Электронный журнал') + ': ' + url + '\n' +
+        L('Логин', 'Логин') + ': ' + c.username + '\n' + L('Сыр сөз', 'Пароль') + ': ' + c.password;
+      n.copying = true;
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('copy failed');
+      };
+      var p;
+      if (navigator.clipboard && window.isSecureContext) p = navigator.clipboard.writeText(text).catch(function () { fallback(); });
+      else p = new Promise(function (resolve) { fallback(); resolve(); });
+      p.then(function () {
+        n.copying = false;
+        if (state.journalNewAcc !== n) return;
+        n.copied = true; c.password = '';
+        toast(L('Көчүрүлдү ✓', 'Скопировано ✓'));
+        redraw();
+      }).catch(function () {
+        n.copying = false;
+        var e = $('jp-copy-error');
+        if (e) e.textContent = L('Көчүрүү мүмкүн болгон жок. Маалыматты кол менен жазып алыңыз.', 'Не удалось скопировать. Запишите данные вручную.');
+      });
+    };
+    var form = root.querySelector('#jp-newacc-form');
+    if (!form) return;
+    var capture = function () {
+      ['fullName', 'username', 'password', 'role', 'subjectId'].forEach(function (k) {
+        var el = form.elements.namedItem(k);
+        if (el) n[k] = el.value;
+      });
+    };
+    form.addEventListener('input', capture);
+    form.addEventListener('change', capture);
+    var showErr = function (msg) {
+      n.error = msg;
+      var e = $('jp-na-error');
+      if (e) e.textContent = msg;
+    };
+    root.querySelector('#jp-na-generate').onclick = function () {
+      var pw = form.elements.namedItem('password');
+      pw.value = journalGeneratePassword();
+      capture();
+      if (pw.type === 'password') {
+        var eye = pw.parentNode && pw.parentNode.querySelector('.pw-eye');
+        if (eye) eye.click(); else pw.type = 'text';
+      }
+    };
+    root.querySelector('#jp-na-cancel').onclick = function () {
+      if (n.busy) return;
+      state.journalNewAcc = null; redraw();
+    };
+    form.onsubmit = function (ev) {
+      ev.preventDefault();
+      if (n.busy) return;
+      capture();
+      var fullName = n.fullName.trim();
+      var username = n.username.trim().toLowerCase();
+      var password = n.password;
+      if (!fullName) { showErr(L('Ф.И.О. жазыңыз', 'Укажите Ф.И.О.')); return; }
+      if (!/^[a-z0-9_.-]{3,32}$/.test(username)) { showErr(L('Логин 3–32 белгиден турушу керек: латын тамгалары, сандар, _, . же -', 'Логин должен содержать 3–32 символа: латинские буквы, цифры, _, . или -')); return; }
+      var exists = ((state.journalData && state.journalData.accounts) || []).some(function (a) { return String(a.username || '').toLowerCase() === username; });
+      if (exists) { showErr(L('Бул логин мурунтан эле бар', 'Такой логин уже существует')); return; }
+      if (password.length < 4) { showErr(L('Сыр сөз кеминде 4 белгиден турушу керек', 'Пароль должен содержать минимум 4 символа')); return; }
+      n.busy = true; n.error = ''; state.journalBusy = true;
+      var submit = root.querySelector('#jp-na-submit');
+      var cancel = root.querySelector('#jp-na-cancel');
+      if (submit) { submit.disabled = true; submit.textContent = L('Ачылууда…', 'Создание…'); }
+      if (cancel) cancel.disabled = true;
+      var role = n.role === 'admin' ? 'admin' : 'teacher';
+      apiCall('admin_journal_update', { op: 'create_account', fullName: fullName, username: username, password: password, role: role, subjectId: n.subjectId })
+        .then(function (d) {
+          state.journalData = d; state.journalError = '';
+          if (state.journalNewAcc === n) {
+            n.created = { username: username, fullName: fullName, role: role, password: password };
+            n.password = ''; n.open = false; n.copied = false;
+          }
+          toast(L('Аккаунт ачылды ✓', 'Аккаунт создан ✓'));
+        }).catch(function (err) {
+          n.error = /Журнал аккаунту табылган жок|Unknown action/.test(err.message || '')
+            ? L('Сервердеги AdminSite.gs жаңыртыла элек: аны кайра жарыялоо керек.', 'AdminSite.gs на сервере не обновлён: его нужно переопубликовать.')
+            : (err.message || 'Ката');
+        }).then(function () {
+          n.busy = false; state.journalBusy = false;
+          redraw();
+          var created = $('jp-created');
+          if (created) created.scrollIntoView({ block: 'nearest' });
+        });
+    };
+  }
+
   function journalAccountsHtml(d) {
     var accounts = d.accounts || [];
     var rows = accounts.length ? accounts.map(function (a, i) {
@@ -2861,8 +3032,8 @@
         '<td>' + esc(a.subject || '—') + '</td><td class="num">' + a.courses + '</td><td class="num">' + a.listeners + '</td>' +
         '<td>' + journalAccountBadge(a.status) + '</td><td class="no-print"><div class="item-actions">' + btns + '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="jp-empty">' + esc(L('Журналда азырынча аккаунт жок.', 'В журнале пока нет аккаунтов.')) + '</td></tr>';
-    return '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Журнал аккаунттары', 'Аккаунты журнала')) + '</h3>' +
-      '<span class="report-card-hint">' + esc(L('«Жаңы мугалим» бөлүмүндө түзүлгөн «Администратор» аккаунттары ушул жерден бекитилгенге чейин кире албайт.', 'Аккаунты «Администратор», созданные в разделе «Новый преподаватель», не могут войти, пока не подтверждены здесь.')) + '</span></div>' +
+    return journalNewAccountHtml(d) + '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Журнал аккаунттары', 'Аккаунты журнала')) + '</h3>' +
+      '<span class="report-card-hint">' + esc(L('Админ панелден ачылган аккаунттар дароо иштейт. Мурда ачылган, бекитүүнү күтүп жаткан аккаунттар ушул жерден бекитилет.', 'Аккаунты, созданные в админ-панели, работают сразу. Ранее созданные аккаунты, ожидающие подтверждения, подтверждаются здесь.')) + '</span></div>' +
       '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Аты-жөнү / логин', 'ФИО / логин')) + '</th><th>' + esc(L('Ролу', 'Роль')) + '</th><th>' + esc(L('Предмет', 'Предмет')) + '</th>' +
       '<th class="num">' + esc(L('Курстар', 'Курсы')) + '</th><th class="num">' + esc(L('Угуучулар', 'Слушатели')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
@@ -2885,6 +3056,7 @@
 
   function bindJournal(root) {
     var d = state.journalData;
+    bindJournalNewAccount(root);
     root.querySelectorAll('[data-jview]').forEach(function (b) {
       b.onclick = function () {
         state.journalView = b.getAttribute('data-jview'); state.journalGroup = '';

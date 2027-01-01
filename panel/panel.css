@@ -895,3 +895,28 @@ html, body {
   .jf-widget-list li .jf-cell { grid-column: 1; }
   .jf-widget-list li .pill { grid-column: 2; justify-self: end; }
 }
+
+/* Admin panel: create journal account */
+.jp-newacc-open { margin: 0 0 14px; }
+.jp-newacc { margin-bottom: 16px; }
+.jp-newacc-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+.jp-newacc-form .field { min-width: 0; }
+.jp-newacc-form input, .jp-newacc-form select { box-sizing: border-box; width: 100%; min-width: 0; }
+.jp-newacc-form small { font-weight: 400; }
+.jp-na-passrow { display: flex; gap: 8px; align-items: stretch; }
+.jp-na-passinput { flex: 1 1 auto; min-width: 0; }
+.jp-na-passrow .btn { flex: 0 0 auto; white-space: nowrap; }
+.jp-na-error, .jp-na-full { grid-column: 1 / -1; margin: 0; }
+.jp-na-error, #jp-copy-error { margin: 0; }
+.jp-na-error:empty, #jp-copy-error:empty { display: none; }
+.jp-newacc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.jp-created { border: 1px solid #a9dcc0; background: #f3fbf6; }
+.jp-creds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.jp-creds > div { background: #fff; border: 1px solid #dceee3; border-radius: 12px; padding: 10px 12px; }
+.jp-creds dt { font-size: .82rem; color: #565078; }
+.jp-creds dd { margin: 3px 0 0; font-family: ui-monospace, monospace; font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .jp-newacc-form, .jp-creds { grid-template-columns: minmax(0, 1fr); }
+  .jp-na-passrow { flex-wrap: wrap; }
+  .jp-na-passinput { flex: 1 1 100%; }
+}
