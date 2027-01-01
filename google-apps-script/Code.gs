@@ -526,6 +526,282 @@ function publicCourseList(users) {
   return courses;
 }
 
+
+// ===== Өткөн күндөрдү жабуу (администрация башкарат) =====
+const JOURNAL_SETTINGS_SHEET = 'Журнал жөндөө';
+const JOURNAL_LOCK_KEYS = ['openDates', 'closedDates', 'allPastOpen', 'allPastOpenUntil', 'gradesOpen', 'gradesOpenUntil', 'gradesClosed'];
+
+function journalIsoDate_(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Bishkek', 'yyyy-MM-dd');
+  const t = String(v || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+
+function journalToday_() {
+  return Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd');
+}
+
+function journalUntilActive_(until) {
+  if (until === undefined || until === null || String(until).trim() === '') return true;
+  const t = new Date(until).getTime();
+  if (isNaN(t)) return true;
+  return t > Date.now();
+}
+
+function readJournalLockPolicy_(ss) {
+  const sh = ss.getSheetByName(JOURNAL_SETTINGS_SHEET);
+  if (!sh || sh.getLastRow() < 1) return { autoLockPast: true };
+  const vals = sh.getRange(1, 1, sh.getLastRow(), Math.max(2, sh.getLastColumn())).getValues();
+  let auto = true;
+  vals.forEach(function (row) {
+    if (String(row[0] || '').trim() === 'autoLockPast') {
+      const v = String(row[1] || '').trim().toLowerCase();
+      auto = !(v === 'false' || v === '0' || v === 'off' || v === 'жок');
+    }
+  });
+  return { autoLockPast: auto };
+}
+
+function journalOpenEntry_(course, date) {
+  const list = Array.isArray(course && course.openDates) ? course.openDates : [];
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (typeof item === 'string' || typeof item === 'number') {
+      if (journalIsoDate_(item) === date) return { until: '' };
+    } else if (item && journalIsoDate_(item.date) === date) {
+      return { until: item.until || '' };
+    }
+  }
+  return null;
+}
+
+function journalDateLocked_(course, date, policy, today) {
+  const d = journalIsoDate_(date);
+  if (!d || !course) return false;
+  const closed = (Array.isArray(course.closedDates) ? course.closedDates : []).map(journalIsoDate_);
+  if (closed.indexOf(d) >= 0) return true;
+  const op = journalOpenEntry_(course, d);
+  if (op && journalUntilActive_(op.until)) return false;
+  if ((course.allPastOpen === true || course.allPastOpen === 'true') && journalUntilActive_(course.allPastOpenUntil) && d < today) return false;
+  if (!policy || policy.autoLockPast !== false) return d < today;
+  return false;
+}
+
+function journalLastDate_(course) {
+  const end = journalIsoDate_(course && course.endDate);
+  if (end) return end;
+  const ds = ((course && course.dates) || []).map(journalIsoDate_).filter(Boolean).sort();
+  return ds.length ? ds[ds.length - 1] : '';
+}
+
+function journalGradesLocked_(course, policy, today) {
+  if (!course) return false;
+  if (course.gradesClosed === true || course.gradesClosed === 'true') return true;
+  if ((course.gradesOpen === true || course.gradesOpen === 'true') && journalUntilActive_(course.gradesOpenUntil)) return false;
+  if (policy && policy.autoLockPast === false) return false;
+  const last = journalLastDate_(course);
+  return !!last && last < today;
+}
+
+function journalRealSubject_(id) {
+  return !!id && id !== 'all' && Object.prototype.hasOwnProperty.call(SUBJECTS_MAP, id);
+}
+
+function journalMarkAt_(s, i) {
+  return String((s && s.marks && s.marks[i]) || '');
+}
+
+function journalTopicLocked_(course, row, policy, today) {
+  const d = journalIsoDate_(row && row.date);
+  return !!d && journalDateLocked_(course, d, policy, today);
+}
+
+/** Окутуучу сактаганда жабык күндөрдүн белгилерин жана жабык бааларды сервердеги мааниге кайтарат. */
+function enforceJournalLocks_(existing, teacher, policy) {
+  const today = journalToday_();
+  let changed = false;
+  const storedCourses = Array.isArray(existing.courses) ? existing.courses : [];
+  const incoming = Array.isArray(teacher.courses) ? teacher.courses : [];
+  const storedById = {};
+  storedCourses.forEach(function (c) { if (c && c.id) storedById[String(c.id)] = c; });
+  const incomingIds = {};
+  incoming.forEach(function (c) { if (c && c.id) incomingIds[String(c.id)] = true; });
+
+  storedCourses.forEach(function (sc) {
+    if (!sc || !sc.id || incomingIds[String(sc.id)]) return;
+    const lockedDay = (sc.dates || []).some(function (d) { return journalDateLocked_(sc, d, policy, today); });
+    if (lockedDay || journalGradesLocked_(sc, policy, today)) {
+      incoming.push(JSON.parse(JSON.stringify(sc)));
+      incomingIds[String(sc.id)] = true;
+      changed = true;
+    }
+  });
+  teacher.courses = incoming;
+
+  const accountSubject = existing.subjectId;
+  const scopeSubjects = existing.role !== 'admin' && journalRealSubject_(accountSubject);
+
+  incoming.forEach(function (ic, idx) {
+    if (!ic) return;
+    const sc = ic.id ? storedById[String(ic.id)] : null;
+    if (scopeSubjects) {
+      const subj = courseSubjectId(existing, sc || ic);
+      if (journalRealSubject_(subj) && subj !== accountSubject) {
+        if (sc) incoming[idx] = JSON.parse(JSON.stringify(sc));
+        else incoming[idx] = null;
+        changed = true;
+        return;
+      }
+    }
+    if (!sc) {
+      JOURNAL_LOCK_KEYS.forEach(function (k) { delete ic[k]; });
+      (ic.dates || []).forEach(function (d, di) {
+        if (!journalDateLocked_(ic, d, policy, today)) return;
+        (ic.listeners || []).forEach(function (s) {
+          if (s && journalMarkAt_(s, di) !== '') { s.marks[di] = ''; changed = true; }
+        });
+      });
+      if (journalGradesLocked_(ic, policy, today)) {
+        (ic.listeners || []).forEach(function (s) {
+          if (!s) return;
+          ['testScore', 'lessonScore', 'totalScore'].forEach(function (k) {
+            if (s[k] !== '' && s[k] !== undefined && s[k] !== null) { s[k] = ''; changed = true; }
+          });
+        });
+      }
+      if (Array.isArray(ic.disciplines)) {
+        const before = ic.disciplines.length;
+        ic.disciplines = ic.disciplines.filter(function (row) { return !journalTopicLocked_(ic, row, policy, today); });
+        if (ic.disciplines.length !== before) changed = true;
+      }
+      return;
+    }
+
+    JOURNAL_LOCK_KEYS.forEach(function (k) {
+      if (sc[k] !== undefined) ic[k] = JSON.parse(JSON.stringify(sc[k]));
+      else delete ic[k];
+    });
+    if (scopeSubjects && sc.subjectId) ic.subjectId = sc.subjectId;
+
+    ic.dates = Array.isArray(ic.dates) ? ic.dates : [];
+    ic.listeners = Array.isArray(ic.listeners) ? ic.listeners : [];
+    const storedDates = Array.isArray(sc.dates) ? sc.dates : [];
+
+    storedDates.forEach(function (sd, si) {
+      if (!journalDateLocked_(sc, sd, policy, today)) return;
+      const iso = journalIsoDate_(sd);
+      let ii = -1;
+      for (let k = 0; k < ic.dates.length; k++) if (journalIsoDate_(ic.dates[k]) === iso) { ii = k; break; }
+      if (ii < 0) {
+        ic.dates.push(sd);
+        ii = ic.dates.length - 1;
+        ic.listeners.forEach(function (s) {
+          if (!s) return;
+          s.marks = Array.isArray(s.marks) ? s.marks : [];
+          while (s.marks.length < ic.dates.length) s.marks.push('');
+        });
+        changed = true;
+      }
+      const inById = {};
+      ic.listeners.forEach(function (s) { if (s && s.id) inById[String(s.id)] = s; });
+      (sc.listeners || []).forEach(function (ss) {
+        if (!ss || !ss.id) return;
+        let target = inById[String(ss.id)];
+        if (!target) {
+          target = JSON.parse(JSON.stringify(ss));
+          target.marks = ic.dates.map(function (d) {
+            let src = '';
+            storedDates.forEach(function (x, xi) { if (journalIsoDate_(x) === journalIsoDate_(d)) src = journalMarkAt_(ss, xi); });
+            return String(src || '');
+          });
+          ic.listeners.push(target);
+          inById[String(ss.id)] = target;
+          changed = true;
+        }
+        target.marks = Array.isArray(target.marks) ? target.marks : [];
+        while (target.marks.length < ic.dates.length) target.marks.push('');
+        const want = journalMarkAt_(ss, si);
+        if (String(target.marks[ii] || '') !== want) { target.marks[ii] = want; changed = true; }
+      });
+    });
+
+    const storedIso = {};
+    storedDates.forEach(function (d) { const iso = journalIsoDate_(d); if (iso) storedIso[iso] = true; });
+    ic.dates.forEach(function (d, di) {
+      const iso = journalIsoDate_(d);
+      if (!iso || storedIso[iso]) return;
+      if (!journalDateLocked_(sc, d, policy, today)) return;
+      ic.listeners.forEach(function (s) {
+        if (s && journalMarkAt_(s, di) !== '') { s.marks[di] = ''; changed = true; }
+      });
+    });
+
+    if (journalGradesLocked_(sc, policy, today)) {
+      const inById = {};
+      ic.listeners.forEach(function (s) { if (s && s.id) inById[String(s.id)] = s; });
+      (sc.listeners || []).forEach(function (ss) {
+        if (!ss || !ss.id) return;
+        const target = inById[String(ss.id)];
+        if (!target) return;
+        ['testScore', 'lessonScore', 'totalScore'].forEach(function (k) {
+          const a = target[k] === undefined || target[k] === null ? '' : target[k];
+          const b = ss[k] === undefined || ss[k] === null ? '' : ss[k];
+          if (String(a) !== String(b)) { target[k] = ss[k] === undefined ? '' : ss[k]; changed = true; }
+        });
+      });
+      ic.listeners.forEach(function (s) {
+        if (!s || !s.id) return;
+        const known = (sc.listeners || []).some(function (ss) { return ss && String(ss.id) === String(s.id); });
+        if (known) return;
+        ['testScore', 'lessonScore', 'totalScore'].forEach(function (k) {
+          if (s[k] !== '' && s[k] !== undefined && s[k] !== null) { s[k] = ''; changed = true; }
+        });
+      });
+    }
+
+    const storedTopics = Array.isArray(sc.disciplines) ? sc.disciplines : [];
+    const topics = Array.isArray(ic.disciplines) ? ic.disciplines : [];
+    const storedTopicById = {};
+    storedTopics.forEach(function (row) { if (row && row.id) storedTopicById[String(row.id)] = row; });
+    const kept = [];
+    const seenTopic = {};
+    topics.forEach(function (row) {
+      if (!row) return;
+      const st = row.id ? storedTopicById[String(row.id)] : null;
+      if (st && journalTopicLocked_(sc, st, policy, today)) {
+        kept.push(JSON.parse(JSON.stringify(st)));
+        seenTopic[String(st.id)] = true;
+        if (JSON.stringify(row) !== JSON.stringify(st)) changed = true;
+        return;
+      }
+      if (st && journalTopicLocked_(sc, row, policy, today)) {
+        kept.push(JSON.parse(JSON.stringify(st)));
+        seenTopic[String(st.id)] = true;
+        changed = true;
+        return;
+      }
+      if (!st && journalTopicLocked_(sc, row, policy, today)) { changed = true; return; }
+      kept.push(row);
+      if (row.id) seenTopic[String(row.id)] = true;
+    });
+    storedTopics.forEach(function (st) {
+      if (!st || !st.id || seenTopic[String(st.id)]) return;
+      if (journalTopicLocked_(sc, st, policy, today)) {
+        kept.push(JSON.parse(JSON.stringify(st)));
+        changed = true;
+      }
+    });
+    if (Array.isArray(sc.disciplines) || Array.isArray(ic.disciplines)) ic.disciplines = kept;
+  });
+
+  teacher.courses = incoming.filter(Boolean);
+  return changed;
+}
+
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'listTeachers';
   if (action === 'ping' || action === 'health') {
@@ -536,7 +812,7 @@ function doGet(e) {
   if (action === 'publicCourses') {
     return jsonResponse({ ok: true, courses: publicCourseList(users) });
   }
-  return jsonResponse({ ok: true, users: users });
+  return jsonResponse({ ok: true, users: users, lockPolicy: readJournalLockPolicy_(ss) });
 }
 
 /** Жынысы: «Аял» / «Эркек» (ru: Женский / Мужской, f / m). Белгисиз болсо ''. */
@@ -627,6 +903,7 @@ function handleSaveTeacher(ss, body) {
     return { ok: false, code: 'SELF_REGISTRATION_DISABLED', error: 'Аккаунтту институттун администрациясы ачып берет. / Аккаунт создаёт администрация института.' };
   }
   const prevSaveAt = (existing && existing.lastTeacherSaveAt) || '';
+  const lockChanged = enforceJournalLocks_(existing, teacher, readJournalLockPolicy_(ss));
 
   if (existing) {
     // Админ панелден коюлган аккаунт абалы (бөгөт, админди бекитүү, сыр сөздү жаңыртуу) эски кардар сактаганда жоголбосун.
@@ -689,7 +966,12 @@ function handleSaveTeacher(ss, body) {
   writeUserRowOnly(ss, teacher);
   users[uname] = teacher;
   refreshAllReports(ss, users);
-  return { ok: true, teacher: teacher, courses: teacher.courses || [] };
+  const out = { ok: true, teacher: teacher, courses: teacher.courses || [], lockPolicy: readJournalLockPolicy_(ss) };
+  if (lockChanged) {
+    out.lockRejected = true;
+    out.lockNotice = 'Жабык күндөрдөгү өзгөртүүлөр сакталган жок. Ачуу үчүн администрацияга кайрылыңыз. / Изменения в закрытых днях не сохранены. Чтобы открыть день, обратитесь к администрации.';
+  }
+  return out;
 }
 
 function handleRegisterTeacher(ss, body) {

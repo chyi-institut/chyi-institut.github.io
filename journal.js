@@ -288,6 +288,54 @@
 
   function saveDb() { safeSet(DB_KEY, JSON.stringify(db)); }
   function targetUser() { return db.users[inspectingUserKey || currentUserKey] || null; }
+
+  let journalLockPolicy = { autoLockPast: true };
+  const LOCK_TIP = () => L('Бул күн жабык. Ачуу үчүн администрацияга кайрылыңыз', 'Этот день закрыт. Чтобы открыть его, обратитесь к администрации.');
+  function journalBishkekToday() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bishkek', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+    catch (e) { return new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10); }
+  }
+  function journalIsoDate(v) {
+    const t = String(v || '').trim();
+    let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function journalUntilActive(until) {
+    if (until === undefined || until === null || String(until).trim() === '') return true;
+    const t = new Date(until).getTime();
+    if (isNaN(t)) return true;
+    return t > Date.now();
+  }
+  function journalDateLocked(c, date) {
+    const d = journalIsoDate(date);
+    if (!d || !c) return false;
+    const closed = (Array.isArray(c.closedDates) ? c.closedDates : []).map(journalIsoDate);
+    if (closed.includes(d)) return true;
+    const list = Array.isArray(c.openDates) ? c.openDates : [];
+    for (const item of list) {
+      const id = (typeof item === 'string' || typeof item === 'number') ? journalIsoDate(item) : journalIsoDate(item && item.date);
+      if (id === d && journalUntilActive(typeof item === 'object' && item ? item.until : '')) return false;
+    }
+    const today = journalBishkekToday();
+    if ((c.allPastOpen === true || c.allPastOpen === 'true') && journalUntilActive(c.allPastOpenUntil) && d < today) return false;
+    if (journalLockPolicy.autoLockPast !== false) return d < today;
+    return false;
+  }
+  function journalDayLocked(c, di) { return journalDateLocked(c, c && c.dates ? c.dates[di] : ''); }
+  function journalGradesLocked(c) {
+    if (!c) return false;
+    if (c.gradesClosed === true || c.gradesClosed === 'true') return true;
+    if ((c.gradesOpen === true || c.gradesOpen === 'true') && journalUntilActive(c.gradesOpenUntil)) return false;
+    if (journalLockPolicy.autoLockPast === false) return false;
+    const end = journalIsoDate(c.endDate);
+    const ds = (c.dates || []).map(journalIsoDate).filter(Boolean).sort();
+    const last = end || (ds.length ? ds[ds.length - 1] : '');
+    return !!last && last < journalBishkekToday();
+  }
+  function warnLocked() { toast(LOCK_TIP(), 'warn'); }
   function activeCourse() {
     const u = targetUser();
     if (!u) return null;
@@ -505,6 +553,20 @@
     else { ind.dataset.state = 'saved'; ind.textContent = jt('savedNow') + ' ' + hhmm; }
   }
 
+  function applyLockedServerCopy(local, server) {
+    if (!local || !server) return;
+    const byId = new Map((server.courses || []).map((c) => [String(c.id), c]));
+    local.courses = Array.isArray(local.courses) ? local.courses : [];
+    const have = new Set(local.courses.map((c) => String(c.id)));
+    local.courses = local.courses.map((c) => {
+      const sc = byId.get(String(c.id));
+      return sc ? sc : c;
+    });
+    (server.courses || []).forEach((sc) => { if (sc && !have.has(String(sc.id))) local.courses.push(sc); });
+    ['openDates','closedDates','allPastOpen','allPastOpenUntil','gradesOpen','gradesOpenUntil','gradesClosed'].forEach(() => {});
+    saveDb();
+  }
+
   function markDirty(key) {
     if (!key) return;
     dirtyVer[key] = (dirtyVer[key] || 0) + 1;
@@ -529,6 +591,12 @@
     if (isGasUrl(getCloudUrl())) {
       const data = await gasPost({ action: 'saveTeacher', teacher: user });
       if (!data?.ok) throw new Error(data?.error || 'Ката');
+      if (data.lockPolicy) journalLockPolicy = data.lockPolicy;
+      if (data.lockRejected) {
+        const ru = getLang() === 'ru';
+        toast(ru ? 'Изменения в закрытых днях не сохранены. Чтобы открыть день, обратитесь к администрации.' : 'Жабык күндөрдөгү өзгөртүүлөр сакталган жок. Ачуу үчүн администрацияга кайрылыңыз.', 'warn');
+        if (data.teacher) applyLockedServerCopy(user, data.teacher);
+      }
       return data.teacher || null;
     }
     return null;
@@ -658,6 +726,7 @@
       try {
         const data = await gasGet('listTeachers');
         if (data?.users) users = data.users;
+        if (data?.lockPolicy) journalLockPolicy = data.lockPolicy;
       } catch {}
     }
     if (!users) return false;
@@ -697,7 +766,7 @@
     pollBusy = true;
     const epoch = editEpoch;
     try {
-      const users = hasLocalApi ? null : await gasGet('listTeachers').then((d) => d?.users || null).catch(() => null);
+      const users = hasLocalApi ? null : await gasGet('listTeachers').then((d) => { if (d?.lockPolicy) journalLockPolicy = d.lockPolicy; return d?.users || null; }).catch(() => null);
       if (hasLocalApi) return await apiPullAllTeachers();
       if (!users) return false;
       if (epoch !== editEpoch) return false; // the user edited something meanwhile: skip, next tick will catch up
@@ -1264,6 +1333,7 @@
     toast(L('Күн кошулду: ', 'День добавлен: ') + fmtDMY(c.dates[activeDayIdx]));
   }
   function setDayAll(c, di, mark, onlyEmpty = false) {
+    if (journalDayLocked(c, di)) { warnLocked(); return; }
     for (const s of c.listeners) {
       if (onlyEmpty && String(s.marks[di] || '').trim()) continue;
       s.marks[di] = mark;
@@ -1273,6 +1343,7 @@
     if (mark === '+') toast(L('Белгиленди ✓', 'Отмечено ✓'));
   }
   async function removeDay(c, di) {
+    if (journalDayLocked(c, di)) { warnLocked(); return; }
     const ok = await confirmDialog(L(fmtDMY(c.dates[di]) + ' күнү жана анын белгилери өчүрүлсүнбү?', 'Удалить день ' + fmtDMY(c.dates[di]) + ' и его отметки?'), L('Өчүрүү', 'Удалить'));
     if (!ok) return;
     c.dates.splice(di, 1);
@@ -1286,7 +1357,8 @@
       const dateInp = el('input', {
         type: 'date',
         value: isIso(c.dates[di]) ? c.dates[di] : '',
-        onChange: (e) => { c.dates[di] = e.target.value; touchSave(true); closeMenu(); renderSection(); },
+        disabled: journalDayLocked(c, di) ? '' : null,
+        onChange: (e) => { if (journalDayLocked(c, di)) { warnLocked(); closeMenu(); return; } c.dates[di] = e.target.value; touchSave(true); closeMenu(); renderSection(); },
       });
       m.append(
         el('div', { className: 'j-pop-head' }, [el('strong', { textContent: (wdName(c.dates[di]) + ' ' + fmtDMY(c.dates[di])).trim() }), el('span', { textContent: L((di + 1) + '-күн', 'День ' + (di + 1)) })]),
@@ -1319,6 +1391,7 @@
     }
   }
   function setMark(c, s, di, val) {
+    if (journalDayLocked(c, di)) { warnLocked(); return; }
     s.marks[di] = val;
     for (const n of document.querySelectorAll('#section-content [data-sid="' + cssId(s.id) + '"] [data-di="' + di + '"]')) paintMark(n, val);
     touchSave();
@@ -1458,13 +1531,17 @@
     table.append(el('thead', {}, [el('tr', {}, [
       el('th', { className: 'j-sticky-col j-col-num', textContent: '№' }),
       el('th', { className: 'j-sticky-name', textContent: L('Угуучунун аты-жөнү', 'Ф.И.О. слушателя') }),
-      ...c.dates.map((d, di) => el('th', { className: 'j-day-th' + (d === today ? ' is-today' : ''), dataset: { dayTh: String(di) } }, [
-        el('button', { type: 'button', className: 'j-day-head', title: L('Күндүн аракеттери', 'Действия дня'), onClick: (e) => openDayMenu(e.currentTarget, c, di) }, [
-          el('span', { className: 'j-day-wd', textContent: wdName(d) || String(di + 1) }),
-          el('span', { className: 'j-day-dm', textContent: fmtDM(d) }),
-          el('span', { className: 'j-day-count', dataset: { colCount: String(di) } }),
-        ]),
-      ])),
+      ...c.dates.map((d, di) => {
+        const locked = journalDayLocked(c, di);
+        return el('th', { className: 'j-day-th' + (d === today ? ' is-today' : '') + (locked ? ' is-locked' : ''), dataset: { dayTh: String(di) } }, [
+          el('button', { type: 'button', className: 'j-day-head', title: locked ? LOCK_TIP() : L('Күндүн аракеттери', 'Действия дня'), onClick: (e) => openDayMenu(e.currentTarget, c, di) }, [
+            el('span', { className: 'j-day-wd', textContent: wdName(d) || String(di + 1) }),
+            el('span', { className: 'j-day-dm', textContent: fmtDM(d) }),
+            locked ? el('span', { className: 'j-day-lock', textContent: '🔒', 'aria-hidden': 'true' }) : null,
+            el('span', { className: 'j-day-count', dataset: { colCount: String(di) } }),
+          ]),
+        ]);
+      }),
       el('th', { className: 'j-add-day-th' }, [el('button', { type: 'button', className: 'j-add-day', title: L('Күн кошуу', 'Добавить день'), 'aria-label': L('Күн кошуу', 'Добавить день'), textContent: '+', onClick: () => addDay(c) })]),
       el('th', { className: 'j-stat-th', textContent: L('Катышуу', 'Посещ.') }),
     ])]));
@@ -1473,12 +1550,15 @@
       el('td', { className: 'j-sticky-name' }, [nameCell(c, s)]),
       ...c.dates.map((d, di) => {
         const v = s.marks[di] || '';
-        return el('td', { className: 'j-att-cell' + (d === today ? ' is-today' : '') }, [el('button', {
+        const locked = journalDayLocked(c, di);
+        return el('td', { className: 'j-att-cell' + (d === today ? ' is-today' : '') + (locked ? ' is-locked' : '') }, [el('button', {
           type: 'button',
-          className: 'j-mark',
+          className: 'j-mark' + (locked ? ' is-locked' : ''),
           tabindex: ri === 0 && di === 0 ? '0' : '-1',
           dataset: { di: String(di), ri: String(ri), mark: markKind(v) },
-          'aria-label': (s.name || '') + ', ' + fmtDM(d),
+          'aria-label': (s.name || '') + ', ' + fmtDM(d) + (locked ? '. ' + LOCK_TIP() : ''),
+          title: locked ? LOCK_TIP() : null,
+          disabled: locked ? '' : null,
           textContent: v || '·',
         })]);
       }),
@@ -1500,10 +1580,11 @@
     const di = pickDay(c);
     const d = c.dates[di];
     const go = (n) => { activeDayIdx = Math.max(0, Math.min(c.dates.length - 1, n)); renderSection(); };
-    const bar = el('div', { className: 'j-daybar' }, [
+    const dayLocked = journalDayLocked(c, di);
+    const bar = el('div', { className: 'j-daybar' + (dayLocked ? ' is-locked' : '') }, [
       el('button', { type: 'button', className: 'j-daybar-nav', 'aria-label': L('Мурунку күн', 'Предыдущий день'), disabled: di === 0 ? '' : null, onClick: () => go(di - 1) }, [svgIcon('i-left')]),
       el('button', { type: 'button', className: 'j-daybar-center', title: L('Күндүн аракеттери', 'Действия дня'), onClick: (e) => openDayMenu(e.currentTarget, c, di) }, [
-        el('strong', { textContent: (wdName(d) ? wdName(d) + ', ' : '') + fmtDMY(d) }),
+        el('strong', { textContent: (dayLocked ? '🔒 ' : '') + (wdName(d) ? wdName(d) + ', ' : '') + fmtDMY(d) }),
         el('span', { textContent: L((di + 1) + '-күн · жалпы ' + c.dates.length, 'День ' + (di + 1) + ' из ' + c.dates.length) + (d === todayIso() ? L(' · бүгүн', ' · сегодня') : '') }),
       ]),
       el('button', { type: 'button', className: 'j-daybar-nav', 'aria-label': L('Кийинки күн', 'Следующий день'), disabled: di >= c.dates.length - 1 ? '' : null, onClick: () => go(di + 1) }, [svgIcon('i-right')]),
@@ -1514,9 +1595,12 @@
       role: 'tab',
       'aria-selected': String(i === di),
       dataset: { dp: String(i), state: dayState(c, i) },
+      title: journalDayLocked(c, i) ? LOCK_TIP() : null,
       onClick: () => go(i),
-    }, [el('span', { className: 'j-daypill-wd', textContent: wdName(dd) }), el('span', { textContent: fmtDM(dd) })])));
-    const actions = el('div', { className: 'j-day-actions' }, [
+    }, [el('span', { className: 'j-daypill-wd', textContent: wdName(dd) }), el('span', { textContent: (journalDayLocked(c, i) ? '🔒 ' : '') + fmtDM(dd) })])));
+    const actions = el('div', { className: 'j-day-actions' }, dayLocked
+      ? [el('p', { className: 'j-lock-note', textContent: '🔒 ' + LOCK_TIP() })]
+      : [
       btn(L('Баары катышты', 'Все присутствуют'), { kind: 'primary', icon: 'i-check', onClick: () => setDayAll(c, di, '+') }),
       btn(L('Калгандарына +', 'Остальным +'), { onClick: () => setDayAll(c, di, '+', true) }),
       btn(L('Тазалоо', 'Очистить'), { onClick: () => setDayAll(c, di, '') }),
@@ -1530,6 +1614,8 @@
           className: 'j-opt',
           dataset: { v: m, kind: MARK_META[m].kind },
           'aria-pressed': String(v === m),
+          disabled: dayLocked ? '' : null,
+          title: dayLocked ? LOCK_TIP() : null,
           onClick: () => setMark(c, s, di, (s.marks[di] || '') === m ? '' : m),
         }, [el('b', { textContent: m === '+' ? '✓' : m }), el('span', { textContent: markTitle(m) })]))),
       ]);
@@ -1662,7 +1748,9 @@
     const add = () => {
       const t = title.value.trim();
       if (!t) { title.focus(); toast(L('Теманы жазыңыз', 'Введите тему'), 'warn'); return; }
-      addTopic(c, { date: date.value || nextTopicDate(c), topic: t, lecHours: qa.lec, prHours: qa.pr, teacher: teacher.value.trim() || defaultTeacher(c) });
+      const topicDate = date.value || nextTopicDate(c);
+      if (journalDateLocked(c, topicDate)) { warnLocked(); return; }
+      addTopic(c, { date: topicDate, topic: t, lecHours: qa.lec, prHours: qa.pr, teacher: teacher.value.trim() || defaultTeacher(c) });
       qa.date = nextCourseDayAfter(c, date.value || nextTopicDate(c));
       touchSave(true);
       renderSection();
@@ -1686,34 +1774,39 @@
     const H = { date: L('Күнү', 'Дата'), topic: L('Тема', 'Тема'), lec: L('Лек', 'Лек'), pr: L('Пр.', 'Пр.'), teacher: L('Окутуучу', 'Преподаватель'), sign: L('Колу', 'Подпись') };
     const filled = c.disciplines.filter((d) => !isEmptyTopic(d));
     const rows = filled.map((r, i) => {
+      const rowLocked = journalDateLocked(c, r.date);
       const sign = el('button', {
         type: 'button', className: 'j-sign', 'aria-pressed': String(Boolean(r.signed)), title: r.signed || '',
         textContent: r.signed ? '✓ ' + L('Кол коюлду', 'Подписано') : L('Кол коюу', 'Подписать'),
+        disabled: rowLocked ? '' : null,
         onClick: () => {
+          if (rowLocked) { warnLocked(); return; }
           r.signed = r.signed ? '' : (r.teacher || c.curator || u?.fullName || '') + ' ✓';
           sign.setAttribute('aria-pressed', String(Boolean(r.signed)));
           sign.textContent = r.signed ? '✓ ' + L('Кол коюлду', 'Подписано') : L('Кол коюу', 'Подписать');
           touchSave(true);
         },
       });
-      const ta = el('textarea', { rows: '1', className: 'j-cell-input j-topic', placeholder: L('Теманын аталышы', 'Название темы'), onInput: (e) => { r.topic = e.target.value; touchSave(); } });
+      const ta = el('textarea', { rows: '1', className: 'j-cell-input j-topic', placeholder: L('Теманын аталышы', 'Название темы'), readOnly: rowLocked ? '' : null, onInput: (e) => { if (rowLocked) return; r.topic = e.target.value; touchSave(); } });
       ta.value = r.topic || '';
       return el('tr', {}, [
         el('td', { className: 'j-rnum', textContent: String(i + 1) }),
-        el('td', { dataset: { label: H.date } }, [el('input', { type: 'date', className: 'j-cell-input', value: isIso(r.date) ? r.date : '', onChange: (e) => { r.date = e.target.value; touchSave(true); } })]),
+        el('td', { dataset: { label: H.date } }, [el('input', { type: 'date', className: 'j-cell-input', value: isIso(r.date) ? r.date : '', disabled: rowLocked ? '' : null, title: rowLocked ? LOCK_TIP() : null, onChange: (e) => { if (rowLocked || journalDateLocked(c, e.target.value)) { warnLocked(); renderSection(); return; } r.date = e.target.value; touchSave(true); } }), rowLocked ? el('span', { className: 'j-day-lock', title: LOCK_TIP(), textContent: ' 🔒' }) : null]),
         el('td', { className: 'is-wide', dataset: { label: H.topic } }, [ta]),
-        el('td', { dataset: { label: H.lec } }, [numIn(r, 'lecHours', { aria: H.lec })]),
-        el('td', { dataset: { label: H.pr } }, [numIn(r, 'prHours', { aria: H.pr })]),
-        el('td', { className: 'is-wide-m', dataset: { label: H.teacher } }, [el('input', { className: 'j-cell-input', list: 'j-teachers', value: r.teacher || '', onInput: (e) => { r.teacher = e.target.value; touchSave(); } })]),
+        el('td', { dataset: { label: H.lec } }, [lockGradeInput(numIn(r, 'lecHours', { aria: H.lec }), rowLocked)]),
+        el('td', { dataset: { label: H.pr } }, [lockGradeInput(numIn(r, 'prHours', { aria: H.pr }), rowLocked)]),
+        el('td', { className: 'is-wide-m', dataset: { label: H.teacher } }, [el('input', { className: 'j-cell-input', list: 'j-teachers', value: r.teacher || '', readOnly: rowLocked ? '' : null, onInput: (e) => { if (rowLocked) return; r.teacher = e.target.value; touchSave(); } })]),
         el('td', { dataset: { label: H.sign } }, [sign]),
         el('td', { className: 'j-row-actions' }, [
           iconBtn('i-copy', L('Көчүрүү', 'Дублировать'), () => {
+            if (rowLocked) { warnLocked(); return; }
             const at = c.disciplines.indexOf(r);
             const copy = { ...r, id: 'disc_' + Date.now(), date: nextCourseDayAfter(c, isIso(r.date) ? r.date : nextTopicDate(c)), signed: '' };
             c.disciplines.splice(at + 1, 0, copy);
             touchSave(true); renderSection(); toast(L('Тема көчүрүлдү ✓', 'Тема продублирована ✓'));
           }),
           iconBtn('i-trash', L('Өчүрүү', 'Удалить'), async () => {
+            if (rowLocked) { warnLocked(); return; }
             if (!(await confirmDialog(L('«' + (r.topic || '—') + '» темасы өчүрүлсүнбү?', 'Удалить тему «' + (r.topic || '—') + '»?'), L('Өчүрүү', 'Удалить')))) return;
             c.disciplines.splice(c.disciplines.indexOf(r), 1);
             touchSave(true); renderSection();
@@ -1732,7 +1825,7 @@
         icon: 'i-cal',
         onClick: () => {
           let k = 0;
-          c.disciplines.filter((d) => !isEmptyTopic(d)).forEach((r, i) => { if (!isIso(r.date) && isIso(c.dates[i])) { r.date = c.dates[i]; k += 1; } });
+          c.disciplines.filter((d) => !isEmptyTopic(d)).forEach((r, i) => { if (!isIso(r.date) && isIso(c.dates[i]) && !journalDateLocked(c, c.dates[i])) { r.date = c.dates[i]; k += 1; } });
           touchSave(true); renderSection();
           toast(k ? L(k + ' дата толтурулду ✓', 'Заполнено дат: ' + k + ' ✓') : L('Бош дата жок', 'Пустых дат нет'), k ? 'ok' : 'warn');
         },
@@ -1741,9 +1834,18 @@
     return panel(L('Сабактардын темалары жана сааттары', 'Темы занятий и часы'), actions, [dl, quick, totals, list, el('p', { className: 'j-note', textContent: L('Сааттар «Жүктөм» жана «Отчёт» бөлүмдөрүнө автоматтык түрдө түшөт. Темалар бекитилген жумушчу программа менен дал келиши керек.', 'Часы автоматически попадают в «Нагрузку» и «Отчёт». Темы должны соответствовать утверждённой рабочей программе.') })]);
   }
 
+  function lockGradeInput(node, locked) {
+    if (locked && node) {
+      node.disabled = true;
+      node.title = L('Баалар жабык. Ачуу үчүн администрацияга кайрылыңыз', 'Оценки закрыты. Чтобы открыть их, обратитесь к администрации.');
+    }
+    return node;
+  }
+
   // --- Section: final attestation (Жыйынтыктоочу баракча) ---
   function renderExam(c) {
     const done = c.status === 'completed';
+    const gradesLocked = journalGradesLocked(c);
     const sum = courseSummary(c);
     const actions = [btn(done ? jt('reopenCourseBtn') : jt('finishCourseBtn'), { kind: done ? 'secondary' : 'primary', icon: 'i-award', onClick: () => { c.status = done ? 'active' : 'completed'; touchSave(true); renderWorkspace(); } })];
     const title = L('Жыйынтыктоочу баракча', 'Итоговая ведомость');
@@ -1754,9 +1856,9 @@
       el('tbody', {}, c.listeners.map((s, i) => el('tr', { dataset: { sid: s.id }, hidden: matchesFilter(c, s, sum.rows[i]) ? null : '' }, [
         el('td', { className: 'j-rnum', textContent: String(i + 1) }),
         el('td', { className: 'is-wide j-rname' }, [nameCell(c, s)]),
-        el('td', { dataset: { label: H.test } }, [numIn(s, 'testScore', { max: '100', step: '1', placeholder: '0–100', aria: H.test })]),
-        el('td', { dataset: { label: H.lesson } }, [numIn(s, 'lessonScore', { max: '100', step: '1', placeholder: '0–100', aria: H.lesson })]),
-        el('td', { dataset: { label: H.total } }, [numIn(s, 'totalScore', { max: '100', step: '0.5', placeholder: L('авто', 'авто'), aria: H.total, dataset: { totalFor: s.id } })]),
+        el('td', { dataset: { label: H.test } }, [lockGradeInput(numIn(s, 'testScore', { max: '100', step: '1', placeholder: '0–100', aria: H.test }), gradesLocked)]),
+        el('td', { dataset: { label: H.lesson } }, [lockGradeInput(numIn(s, 'lessonScore', { max: '100', step: '1', placeholder: '0–100', aria: H.lesson }), gradesLocked)]),
+        el('td', { dataset: { label: H.total } }, [lockGradeInput(numIn(s, 'totalScore', { max: '100', step: '0.5', placeholder: L('авто', 'авто'), aria: H.total, dataset: { totalFor: s.id } }), gradesLocked)]),
         el('td', { dataset: { label: H.level } }, [gradePill(s.id)]),
         el('td', { dataset: { label: H.att } }, [statPill(s.id)]),
         el('td', { dataset: { label: H.cert } }, [certBadge(s.id)]),
@@ -1769,7 +1871,8 @@
       el('span', { className: 'j-grade-pill', dataset: { level: 'poor' }, textContent: '0–49 · ' + L('начар', 'неуд.') }),
       el('span', { className: 'j-legend-hint', textContent: L('Жалпы балл бош болсо, тест жана конспекттин орточосу автоматтык эсептелет.', 'Если итоговый балл пуст, он считается автоматически как среднее теста и конспекта.') }),
     ]);
-    return panel(title, actions, [el('div', { className: 'j-toolbar' }, [searchBox(), filterChips(sum)]), scale, el('div', { className: 'j-table-wrap is-plain-m' }, [table]), noResults()]);
+    const lockNote = gradesLocked ? el('p', { className: 'j-lock-note', textContent: '🔒 ' + L('Баалар жабык. Ачуу үчүн администрацияга кайрылыңыз', 'Оценки закрыты. Чтобы открыть их, обратитесь к администрации.') }) : null;
+    return panel(title, actions, [lockNote, el('div', { className: 'j-toolbar' }, [searchBox(), filterChips(sum)]), scale, el('div', { className: 'j-table-wrap is-plain-m' }, [table]), noResults()]);
   }
 
   // --- Section: workload (Окуу жүктөмү + Сааттардын сеткасы) ---

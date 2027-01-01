@@ -665,3 +665,10 @@
   .j-print-note { font-size: 8.5pt; }
   .j-signoff-box { display: flex; justify-content: space-between; gap: 20pt; margin-top: 18pt; font-weight: 700; }
 }
+
+/* Locked journal days */
+.j-day-th.is-locked .j-day-head, .j-att-cell.is-locked { background: #f3f1f8; }
+.j-mark.is-locked { cursor: not-allowed; opacity: .72; }
+.j-day-lock { display: block; font-size: .72rem; line-height: 1; }
+.j-lock-note { margin: 0; padding: 8px 10px; border-radius: 10px; background: #f4f1fb; color: #3b2888; font-weight: 700; }
+.j-daybar.is-locked .j-daybar-center { color: #5c5478; }

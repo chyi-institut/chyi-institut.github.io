@@ -1298,6 +1298,107 @@ var JOURNAL_SUBJECTS = {
   other: 'Санариптештирүү / Башка', all: 'Баары (Админ)'
 };
 
+
+var JOURNAL_SETTINGS_SHEET = 'Журнал жөндөө';
+
+function journalIsoDate_(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) return Utilities.formatDate(v, 'Asia/Bishkek', 'yyyy-MM-dd');
+  var t = String(v || '').trim();
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  if (m) return m[1] + '-' + m[2] + '-' + m[3];
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(t);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+function journalToday_() { return Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd'); }
+function journalUntilActive_(until) {
+  if (until === undefined || until === null || String(until).trim() === '') return true;
+  var t = new Date(until).getTime();
+  if (isNaN(t)) return true;
+  return t > Date.now();
+}
+function readJournalLockPolicy_(ss) {
+  var sh = ss.getSheetByName(JOURNAL_SETTINGS_SHEET);
+  if (!sh || sh.getLastRow() < 1) return { autoLockPast: true };
+  var vals = sh.getRange(1, 1, sh.getLastRow(), Math.max(2, sh.getLastColumn())).getValues();
+  var auto = true;
+  vals.forEach(function (row) {
+    if (String(row[0] || '').trim() === 'autoLockPast') {
+      var v = String(row[1] || '').trim().toLowerCase();
+      auto = !(v === 'false' || v === '0' || v === 'off' || v === 'жок');
+    }
+  });
+  return { autoLockPast: auto };
+}
+function writeJournalLockPolicy_(ss, autoLockPast) {
+  var sh = ss.getSheetByName(JOURNAL_SETTINGS_SHEET);
+  if (!sh) sh = ss.insertSheet(JOURNAL_SETTINGS_SHEET);
+  var last = sh.getLastRow();
+  if (last >= 1) {
+    var vals = sh.getRange(1, 1, last, 1).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      if (String(vals[i][0] || '').trim() === 'autoLockPast') {
+        sh.getRange(i + 1, 2).setValue(autoLockPast ? 'true' : 'false');
+        return;
+      }
+    }
+  }
+  sh.appendRow(['autoLockPast', autoLockPast ? 'true' : 'false']);
+}
+function journalOpenEntry_(course, date) {
+  var list = Array.isArray(course && course.openDates) ? course.openDates : [];
+  for (var i = 0; i < list.length; i++) {
+    var item = list[i];
+    if (typeof item === 'string' || typeof item === 'number') {
+      if (journalIsoDate_(item) === date) return { until: '' };
+    } else if (item && journalIsoDate_(item.date) === date) return { until: item.until || '' };
+  }
+  return null;
+}
+function journalDateLocked_(course, date, policy, today) {
+  var d = journalIsoDate_(date);
+  if (!d || !course) return false;
+  var closed = (Array.isArray(course.closedDates) ? course.closedDates : []).map(journalIsoDate_);
+  if (closed.indexOf(d) >= 0) return true;
+  var op = journalOpenEntry_(course, d);
+  if (op && journalUntilActive_(op.until)) return false;
+  if ((course.allPastOpen === true || course.allPastOpen === 'true') && journalUntilActive_(course.allPastOpenUntil) && d < today) return false;
+  if (!policy || policy.autoLockPast !== false) return d < today;
+  return false;
+}
+function journalLastDate_(course) {
+  var end = journalIsoDate_(course && course.endDate);
+  if (end) return end;
+  var ds = ((course && course.dates) || []).map(journalIsoDate_).filter(Boolean).sort();
+  return ds.length ? ds[ds.length - 1] : '';
+}
+function journalGradesLocked_(course, policy, today) {
+  if (!course) return false;
+  if (course.gradesClosed === true || course.gradesClosed === 'true') return true;
+  if ((course.gradesOpen === true || course.gradesOpen === 'true') && journalUntilActive_(course.gradesOpenUntil)) return false;
+  if (policy && policy.autoLockPast === false) return false;
+  var last = journalLastDate_(course);
+  return !!last && last < today;
+}
+function journalRemoveOpenDate_(course, date) {
+  course.openDates = (Array.isArray(course.openDates) ? course.openDates : []).filter(function (item) {
+    var d = (typeof item === 'string' || typeof item === 'number') ? journalIsoDate_(item) : journalIsoDate_(item && item.date);
+    return d !== date;
+  });
+}
+function journalRemoveClosedDate_(course, date) {
+  course.closedDates = (Array.isArray(course.closedDates) ? course.closedDates : []).map(journalIsoDate_).filter(function (d) { return d && d !== date; });
+}
+function journalNormUntil_(v) {
+  var t = String(v || '').trim();
+  if (!t) return '';
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t)) return t + ':00+06:00';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t + 'T23:59:59+06:00';
+  var d = new Date(t);
+  if (isNaN(d.getTime())) throw new Error('Мөөнөт туура эмес');
+  return d.toISOString();
+}
+
 function journalHeaderMap_(sh) {
   var lastCol = Math.max(sh.getLastColumn(), 1);
   var hdr = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
@@ -1468,6 +1569,13 @@ function journalData_() {
         status: c.status === 'completed' ? 'completed' : 'active',
         dates: dates,
         updatedAt: String(c.updatedAt || u.updatedAt || ''),
+        openDates: Array.isArray(c.openDates) ? c.openDates : [],
+        closedDates: Array.isArray(c.closedDates) ? c.closedDates : [],
+        allPastOpen: c.allPastOpen === true || c.allPastOpen === 'true',
+        allPastOpenUntil: String(c.allPastOpenUntil || ''),
+        gradesOpen: c.gradesOpen === true || c.gradesOpen === 'true',
+        gradesOpenUntil: String(c.gradesOpenUntil || ''),
+        gradesClosed: c.gradesClosed === true || c.gradesClosed === 'true',
         listeners: listeners
       });
     });
@@ -1479,7 +1587,9 @@ function journalData_() {
     accounts: accounts,
     groups: groups,
     districts: JOURNAL_DISTRICTS,
-    subjects: JOURNAL_SUBJECTS
+    subjects: JOURNAL_SUBJECTS,
+    lockPolicy: readJournalLockPolicy_(ss),
+    today: journalToday_()
   };
 }
 
@@ -1575,6 +1685,14 @@ function journalUpdate_(body, actor) {
     var ss = SpreadsheetApp.openById(JOURNAL_SHEET_ID);
     var read = journalReadUsers_(ss);
     if (op === 'create_account') return journalCreateAccount_(ss, read, body, actor);
+    if (op === 'setLockPolicy') {
+      var on = !(body.autoLockPast === false || body.autoLockPast === 'false' || body.autoLockPast === 0 || body.autoLockPast === '0');
+      writeJournalLockPolicy_(ss, on);
+      journalLog_(ss, 'Өткөн күндөрдү автоматтык жабуу', 'Админ панель (' + (actor || 'admin') + ')', '—', on ? 'Күйгүзүлдү' : 'Өчүрүлдү');
+      var pol = journalData_();
+      pol.changed = { op: op, autoLockPast: on };
+      return pol;
+    }
     var uname = String(body.username || '').trim().toLowerCase();
     var entry = null;
     read.users.forEach(function (e) { if (e.username === uname || String(e.data.username || '').toLowerCase() === uname) entry = e; });
@@ -1586,6 +1704,73 @@ function journalUpdate_(body, actor) {
     var detail = '';
     var actionName = '';
 
+
+    if (op === 'setDateLock' || op === 'openPast' || op === 'closeAll' || op === 'setGradesLock') {
+      var courseL = null;
+      (u.courses || []).forEach(function (c) { if (c && String(c.id || '') === String(body.courseId || '')) courseL = c; });
+      if (!courseL) return { ok: false, error: 'Курс табылган жок' };
+      var until = '';
+      try { until = journalNormUntil_(body.until); } catch (err) { return { ok: false, error: String(err.message || err) }; }
+      label = (courseL.tabName || 'Курс') + (courseL.courseTitle ? ' — ' + courseL.courseTitle : '');
+      var todayL = journalToday_();
+      if (op === 'setDateLock') {
+        var dateL = journalIsoDate_(body.date);
+        if (!dateL) return { ok: false, error: 'Күн табылган жок' };
+        var wantLocked = body.locked === true || body.locked === 'true';
+        journalRemoveOpenDate_(courseL, dateL);
+        journalRemoveClosedDate_(courseL, dateL);
+        if (wantLocked) {
+          courseL.closedDates = Array.isArray(courseL.closedDates) ? courseL.closedDates : [];
+          courseL.closedDates.push(dateL);
+          actionName = 'Күн жабылды';
+        } else {
+          courseL.openDates = Array.isArray(courseL.openDates) ? courseL.openDates : [];
+          courseL.openDates.push(until ? { date: dateL, until: until } : { date: dateL });
+          actionName = 'Күн ачылды';
+        }
+        detail = dateL + (until && !wantLocked ? ' · чейин: ' + until : '');
+      } else if (op === 'openPast') {
+        courseL.allPastOpen = true;
+        courseL.allPastOpenUntil = until;
+        var pastClosed = (Array.isArray(courseL.closedDates) ? courseL.closedDates : []).map(journalIsoDate_);
+        courseL.closedDates = pastClosed.filter(function (d) { return d && d >= todayL; });
+        actionName = 'Бардык өткөн күндөр ачылды';
+        detail = until ? 'чейин: ' + until : 'мөөнөтсүз';
+      } else if (op === 'closeAll') {
+        courseL.allPastOpen = false;
+        courseL.allPastOpenUntil = '';
+        courseL.openDates = [];
+        courseL.gradesOpen = false;
+        courseL.gradesOpenUntil = '';
+        courseL.gradesClosed = true;
+        var all = [];
+        (courseL.dates || []).forEach(function (d) { var iso = journalIsoDate_(d); if (iso && all.indexOf(iso) < 0) all.push(iso); });
+        courseL.closedDates = all;
+        actionName = 'Бардык күндөр жабылды';
+        detail = 'Күндөр: ' + all.length;
+      } else {
+        var gLocked = body.locked === true || body.locked === 'true';
+        if (gLocked) {
+          courseL.gradesClosed = true;
+          courseL.gradesOpen = false;
+          courseL.gradesOpenUntil = '';
+          actionName = 'Баалар жабылды';
+        } else {
+          courseL.gradesClosed = false;
+          courseL.gradesOpen = true;
+          courseL.gradesOpenUntil = until;
+          actionName = 'Баалар ачылды';
+        }
+        detail = until && !gLocked ? 'чейин: ' + until : '';
+      }
+      courseL.updatedAt = nowIso;
+      u.updatedAt = nowIso;
+      journalWriteUser_(read.sheet, entry);
+      journalLog_(ss, actionName, who, label, detail);
+      var freshL = journalData_();
+      freshL.changed = { op: op, username: uname, courseId: String(body.courseId || '') };
+      return freshL;
+    }
     if (op === 'block' || op === 'unblock' || op === 'approve' || op === 'reject' || op === 'resetPassword') {
       if (op === 'block') { u.blocked = true; actionName = 'Аккаунт бөгөттөлдү'; }
       if (op === 'unblock') { u.blocked = false; actionName = 'Аккаунт бөгөттөн чыгарылды'; }
