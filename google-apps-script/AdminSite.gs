@@ -146,6 +146,12 @@ function doPost(e) {
     } else if (action === 'admin_reports') {
       requireSession_(body.token);
       result = adminReports_(body);
+    } else if (action === 'admin_journal_data') {
+      requireSession_(body.token);
+      result = journalData_();
+    } else if (action === 'admin_journal_update') {
+      var jsess = requireSession_(body.token);
+      result = journalUpdate_(body, jsess.login);
     } else if (action === 'admin_change_password') {
       var s = requireSession_(body.token);
       result = adminChangePassword_(s.login, body.currentPassword, body.newPassword);
@@ -1263,4 +1269,336 @@ function adminReports_(body) {
       ru: 'Получили сертификат — завершили все 6 модулей или имеют отметку сертификата на листе «Прогресс». Обучаются — допущены и проходят курс в течение последних 30 дней. Не получили сертификат — статус «Өчүрүлгөн» или прошло более 30 дней с регистрации без завершения курса. Ожидают — ждут допуска администрации.'
     }
   };
+}
+
+// ======================================================================
+// «Электрондук журнал» — журналдын базасын («Электрондук журнал — База») түз окуйт/жазат.
+// Булак: «Синхрондоо (тех.)» барагы, ар бир мугалим — бир JSON (json … json_8 тилкелери).
+// «Угуучулар», «Катышуу» ж.б. барактар — журнал сервери ушул JSON'дон кайра түзгөн көрүнүштөр,
+// ошондуктан аларга жазбайбыз: кийинки сактоодо кайра жазылмак. Өзгөртүүлөр JSON'го жазылат,
+// журнал сервери кийинки сактоодо/каттоодо көрүнүш барактарын жаңыртат.
+// ======================================================================
+var JOURNAL_SHEET_ID = '1fdM1bW8iePDcCww3SDG1DEtqEt1vPCDbVZb4R9qGb7s';
+var JOURNAL_SYNC_SHEET = 'Синхрондоо (тех.)';
+var JOURNAL_ACTIVITY_SHEET = 'Аракеттер';
+var JOURNAL_CHUNKS = 8;
+var JOURNAL_CHUNK_SIZE = 45000;
+
+var JOURNAL_DISTRICTS = {
+  oktyabr: 'Октябрь (Бишкек)', birinchi_may: 'Биринчи май (Бишкек)', sverdlov: 'Свердлов (Бишкек)', lenin: 'Ленин (Бишкек)',
+  alamudun: 'Аламедин', jaiyl: 'Жайыл', kemin: 'Кемин', moscow: 'Москва', sokuluk: 'Сокулук', chui_tokmok: 'Чүй-Токмок',
+  ysyk_ata: 'Ысык-Ата', panfilov: 'Панфилов'
+};
+var JOURNAL_SUBJECTS = {
+  history: 'Тарых', kyrgyz: 'Кыргыз тили жана адабияты', russian: 'Орус тили жана адабияты', foreign: 'Чет тили',
+  math: 'Математика', informatics: 'Информатика', physics: 'Физика', chemistry: 'Химия', biology: 'Биология',
+  geography: 'География', primary: 'Башталгыч класстар', preschool: 'Бала бакча тарбиячылары', pe: 'Дене тарбия',
+  art: 'Сүрөт искусство жана технология', music: 'Музыка', military: 'Аскерге чейинки даярдык',
+  inclusive: 'Инклюзивдик билим берүү', library: 'Китепкана башчылары', admin: 'Мектеп жетекчилери / Администрация',
+  other: 'Санариптештирүү / Башка', all: 'Баары (Админ)'
+};
+
+function journalHeaderMap_(sh) {
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  var hdr = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+  var map = {};
+  hdr.forEach(function (h, i) { if (h && map[h] === undefined) map[h] = i; });
+  return { map: map, lastCol: lastCol, hdr: hdr };
+}
+
+function journalReadUsers_(ss) {
+  var sh = ss.getSheetByName(JOURNAL_SYNC_SHEET);
+  var users = [];
+  if (!sh || sh.getLastRow() < 2) return { users: users, sheet: sh };
+  var hm = journalHeaderMap_(sh);
+  var userCol = hm.map['username'] !== undefined ? hm.map['username'] : 0;
+  var jsonCols = [];
+  for (var c = 0; c < hm.hdr.length; c++) if (/^json(_\d+)?$/.test(hm.hdr[c])) jsonCols.push(c);
+  if (!jsonCols.length) for (var k = 5; k < Math.min(hm.lastCol, 5 + JOURNAL_CHUNKS); k++) jsonCols.push(k);
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, hm.lastCol).getValues();
+  vals.forEach(function (row, i) {
+    var uname = String(row[userCol] || '').trim().toLowerCase();
+    var raw = jsonCols.map(function (c) { return String(row[c] || ''); }).join('');
+    if (!uname || !raw) return;
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') users.push({ username: uname, row: i + 2, data: obj, jsonCols: jsonCols, userCol: userCol });
+    } catch (err) {}
+  });
+  return { users: users, sheet: sh };
+}
+
+function journalWriteUser_(sh, entry) {
+  var t = entry.data;
+  var hm = journalHeaderMap_(sh);
+  var width = sh.getLastColumn();
+  var row = sh.getRange(entry.row, 1, 1, width).getValues()[0];
+  var set = function (name, value) { if (hm.map[name] !== undefined) row[hm.map[name]] = value; };
+  set('fullname', t.fullName || '');
+  set('role', t.role || 'teacher');
+  set('subjectid', t.subjectId || (t.role === 'admin' ? 'all' : 'other'));
+  set('updatedat', t.updatedAt || new Date().toISOString());
+  var json = JSON.stringify(t);
+  if (json.length > JOURNAL_CHUNK_SIZE * entry.jsonCols.length) throw new Error('Журналдын көлөмү өтө чоң');
+  entry.jsonCols.forEach(function (c, i) { row[c] = json.slice(i * JOURNAL_CHUNK_SIZE, (i + 1) * JOURNAL_CHUNK_SIZE); });
+  sh.getRange(entry.row, 1, 1, width).setValues([row]);
+}
+
+function journalLog_(ss, actionName, actor, courseLabel, details) {
+  try {
+    var sh = ss.getSheetByName(JOURNAL_ACTIVITY_SHEET);
+    if (!sh) return;
+    var hm = journalHeaderMap_(sh);
+    var row = new Array(Math.max(sh.getLastColumn(), 5)).fill('');
+    var vals = [Utilities.formatDate(new Date(), 'Asia/Bishkek', 'yyyy-MM-dd HH:mm:ss'), actionName, actor, courseLabel, details];
+    var names = ['убактысы (бишкек)', 'аракет', 'колдонуучу / мугалим', 'курс', 'толук маалымат'];
+    var any = false;
+    names.forEach(function (n, i) { if (hm.map[n] !== undefined) { row[hm.map[n]] = vals[i]; any = true; } });
+    if (!any) for (var i = 0; i < 5; i++) row[i] = vals[i];
+    sh.appendRow(row);
+  } catch (err) {}
+}
+
+function journalGender_(v) {
+  var s = String(v || '').trim().toLowerCase();
+  if (/^(f|female|аял|жен)/.test(s)) return 'Аял';
+  if (/^(m|male|эркек|муж)/.test(s)) return 'Эркек';
+  return '';
+}
+
+function journalNum_(v) {
+  if (v === null || v === undefined || String(v).trim() === '') return '';
+  var n = Number(String(v).replace(',', '.'));
+  return isNaN(n) ? '' : n;
+}
+
+function journalGrade_(s) {
+  var ts = journalNum_(s.testScore), ls = journalNum_(s.lessonScore), score = journalNum_(s.totalScore);
+  if (score === '') {
+    if (ts !== '' && ls !== '') score = Math.round(((ts + ls) / 2) * 10) / 10;
+    else if (ts !== '') score = ts;
+    else if (ls !== '') score = ls;
+  }
+  if (score === '') return { score: '', level: '' };
+  if (score >= 85) return { score: score, level: 'эң жакшы' };
+  if (score >= 70) return { score: score, level: 'жакшы' };
+  if (score >= 50) return { score: score, level: 'канаат.' };
+  return { score: score, level: 'начар' };
+}
+
+function journalAccountStatus_(u) {
+  if (u.blocked === true || u.blocked === 'true') return 'blocked';
+  if (u.role === 'admin' && (u.adminApproval === 'pending' || u.adminApproval === 'rejected')) return u.adminApproval;
+  return 'active';
+}
+
+function journalData_() {
+  var ss;
+  try { ss = SpreadsheetApp.openById(JOURNAL_SHEET_ID); } catch (err) {
+    return { ok: false, error: 'Журналдын базасы ачылган жок: ' + String(err && err.message || err) };
+  }
+  var read = journalReadUsers_(ss);
+  var accounts = [];
+  var groups = [];
+  read.users.forEach(function (entry) {
+    var u = entry.data;
+    var uname = String(u.username || entry.username).trim().toLowerCase();
+    var courses = Array.isArray(u.courses) ? u.courses : [];
+    accounts.push({
+      username: uname,
+      fullName: String(u.fullName || ''),
+      position: String(u.position || ''),
+      role: u.role === 'admin' ? 'admin' : 'teacher',
+      subjectId: String(u.subjectId || ''),
+      subject: JOURNAL_SUBJECTS[u.subjectId] || String(u.subjectId || ''),
+      status: journalAccountStatus_(u),
+      courses: courses.length,
+      listeners: courses.reduce(function (n, c) { return n + ((c && c.listeners) || []).length; }, 0),
+      updatedAt: String(u.updatedAt || ''),
+      createdAt: String(u.createdAt || '')
+    });
+    courses.forEach(function (c) {
+      if (!c) return;
+      var dates = Array.isArray(c.dates) ? c.dates.map(function (d) { return d instanceof Date ? Utilities.formatDate(d, 'Asia/Bishkek', 'yyyy-MM-dd') : String(d || ''); }) : [];
+      var subjId = c.subjectId || c.subject || (u.subjectId && u.subjectId !== 'all' ? u.subjectId : 'other');
+      var listeners = (Array.isArray(c.listeners) ? c.listeners : []).map(function (s, i) {
+        s = s || {};
+        var marks = Array.isArray(s.marks) ? s.marks : [];
+        var plus = 0, absent = 0, excused = 0;
+        dates.forEach(function (_d, di) {
+          var m = String(marks[di] || '').trim();
+          if (m === '+' || m === '1' || m === '✓') plus++;
+          else if (m === 'ж' || m === 'н') absent++;
+          else if (m === 'с') excused++;
+        });
+        var marked = plus + absent + excused;
+        var g = journalGrade_(s);
+        var dk = String(s.district || '');
+        return {
+          id: String(s.id || ('idx_' + i)),
+          name: String(s.name || ''),
+          phone: String(s.phone || ''),
+          districtKey: dk,
+          district: JOURNAL_DISTRICTS[dk] || dk,
+          school: String(s.school || ''),
+          gender: journalGender_(s.gender),
+          status: s.adminStatus === 'removed' ? 'removed' : 'active',
+          registeredAt: String(s.registeredAt || ''),
+          marks: dates.map(function (_d, di) { return String(marks[di] || ''); }),
+          present: plus, absent: absent, excused: excused,
+          attendancePct: marked ? Math.round(plus / marked * 100) : '',
+          testScore: journalNum_(s.testScore),
+          lessonScore: journalNum_(s.lessonScore),
+          totalScore: g.score,
+          level: g.level
+        };
+      });
+      groups.push({
+        key: uname + '::' + String(c.id || ''),
+        teacherUsername: uname,
+        teacherName: String(c.curator || u.fullName || uname),
+        accountName: String(u.fullName || uname),
+        courseId: String(c.id || ''),
+        tabName: String(c.tabName || '1 курс'),
+        courseTitle: String(c.courseTitle || ''),
+        subjectId: String(subjId || ''),
+        subject: JOURNAL_SUBJECTS[subjId] || String(subjId || ''),
+        startDate: String(c.startDate || ''),
+        endDate: String(c.endDate || ''),
+        status: c.status === 'completed' ? 'completed' : 'active',
+        dates: dates,
+        updatedAt: String(c.updatedAt || u.updatedAt || ''),
+        listeners: listeners
+      });
+    });
+  });
+  return {
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    syncSheetFound: !!read.sheet,
+    accounts: accounts,
+    groups: groups,
+    districts: JOURNAL_DISTRICTS
+  };
+}
+
+function journalFindListener_(course, id) {
+  var list = course.listeners || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] && String(list[i].id || ('idx_' + i)) === String(id)) return list[i];
+  }
+  return null;
+}
+
+function journalUpdate_(body, actor) {
+  var op = String(body.op || '');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.openById(JOURNAL_SHEET_ID);
+    var read = journalReadUsers_(ss);
+    var uname = String(body.username || '').trim().toLowerCase();
+    var entry = null;
+    read.users.forEach(function (e) { if (e.username === uname || String(e.data.username || '').toLowerCase() === uname) entry = e; });
+    if (!entry) return { ok: false, error: 'Журнал аккаунту табылган жок' };
+    var u = entry.data;
+    var nowIso = new Date().toISOString();
+    var who = 'Админ панель (' + (actor || 'admin') + ')';
+    var label = '—';
+    var detail = '';
+    var actionName = '';
+
+    if (op === 'block' || op === 'unblock' || op === 'approve' || op === 'reject' || op === 'resetPassword') {
+      if (op === 'block') { u.blocked = true; actionName = 'Аккаунт бөгөттөлдү'; }
+      if (op === 'unblock') { u.blocked = false; actionName = 'Аккаунт бөгөттөн чыгарылды'; }
+      if (op === 'approve') { u.adminApproval = 'approved'; actionName = 'Администратор аккаунту бекитилди'; }
+      if (op === 'reject') { u.adminApproval = 'rejected'; actionName = 'Администратор аккаунту четке кагылды'; }
+      if (op === 'resetPassword') {
+        var pw = String(body.password || '');
+        if (pw.length < 4) return { ok: false, error: 'Сыр сөз кеминде 4 белгиден турушу керек' };
+        u.pinHash = sha256Hex_(pw);
+        u.pinAdminSet = true;
+        actionName = 'Сыр сөз админ панелден жаңыртылды';
+      }
+      detail = 'Аккаунт: ' + uname;
+    } else {
+      var course = null;
+      (u.courses || []).forEach(function (c) { if (c && String(c.id || '') === String(body.courseId || '')) course = c; });
+      if (!course) return { ok: false, error: 'Курс табылган жок' };
+      course.listeners = Array.isArray(course.listeners) ? course.listeners : [];
+      label = (course.tabName || 'Курс') + (course.courseTitle ? ' — ' + course.courseTitle : '');
+      var s = null;
+      if (op !== 'addListener') {
+        s = journalFindListener_(course, body.listenerId);
+        if (!s) return { ok: false, error: 'Угуучу табылган жок' };
+      }
+      if (op === 'addListener') {
+        var nm = String(body.name || '').trim();
+        if (!nm) return { ok: false, error: 'Ф.И.О. жазыңыз' };
+        s = {
+          id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: nm.slice(0, 160),
+          phone: String(body.phone || '').trim().slice(0, 40),
+          district: String(body.district || '').trim(),
+          school: String(body.school || '').trim().slice(0, 180),
+          gender: journalGender_(body.gender),
+          registeredAt: nowIso,
+          marks: (course.dates || []).map(function () { return ''; }),
+          testScore: '', lessonScore: '', totalScore: '',
+          addedBy: 'admin'
+        };
+        course.listeners.push(s);
+        actionName = 'Угуучу админ панелден кошулду';
+        detail = nm;
+      } else if (op === 'editListener') {
+        var newName = String(body.name || '').trim();
+        if (!newName) return { ok: false, error: 'Ф.И.О. жазыңыз' };
+        s.name = newName.slice(0, 160);
+        s.phone = String(body.phone || '').trim().slice(0, 40);
+        s.district = String(body.district || '').trim();
+        s.school = String(body.school || '').trim().slice(0, 180);
+        s.gender = journalGender_(body.gender);
+        actionName = 'Угуучунун маалыматы түзөтүлдү';
+        detail = s.name;
+      } else if (op === 'removeListener' || op === 'restoreListener') {
+        s.adminStatus = op === 'removeListener' ? 'removed' : '';
+        actionName = op === 'removeListener' ? 'Угуучу чыгарылды (белгиленди)' : 'Угуучу кайра киргизилди';
+        detail = String(s.name || '');
+      } else if (op === 'mark') {
+        var di = Number(body.dayIndex);
+        if (!isFinite(di) || di < 0 || di >= (course.dates || []).length) return { ok: false, error: 'Күн табылган жок' };
+        var mv = String(body.mark || '');
+        if (['', '+', 'ж', 'с'].indexOf(mv) === -1) return { ok: false, error: 'Белги туура эмес' };
+        s.marks = Array.isArray(s.marks) ? s.marks : [];
+        while (s.marks.length < (course.dates || []).length) s.marks.push('');
+        s.marks[di] = mv;
+        actionName = 'Жоктоо админ панелден өзгөртүлдү';
+        detail = String(s.name || '') + ' · ' + String((course.dates || [])[di] || '') + ' · ' + (mv || '—');
+      } else if (op === 'grade') {
+        var fields = ['testScore', 'lessonScore', 'totalScore'];
+        for (var f = 0; f < fields.length; f++) {
+          var key = fields[f];
+          if (body[key] === undefined) continue;
+          var raw = String(body[key]).trim();
+          if (raw === '') { s[key] = ''; continue; }
+          var n = Number(raw.replace(',', '.'));
+          if (!isFinite(n) || n < 0 || n > 100) return { ok: false, error: 'Баа 0–100 аралыгында болушу керек' };
+          s[key] = n;
+        }
+        actionName = 'Баа админ панелден коюлду';
+        detail = String(s.name || '');
+      } else {
+        return { ok: false, error: 'Белгисиз аракет: ' + op };
+      }
+      course.updatedAt = nowIso;
+    }
+    u.updatedAt = nowIso;
+    journalWriteUser_(read.sheet, entry);
+    journalLog_(ss, actionName, who, label, detail);
+    var fresh = journalData_();
+    fresh.changed = { op: op, username: uname };
+    return fresh;
+  } finally {
+    lock.releaseLock();
+  }
 }

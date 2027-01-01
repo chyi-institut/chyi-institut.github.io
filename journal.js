@@ -253,6 +253,15 @@
   let adminSubjectFilter = 'all';
   function subjectOfCourse(u, c) { return c.subjectId || (isRealSubject(u?.subjectId) ? u.subjectId : 'other'); }
   function isAdminSession() { return db.users[currentUserKey]?.role === 'admin'; }
+  // Админ панелден бөгөттөлгөн же бекитиле элек администратор аккаунту кире албайт.
+  function journalAccountBlockMessage(u) {
+    if (!u) return '';
+    const ru = getLang() === 'ru';
+    if (u.blocked === true || u.blocked === 'true') return ru ? 'Этот аккаунт заблокирован администратором.' : 'Бул аккаунт администратор тарабынан бөгөттөлгөн.';
+    if (u.role === 'admin' && u.adminApproval === 'pending') return ru ? 'Аккаунт администратора ожидает подтверждения в админ-панели.' : 'Администратор аккаунту админ панелде бекитилүүнү күтүп жатат.';
+    if (u.role === 'admin' && u.adminApproval === 'rejected') return ru ? 'Заявка на аккаунт администратора отклонена.' : 'Администратор аккаунтуна берилген арыз четке кагылды.';
+    return '';
+  }
   function visibleCourses(u) {
     const list = Array.isArray(u?.courses) ? u.courses : [];
     if (isAdminSession()) return adminSubjectFilter === 'all' ? list : list.filter((c) => subjectOfCourse(u, c) === adminSubjectFilter);
@@ -2470,6 +2479,12 @@
         statusEl.textContent = '';
       }
       const matched = findMatch();
+      const blockMsg = matched && matched.pinHash === pinHash ? journalAccountBlockMessage(matched) : '';
+      if (blockMsg) {
+        statusEl.classList.add('is-error');
+        statusEl.textContent = blockMsg;
+        return;
+      }
       if (!matched || matched.pinHash !== pinHash) {
         statusEl.classList.add('is-error');
         statusEl.textContent = (!pulled && isGasActive() && !matched) ? netMsg() : jt('invalidCreds');
@@ -2602,6 +2617,14 @@
         if (isCloudActive()) markDirty(username);
       }
       saveDb();
+      const pendingAdmin = db.users[username]?.role === 'admin' && db.users[username]?.adminApproval === 'pending';
+      if (pendingAdmin) {
+        statusEl.className = 'j-status-msg is-ok';
+        statusEl.textContent = getLang() === 'ru'
+          ? 'Заявка принята. Аккаунт администратора заработает после подтверждения в админ-панели.'
+          : 'Арыз кабыл алынды. Администратор аккаунту админ панелде бекитилгенден кийин иштейт.';
+        return;
+      }
       currentUserKey = username;
       inspectingUserKey = '';
       activeCourseIdx = 0;
@@ -2765,6 +2788,11 @@
         if (db.users[currentUserKey] && dirtySet.size) flushPush();
       }
       if (!db.users[currentUserKey]) currentUserKey = '';
+      if (currentUserKey && journalAccountBlockMessage(db.users[currentUserKey])) {
+        currentUserKey = '';
+        safeRemove(SESSION_KEY);
+        renderWorkspace();
+      }
       if (!currentUserKey) refreshEnrollmentCourses();
     }
   }());

@@ -56,6 +56,7 @@
       navCourses: 'Курстар',
       navNormative: 'Документтер',
       navTeachers: 'Мугалимдер',
+      navJournal: 'Электрондук журнал',
       navReports: 'Башкы такта',
       navContact: 'Байланыш',
       navMedia: 'Медиа',
@@ -113,6 +114,7 @@
       navCourses: 'Курсы',
       navNormative: 'Документы',
       navTeachers: 'Учителя',
+      navJournal: 'Электронный журнал',
       navReports: 'Главная панель',
       navContact: 'Контакты',
       navMedia: 'Медиа',
@@ -268,10 +270,16 @@
     });
     var titleKey = {
       dashboard: 'navDashboard', news: 'navNews', events: 'navEvents',
-      courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', reports: 'navReports', contact: 'navContact', media: 'navMedia'
+      courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', reports: 'navReports', contact: 'navContact', media: 'navMedia', journal: 'navJournal'
     }[sec] || 'navReports';
     $('section-heading').textContent = tr(titleKey);
     $('sidebar').classList.remove('is-open');
+    if (sec === 'journal') {
+      startJournalAutoRefresh();
+      if (!state.journalData && !state.journalLoading) loadJournal(false);
+    } else {
+      stopJournalAutoRefresh();
+    }
     if (sec === 'reports') {
       startReportAutoRefresh();
       if (!state.reportData && !state.reportLoading) loadReport(false);
@@ -297,6 +305,7 @@
     else if (state.section === 'reports') renderReports(root);
     else if (state.section === 'contact') renderContact(root);
     else if (state.section === 'media') renderMedia(root);
+    else if (state.section === 'journal') renderJournal(root);
   }
 
   function renderDashboard(root) {
@@ -2485,7 +2494,7 @@
   };
 
   $('logout-btn').onclick = function () { logout(false); };
-  $('refresh-all-btn').onclick = function () { loadAllData(); if (state.section === 'reports') loadReport(true); };
+  $('refresh-all-btn').onclick = function () { loadAllData(); if (state.section === 'reports') loadReport(true); if (state.section === 'journal') loadJournal(true); };
   $('open-sidebar').onclick = function () { $('sidebar').classList.add('is-open'); };
   $('close-sidebar').onclick = function () { $('sidebar').classList.remove('is-open'); };
 
@@ -2511,6 +2520,458 @@
     if (!state.token) state.token = 'mock-token';
     showApp();
   }
+
+  /* ==================== ELECTRONIC JOURNAL (ЭЛЕКТРОНДУК ЖУРНАЛ) ==================== */
+  state.journalData = null;
+  state.journalLoading = false;
+  state.journalError = '';
+  state.journalTimer = null;
+  state.journalGroup = '';
+  state.journalTab = 'listeners';
+  state.journalView = 'groups';
+  state.journalFilters = { course: '', district: '', from: '', to: '' };
+  state.journalBusy = false;
+
+  function startJournalAutoRefresh() {
+    stopJournalAutoRefresh();
+    state.journalTimer = setInterval(function () {
+      if (state.section !== 'journal' || $('app-view').hidden || document.hidden || state.journalLoading || state.journalBusy) return;
+      var ae = document.activeElement;
+      if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName) && $('content-area').contains(ae)) return;
+      if ($('editor-modal') && $('editor-modal').open) return;
+      loadJournal(false, true);
+    }, 60000);
+  }
+  function stopJournalAutoRefresh() {
+    if (state.journalTimer) { clearInterval(state.journalTimer); state.journalTimer = null; }
+  }
+
+  function loadJournal(manual, silent) {
+    if (state.journalLoading) return Promise.resolve();
+    state.journalLoading = true;
+    if (!silent && state.section === 'journal') renderJournal($('content-area'));
+    return apiCall('admin_journal_data').then(function (d) {
+      state.journalData = d;
+      state.journalError = '';
+    }).catch(function (err) {
+      state.journalError = /Unknown action/.test(err.message || '')
+        ? L('Сервердеги AdminSite.gs жаңыртыла элек: журнал бөлүмү үчүн аны кайра жарыялоо керек.', 'AdminSite.gs на сервере не обновлён: для раздела журнала его нужно переопубликовать.')
+        : (err.message || 'Ката');
+      if (manual) toast(state.journalError);
+    }).then(function () {
+      state.journalLoading = false;
+      if (state.section === 'journal') renderJournal($('content-area'));
+    });
+  }
+
+  function journalUpdate(payload, okMsg) {
+    state.journalBusy = true;
+    return apiCall('admin_journal_update', payload).then(function (d) {
+      state.journalData = d;
+      state.journalError = '';
+      toast(okMsg || L('Сакталды ✓', 'Сохранено ✓'));
+      return d;
+    }).catch(function (err) {
+      toast(err.message || 'Ката');
+      throw err;
+    }).then(function (d) {
+      state.journalBusy = false;
+      if (state.section === 'journal') renderJournal($('content-area'));
+      return d;
+    }, function (err) {
+      state.journalBusy = false;
+      throw err;
+    });
+  }
+
+  function jDateOnly(v) { return String(v || '').slice(0, 10); }
+  function jFmtDate(v) {
+    var d = jDateOnly(v);
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : (d || '—');
+  }
+  function jGenderText(g) { return g === 'Аял' ? L('Аял', 'Жен.') : g === 'Эркек' ? L('Эркек', 'Муж.') : '—'; }
+
+  function journalFilteredGroups() {
+    var d = state.journalData;
+    var f = state.journalFilters;
+    return ((d && d.groups) || []).filter(function (g) {
+      if (f.course && g.key !== f.course) return false;
+      if (f.district && !(g.listeners || []).some(function (s) { return s.district === f.district || s.districtKey === f.district; })) return false;
+      if (f.from || f.to) {
+        var dates = (g.dates || []).filter(Boolean);
+        var start = g.startDate || dates[0] || '';
+        var end = g.endDate || dates[dates.length - 1] || start;
+        if (f.from && end && end < f.from) return false;
+        if (f.to && start && start > f.to) return false;
+      }
+      return true;
+    });
+  }
+  function journalFilteredListeners(g) {
+    var f = state.journalFilters;
+    return (g.listeners || []).filter(function (s) {
+      if (f.district && s.district !== f.district && s.districtKey !== f.district) return false;
+      var r = jDateOnly(s.registeredAt);
+      if (f.from && r && r < f.from) return false;
+      if (f.to && r && r > f.to) return false;
+      return true;
+    });
+  }
+
+  function journalStats(groups) {
+    var st = { groups: groups.length, listeners: 0, female: 0, male: 0, removed: 0, plus: 0, marked: 0, gradeSum: 0, gradeN: 0, accounts: {} };
+    groups.forEach(function (g) {
+      st.accounts[g.teacherUsername] = 1;
+      journalFilteredListeners(g).forEach(function (s) {
+        if (s.status === 'removed') { st.removed++; return; }
+        st.listeners++;
+        if (s.gender === 'Аял') st.female++;
+        if (s.gender === 'Эркек') st.male++;
+        st.plus += s.present || 0;
+        st.marked += (s.present || 0) + (s.absent || 0) + (s.excused || 0);
+        if (s.totalScore !== '' && s.totalScore != null && isFinite(Number(s.totalScore))) { st.gradeSum += Number(s.totalScore); st.gradeN++; }
+      });
+    });
+    st.avgAtt = st.marked ? Math.round(st.plus / st.marked * 100) : null;
+    st.avgGrade = st.gradeN ? Math.round(st.gradeSum / st.gradeN * 10) / 10 : null;
+    return st;
+  }
+
+  function journalAccountBadge(st) {
+    if (st === 'blocked') return '<span class="pill pill-danger">' + esc(L('Бөгөттөлгөн', 'Заблокирован')) + '</span>';
+    if (st === 'pending') return '<span class="pill pill-warn">' + esc(L('Бекитүүнү күтүүдө', 'Ожидает подтверждения')) + '</span>';
+    if (st === 'rejected') return '<span class="pill pill-danger">' + esc(L('Четке кагылган', 'Отклонён')) + '</span>';
+    return '<span class="pill pill-ok">' + esc(L('Активдүү', 'Активен')) + '</span>';
+  }
+
+  function renderJournal(root) {
+    var d = state.journalData;
+    if (!d && !state.journalLoading && !state.journalError) { loadJournal(false); }
+    var head =
+      '<div class="jp-toolbar no-print">' +
+        '<div class="jp-tabs">' +
+          '<button type="button" class="btn btn-sm ' + (state.journalView === 'groups' ? 'btn-yellow' : 'btn-outline') + '" data-jview="groups">📚 ' + esc(L('Курстар / топтор', 'Курсы / группы')) + '</button>' +
+          '<button type="button" class="btn btn-sm ' + (state.journalView === 'accounts' ? 'btn-yellow' : 'btn-outline') + '" data-jview="accounts">👤 ' + esc(L('Журнал аккаунттары', 'Аккаунты журнала')) + '</button>' +
+        '</div>' +
+        '<div class="jp-actions">' +
+          '<button type="button" class="btn btn-outline btn-sm" id="jp-refresh">↻ ' + esc(L('Жаңыртуу', 'Обновить')) + '</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="jp-csv">⬇ CSV</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="jp-print">🖨 ' + esc(L('Басып чыгаруу', 'Печать')) + '</button>' +
+          '<a class="btn btn-outline btn-sm" href="../journal.html" target="_blank" rel="noopener">' + esc(L('Журналды сайтта ачуу ↗', 'Открыть журнал на сайте ↗')) + '</a>' +
+        '</div>' +
+      '</div>';
+    var body = '';
+    if (state.journalError && !d) {
+      body = '<div class="panel-card"><p class="form-error">' + esc(state.journalError) + '</p></div>';
+    } else if (!d) {
+      body = '<div class="panel-card"><p class="hint">' + esc(L('Журнал жүктөлүүдө…', 'Журнал загружается…')) + '</p></div>';
+    } else if (state.journalView === 'accounts') {
+      body = journalAccountsHtml(d);
+    } else if (state.journalGroup) {
+      body = journalGroupHtml(d);
+    } else {
+      body = journalOverviewHtml(d);
+    }
+    root.innerHTML = '<div class="ais-dash journal-panel">' +
+      '<div class="ais-title-wrap"><h2 class="ais-title">📒 ' + esc(L('Электрондук журнал', 'Электронный журнал')) + '</h2>' +
+      '<p class="ais-period">' + esc(L('journal.html менен бир база: өзгөртүүлөр эки тарапка тең синхрондолот.', 'Одна база с journal.html: изменения синхронизируются в обе стороны.')) +
+      (d && d.generatedAt ? ' · ' + esc(L('Жаңыртылды: ', 'Обновлено: ')) + esc(new Date(d.generatedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })) : '') +
+      (state.journalLoading ? ' · ' + esc(L('жаңыртылууда…', 'обновляется…')) : '') + '</p></div>' +
+      (state.journalError && d ? '<p class="form-error">' + esc(state.journalError) + '</p>' : '') +
+      head + body + '</div>';
+    bindJournal(root);
+  }
+
+  function journalFiltersHtml(d) {
+    var f = state.journalFilters;
+    var groups = (d.groups || []);
+    var districts = [];
+    groups.forEach(function (g) { (g.listeners || []).forEach(function (s) { if (s.district && districts.indexOf(s.district) === -1) districts.push(s.district); }); });
+    districts.sort();
+    return '<div class="jp-filters no-print">' +
+      '<label class="field"><span>' + esc(L('Курс / топ', 'Курс / группа')) + '</span><select id="jp-f-course"><option value="">' + esc(L('Баары', 'Все')) + '</option>' +
+        groups.map(function (g) { return '<option value="' + esc(g.key) + '"' + (f.course === g.key ? ' selected' : '') + '>' + esc(g.teacherName + ' · ' + g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : '')) + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="field"><span>' + esc(L('Район', 'Район')) + '</span><select id="jp-f-district"><option value="">' + esc(L('Баары', 'Все')) + '</option>' +
+        districts.map(function (x) { return '<option value="' + esc(x) + '"' + (f.district === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="field"><span>' + esc(L('Башталышы', 'С даты')) + '</span><input type="date" id="jp-f-from" value="' + esc(f.from) + '"></label>' +
+      '<label class="field"><span>' + esc(L('Аягы', 'По дату')) + '</span><input type="date" id="jp-f-to" value="' + esc(f.to) + '"></label>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="jp-f-clear">' + esc(L('Тазалоо', 'Сбросить')) + '</button>' +
+    '</div>';
+  }
+
+  function journalOverviewHtml(d) {
+    var groups = journalFilteredGroups();
+    var st = journalStats(groups);
+    var accounts = d.accounts || [];
+    var teachers = accounts.filter(function (a) { return a.role !== 'admin'; }).length;
+    var admins = accounts.filter(function (a) { return a.role === 'admin'; }).length;
+    var pendingAdmins = accounts.filter(function (a) { return a.status === 'pending'; }).length;
+    var cards = '<div class="ais-big-grid jp-cards">' +
+      reportBigCard('ais-c1', '📚', L('Курстар / топтор', 'Курсы / группы'), st.groups, [
+        { label: L('ачык', 'открыто'), value: groups.filter(function (g) { return g.status !== 'completed'; }).length, tone: 'tone-lav' },
+        { label: L('аяктаган', 'завершено'), value: groups.filter(function (g) { return g.status === 'completed'; }).length, tone: 'tone-beige' }]) +
+      reportBigCard('ais-c2', '🧑‍🎓', L('Угуучулар', 'Слушатели'), st.listeners, [
+        { icon: '👩', label: L('аял', 'жен.'), value: st.female || '—', tone: 'tone-beige' },
+        { icon: '👨', label: L('эркек', 'муж.'), value: st.male || '—', tone: 'tone-lav' },
+        { label: L('чыгарылган', 'исключено'), value: st.removed, tone: 'tone-beige' }]) +
+      reportBigCard('ais-c3', '👩‍🏫', L('Мугалимдер / тренерлер', 'Учителя / тренеры'), accounts.length, [
+        { label: L('мугалим', 'учителя'), value: teachers, tone: 'tone-lav' },
+        { label: L('админ', 'админы'), value: admins, tone: 'tone-beige' },
+        { label: L('күтүүдө', 'ожидают'), value: pendingAdmins, tone: 'tone-beige' }]) +
+      reportBigCard('ais-c4', '✅', L('Орточо катышуу', 'Средняя посещаемость'), st.avgAtt == null ? '—' : st.avgAtt + '%', [
+        { label: L('белгилер', 'отметок'), value: st.marked, tone: 'tone-lav' }]) +
+      reportBigCard('ais-c5', '📝', L('Орточо баа', 'Средний балл'), st.avgGrade == null ? '—' : st.avgGrade, [
+        { label: L('баа коюлган', 'с оценкой'), value: st.gradeN, tone: 'tone-beige' }]) +
+    '</div>';
+    var empty = !(d.accounts || []).length;
+    var rows = groups.length ? groups.map(function (g, i) {
+      var gs = journalStats([g]);
+      return '<tr>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td><strong>' + esc(g.tabName) + '</strong>' + (g.courseTitle ? '<div class="item-meta">' + esc(g.courseTitle) + '</div>' : '') + '</td>' +
+        '<td>' + esc(g.subject || '—') + '</td>' +
+        '<td>' + esc(g.teacherName) + '<div class="item-meta">' + esc(g.teacherUsername) + '</div></td>' +
+        '<td>' + esc(jFmtDate(g.startDate)) + ' – ' + esc(jFmtDate(g.endDate)) + '</td>' +
+        '<td class="num">' + gs.listeners + '</td>' +
+        '<td class="num">' + (gs.avgAtt == null ? '—' : gs.avgAtt + '%') + '</td>' +
+        '<td class="num">' + (gs.avgGrade == null ? '—' : gs.avgGrade) + '</td>' +
+        '<td>' + (g.status === 'completed' ? '<span class="pill pill-ok">' + esc(L('Аяктады', 'Завершён')) + '</span>' : '<span class="pill pill-warn">' + esc(L('Ачык', 'Открыт')) + '</span>') + '</td>' +
+        '<td class="no-print"><button type="button" class="btn btn-outline btn-sm" data-jopen="' + esc(g.key) + '">' + esc(L('Ачуу', 'Открыть')) + '</button></td>' +
+      '</tr>';
+    }).join('') : '<tr><td colspan="10" class="jp-empty">' + esc(empty
+      ? L('Журналда азырынча эч нерсе жок: мугалимдер «Жаңы мугалим» бөлүмүндө катталганда курстар ушул жерде көрүнөт.', 'В журнале пока ничего нет: курсы появятся здесь, когда преподаватели зарегистрируются в разделе «Новый преподаватель».')
+      : L('Бул чыпка боюнча курс табылган жок.', 'По этому фильтру курсы не найдены.')) + '</td></tr>';
+    return cards + journalFiltersHtml(d) +
+      (pendingAdmins ? '<p class="jp-note no-print">⏳ ' + esc(L('Бекитүүнү күткөн администратор аккаунттары: ', 'Аккаунты администраторов, ожидающие подтверждения: ')) + pendingAdmins + ' — <button type="button" class="link-btn" data-jview="accounts">' + esc(L('аккаунттарга өтүү', 'перейти к аккаунтам')) + '</button></p>' : '') +
+      '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Курстар / топтор', 'Курсы / группы')) + '</h3></div>' +
+      '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr>' +
+        '<th>№</th><th>' + esc(L('Курс', 'Курс')) + '</th><th>' + esc(L('Предмет', 'Предмет')) + '</th><th>' + esc(L('Мугалим / тренер', 'Учитель / тренер')) + '</th>' +
+        '<th>' + esc(L('Мөөнөтү', 'Сроки')) + '</th><th class="num">' + esc(L('Угуучулар', 'Слушатели')) + '</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th>' +
+        '<th class="num">' + esc(L('Орт. баа', 'Ср. балл')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print"></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  function journalGroupHtml(d) {
+    var g = (d.groups || []).filter(function (x) { return x.key === state.journalGroup; })[0];
+    if (!g) { state.journalGroup = ''; return journalOverviewHtml(d); }
+    var list = journalFilteredListeners(g);
+    var gs = journalStats([g]);
+    var tab = state.journalTab;
+    var tabs = '<div class="jp-tabs no-print">' +
+      [['listeners', L('Угуучулар', 'Слушатели')], ['attendance', L('Катышуу', 'Посещаемость')], ['grades', L('Баалар', 'Оценки')]].map(function (t) {
+        return '<button type="button" class="btn btn-sm ' + (tab === t[0] ? 'btn-yellow' : 'btn-outline') + '" data-jtab="' + t[0] + '">' + esc(t[1]) + '</button>';
+      }).join('') + '</div>';
+    var content = '';
+    if (tab === 'attendance') {
+      var dates = g.dates || [];
+      content = '<div class="report-table-wrap"><table class="report-table jp-table jp-att"><thead><tr><th>№</th><th>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</th>' +
+        dates.map(function (dt) { return '<th class="jp-day">' + esc(jFmtDate(dt).slice(0, 5)) + '</th>'; }).join('') +
+        '<th class="num">+</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (s, i) {
+          return '<tr' + (s.status === 'removed' ? ' class="jp-removed"' : '') + '><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong></td>' +
+            dates.map(function (_dt, di) {
+              var v = (s.marks || [])[di] || '';
+              return '<td class="jp-mark"><select class="jp-mark-sel" data-kind="' + esc(v) + '" data-user="' + esc(g.teacherUsername) + '" data-course="' + esc(g.courseId) + '" data-listener="' + esc(s.id) + '" data-day="' + di + '">' +
+                ['', '+', 'ж', 'с'].map(function (m) { return '<option value="' + m + '"' + (v === m ? ' selected' : '') + '>' + (m || '·') + '</option>'; }).join('') + '</select></td>';
+            }).join('') +
+            '<td class="num">' + (s.present || 0) + '</td><td class="num">' + (s.attendancePct === '' ? '—' : s.attendancePct + '%') + '</td></tr>';
+        }).join('') : '<tr><td colspan="' + (dates.length + 4) + '" class="jp-empty">' + esc(L('Угуучулар жок.', 'Слушателей нет.')) + '</td></tr>') +
+        '</tbody></table></div><p class="hint no-print">+ ' + esc(L('катышты', 'был')) + ' · ж ' + esc(L('жок', 'нет')) + ' · с ' + esc(L('себептүү', 'уваж.')) + '</p>';
+    } else if (tab === 'grades') {
+      content = '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</th><th>' + esc(L('Тест', 'Тест')) + '</th><th>' + esc(L('Конспект', 'Конспект')) + '</th><th>' + esc(L('Жалпы балл', 'Общий балл')) + '</th><th>' + esc(L('Деңгээли', 'Уровень')) + '</th><th class="no-print"></th></tr></thead><tbody>' +
+        (list.length ? list.map(function (s, i) {
+          var attrs = ' data-user="' + esc(g.teacherUsername) + '" data-course="' + esc(g.courseId) + '" data-listener="' + esc(s.id) + '"';
+          var inp = function (k) { return '<input type="number" min="0" max="100" step="0.1" class="jp-grade" data-field="' + k + '"' + attrs + ' value="' + esc(s[k] === '' || s[k] == null ? '' : s[k]) + '">'; };
+          return '<tr' + (s.status === 'removed' ? ' class="jp-removed"' : '') + '><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong></td>' +
+            '<td>' + inp('testScore') + '</td><td>' + inp('lessonScore') + '</td><td>' + inp('totalScore') + '</td><td>' + esc(s.level || '—') + '</td>' +
+            '<td class="no-print"><button type="button" class="btn btn-ok btn-sm" data-jsavegrade="' + esc(s.id) + '"' + attrs + '>' + esc(L('Сактоо', 'Сохранить')) + '</button></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="jp-empty">' + esc(L('Угуучулар жок.', 'Слушателей нет.')) + '</td></tr>') +
+        '</tbody></table></div><p class="hint no-print">' + esc(L('«Жалпы балл» бош болсо, тест менен конспекттин орточосу алынат.', 'Если «Общий балл» пуст, берётся среднее теста и конспекта.')) + '</p>';
+    } else {
+      content = '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</th><th>' + esc(L('Мектеп', 'Школа')) + '</th><th>' + esc(L('Район', 'Район')) + '</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>' + esc(L('Катталган', 'Записан')) + '</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th><th class="num">' + esc(L('Балл', 'Балл')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (s, i) {
+          var attrs = ' data-user="' + esc(g.teacherUsername) + '" data-course="' + esc(g.courseId) + '" data-listener="' + esc(s.id) + '"';
+          return '<tr' + (s.status === 'removed' ? ' class="jp-removed"' : '') + '><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong>' + (s.phone ? '<div class="item-meta">' + esc(s.phone) + '</div>' : '') + '</td>' +
+            '<td>' + esc(s.school || '—') + '</td><td>' + esc(s.district || '—') + '</td><td>' + esc(jGenderText(s.gender)) + '</td><td>' + esc(jFmtDate(s.registeredAt)) + '</td>' +
+            '<td class="num">' + (s.attendancePct === '' ? '—' : s.attendancePct + '%') + '</td><td class="num">' + (s.totalScore === '' ? '—' : esc(s.totalScore)) + '</td>' +
+            '<td>' + (s.status === 'removed' ? '<span class="pill pill-danger">' + esc(L('Чыгарылган', 'Исключён')) + '</span>' : '<span class="pill pill-ok">' + esc(L('Катталган', 'Записан')) + '</span>') + '</td>' +
+            '<td class="no-print"><div class="item-actions"><button type="button" class="btn btn-outline btn-sm" data-jedit' + attrs + '>✎</button>' +
+            (s.status === 'removed'
+              ? '<button type="button" class="btn btn-ok btn-sm" data-jrestore' + attrs + '>' + esc(L('Кайтаруу', 'Вернуть')) + '</button>'
+              : '<button type="button" class="btn btn-danger btn-sm" data-jremove' + attrs + '>' + esc(L('Чыгаруу', 'Исключить')) + '</button>') +
+            '</div></td></tr>';
+        }).join('') : '<tr><td colspan="10" class="jp-empty">' + esc(L('Бул курста азырынча угуучу жок.', 'В этом курсе пока нет слушателей.')) + '</td></tr>') +
+        '</tbody></table></div>';
+    }
+    return '<div class="jp-group-head">' +
+        '<button type="button" class="btn btn-outline btn-sm no-print" id="jp-back">← ' + esc(L('Курстарга кайтуу', 'К курсам')) + '</button>' +
+        '<div><h3 class="jp-group-title">' + esc(g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : '')) + '</h3>' +
+        '<p class="item-meta">' + esc([g.subject, g.teacherName, jFmtDate(g.startDate) + ' – ' + jFmtDate(g.endDate)].filter(Boolean).join(' · ')) + '</p></div>' +
+        '<button type="button" class="btn btn-yellow btn-sm no-print" id="jp-add">＋ ' + esc(L('Угуучу кошуу', 'Добавить слушателя')) + '</button>' +
+      '</div>' +
+      '<div class="jp-group-stats">' +
+        '<span>🧑‍🎓 ' + esc(L('Угуучулар', 'Слушатели')) + ': <strong>' + gs.listeners + '</strong></span>' +
+        '<span>✅ ' + esc(L('Катышуу', 'Посещаемость')) + ': <strong>' + (gs.avgAtt == null ? '—' : gs.avgAtt + '%') + '</strong></span>' +
+        '<span>📝 ' + esc(L('Орт. баа', 'Ср. балл')) + ': <strong>' + (gs.avgGrade == null ? '—' : gs.avgGrade) + '</strong></span>' +
+      '</div>' +
+      journalFiltersHtml(d) + tabs +
+      '<div class="report-card">' + content + '</div>';
+  }
+
+  function journalAccountsHtml(d) {
+    var accounts = d.accounts || [];
+    var rows = accounts.length ? accounts.map(function (a, i) {
+      var u = ' data-user="' + esc(a.username) + '"';
+      var btns = '';
+      if (a.status === 'pending') btns += '<button type="button" class="btn btn-ok btn-sm" data-jacc="approve"' + u + '>' + esc(L('Бекитүү', 'Подтвердить')) + '</button>' +
+        '<button type="button" class="btn btn-danger btn-sm" data-jacc="reject"' + u + '>' + esc(L('Четке кагуу', 'Отклонить')) + '</button>';
+      if (a.status === 'rejected') btns += '<button type="button" class="btn btn-ok btn-sm" data-jacc="approve"' + u + '>' + esc(L('Бекитүү', 'Подтвердить')) + '</button>';
+      if (a.status === 'blocked') btns += '<button type="button" class="btn btn-ok btn-sm" data-jacc="unblock"' + u + '>' + esc(L('Бөгөттөн чыгаруу', 'Разблокировать')) + '</button>';
+      else btns += '<button type="button" class="btn btn-danger btn-sm" data-jacc="block"' + u + '>' + esc(L('Бөгөттөө', 'Заблокировать')) + '</button>';
+      btns += '<button type="button" class="btn btn-outline btn-sm" data-jacc="resetPassword"' + u + '>🔑 ' + esc(L('Сыр сөз', 'Пароль')) + '</button>';
+      return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(a.fullName || a.username) + '</strong><div class="item-meta">' + esc(a.username) + (a.position ? ' · ' + esc(a.position) : '') + '</div></td>' +
+        '<td>' + esc(a.role === 'admin' ? L('Администратор', 'Администратор') : L('Мугалим / тренер', 'Учитель / тренер')) + '</td>' +
+        '<td>' + esc(a.subject || '—') + '</td><td class="num">' + a.courses + '</td><td class="num">' + a.listeners + '</td>' +
+        '<td>' + journalAccountBadge(a.status) + '</td><td class="no-print"><div class="item-actions">' + btns + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="jp-empty">' + esc(L('Журналда азырынча аккаунт жок.', 'В журнале пока нет аккаунтов.')) + '</td></tr>';
+    return '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Журнал аккаунттары', 'Аккаунты журнала')) + '</h3>' +
+      '<span class="report-card-hint">' + esc(L('«Жаңы мугалим» бөлүмүндө түзүлгөн «Администратор» аккаунттары ушул жерден бекитилгенге чейин кире албайт.', 'Аккаунты «Администратор», созданные в разделе «Новый преподаватель», не могут войти, пока не подтверждены здесь.')) + '</span></div>' +
+      '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Аты-жөнү / логин', 'ФИО / логин')) + '</th><th>' + esc(L('Ролу', 'Роль')) + '</th><th>' + esc(L('Предмет', 'Предмет')) + '</th>' +
+      '<th class="num">' + esc(L('Курстар', 'Курсы')) + '</th><th class="num">' + esc(L('Угуучулар', 'Слушатели')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  function journalListenerForm(d, g, s) {
+    var districts = d.districts || {};
+    var opts = '<option value="">—</option>' + Object.keys(districts).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (s && (s.districtKey === k || s.district === districts[k]) ? ' selected' : '') + '>' + esc(districts[k]) + '</option>';
+    }).join('');
+    return '<label class="field"><span>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</span><input name="name" required maxlength="160" value="' + esc(s ? s.name : '') + '"></label>' +
+      '<label class="field"><span>' + esc(L('Район', 'Район')) + '</span><select name="district">' + opts + '</select></label>' +
+      '<label class="field"><span>' + esc(L('Мектеп', 'Школа')) + '</span><input name="school" maxlength="180" value="' + esc(s ? s.school : '') + '"></label>' +
+      '<label class="field"><span>' + esc(L('Жынысы', 'Пол')) + '</span><select name="gender"><option value="">—</option><option value="Аял"' + (s && s.gender === 'Аял' ? ' selected' : '') + '>' + esc(L('Аял', 'Женский')) + '</option><option value="Эркек"' + (s && s.gender === 'Эркек' ? ' selected' : '') + '>' + esc(L('Эркек', 'Мужской')) + '</option></select></label>' +
+      '<label class="field"><span>' + esc(L('Телефон', 'Телефон')) + '</span><input name="phone" maxlength="40" value="' + esc(s ? s.phone : '') + '"></label>';
+  }
+
+  function journalFindGroup(key) {
+    return ((state.journalData && state.journalData.groups) || []).filter(function (x) { return x.key === key; })[0];
+  }
+
+  function bindJournal(root) {
+    var d = state.journalData;
+    root.querySelectorAll('[data-jview]').forEach(function (b) {
+      b.onclick = function () { state.journalView = b.getAttribute('data-jview'); state.journalGroup = ''; renderJournal(root); };
+    });
+    root.querySelectorAll('[data-jopen]').forEach(function (b) {
+      b.onclick = function () { state.journalGroup = b.getAttribute('data-jopen'); state.journalTab = 'listeners'; renderJournal(root); };
+    });
+    root.querySelectorAll('[data-jtab]').forEach(function (b) {
+      b.onclick = function () { state.journalTab = b.getAttribute('data-jtab'); renderJournal(root); };
+    });
+    var back = root.querySelector('#jp-back');
+    if (back) back.onclick = function () { state.journalGroup = ''; renderJournal(root); };
+    var rf = root.querySelector('#jp-refresh');
+    if (rf) rf.onclick = function () { loadJournal(true); };
+    var pr = root.querySelector('#jp-print');
+    if (pr) pr.onclick = function () { window.print(); };
+    var csv = root.querySelector('#jp-csv');
+    if (csv) csv.onclick = exportJournalCsv;
+    [['#jp-f-course', 'course'], ['#jp-f-district', 'district'], ['#jp-f-from', 'from'], ['#jp-f-to', 'to']].forEach(function (pair) {
+      var el = root.querySelector(pair[0]);
+      if (el) el.onchange = function () { state.journalFilters[pair[1]] = el.value; renderJournal(root); };
+    });
+    var clr = root.querySelector('#jp-f-clear');
+    if (clr) clr.onclick = function () { state.journalFilters = { course: '', district: '', from: '', to: '' }; renderJournal(root); };
+
+    root.querySelectorAll('.jp-mark-sel').forEach(function (sel) {
+      sel.onchange = function () {
+        journalUpdate({ op: 'mark', username: sel.dataset.user, courseId: sel.dataset.course, listenerId: sel.dataset.listener, dayIndex: Number(sel.dataset.day), mark: sel.value }).catch(function () {});
+      };
+    });
+    root.querySelectorAll('[data-jsavegrade]').forEach(function (b) {
+      b.onclick = function () {
+        var payload = { op: 'grade', username: b.dataset.user, courseId: b.dataset.course, listenerId: b.dataset.listener };
+        root.querySelectorAll('.jp-grade').forEach(function (inp) {
+          if (inp.dataset.listener === b.dataset.listener && inp.dataset.course === b.dataset.course) payload[inp.dataset.field] = inp.value;
+        });
+        journalUpdate(payload).catch(function () {});
+      };
+    });
+    root.querySelectorAll('[data-jremove]').forEach(function (b) {
+      b.onclick = function () {
+        if (!confirm(L('Угуучуну курстан чыгарасызбы? Ал «Чыгарылган» деп белгиленет, маалыматы өчпөйт.', 'Исключить слушателя из курса? Он будет отмечен как «Исключён», данные не удаляются.'))) return;
+        journalUpdate({ op: 'removeListener', username: b.dataset.user, courseId: b.dataset.course, listenerId: b.dataset.listener }).catch(function () {});
+      };
+    });
+    root.querySelectorAll('[data-jrestore]').forEach(function (b) {
+      b.onclick = function () { journalUpdate({ op: 'restoreListener', username: b.dataset.user, courseId: b.dataset.course, listenerId: b.dataset.listener }).catch(function () {}); };
+    });
+    function openListenerModal(s) {
+      var g = journalFindGroup(state.journalGroup);
+      if (!g || !d) return;
+      openModal(s ? L('Угуучуну түзөтүү', 'Редактировать слушателя') : L('Угуучу кошуу', 'Добавить слушателя'), journalListenerForm(d, g, s), function (fd) {
+        return journalUpdate({
+          op: s ? 'editListener' : 'addListener', username: g.teacherUsername, courseId: g.courseId, listenerId: s ? s.id : '',
+          name: fd.get('name'), district: fd.get('district'), school: fd.get('school'), gender: fd.get('gender'), phone: fd.get('phone')
+        });
+      });
+    }
+    root.querySelectorAll('[data-jedit]').forEach(function (b) {
+      b.onclick = function () {
+        var g = journalFindGroup(b.dataset.user + '::' + b.dataset.course);
+        var s = g && (g.listeners || []).filter(function (x) { return x.id === b.dataset.listener; })[0];
+        if (s) openListenerModal(s);
+      };
+    });
+    var add = root.querySelector('#jp-add');
+    if (add) add.onclick = function () { openListenerModal(null); };
+
+    root.querySelectorAll('[data-jacc]').forEach(function (b) {
+      b.onclick = function () {
+        var op = b.getAttribute('data-jacc');
+        var username = b.dataset.user;
+        if (op === 'resetPassword') {
+          openModal(L('Сыр сөздү жаңыртуу', 'Сброс пароля') + ': ' + username,
+            '<label class="field"><span>' + esc(L('Жаңы сыр сөз (кеминде 4 белги)', 'Новый пароль (минимум 4 символа)')) + '</span><input name="password" type="password" minlength="4" required autocomplete="new-password"></label>',
+            function (fd) { return journalUpdate({ op: 'resetPassword', username: username, password: String(fd.get('password') || '') }, L('Сыр сөз жаңыртылды ✓', 'Пароль обновлён ✓')); });
+          return;
+        }
+        if (op === 'block' && !confirm(L('Бул аккаунтту бөгөттөйсүзбү? Ал журналга кире албай калат.', 'Заблокировать этот аккаунт? Он не сможет войти в журнал.'))) return;
+        journalUpdate({ op: op, username: username }).catch(function () {});
+      };
+    });
+  }
+
+  function exportJournalCsv() {
+    var d = state.journalData;
+    if (!d) return;
+    var lines = [];
+    lines.push([L('ЧОББИ — Электрондук журнал', 'ЧОИО — Электронный журнал'), d.generatedAt || ''].map(csvCell).join(','));
+    if (state.journalView === 'accounts') {
+      lines.push([L('Аты-жөнү', 'ФИО'), L('Логин', 'Логин'), L('Ролу', 'Роль'), L('Предмет', 'Предмет'), L('Курстар', 'Курсы'), L('Угуучулар', 'Слушатели'), L('Абалы', 'Статус')].map(csvCell).join(','));
+      (d.accounts || []).forEach(function (a) { lines.push([a.fullName, a.username, a.role, a.subject, a.courses, a.listeners, a.status].map(csvCell).join(',')); });
+    } else {
+      var groups = state.journalGroup ? (d.groups || []).filter(function (g) { return g.key === state.journalGroup; }) : journalFilteredGroups();
+      lines.push([L('Мугалим', 'Учитель'), L('Предмет', 'Предмет'), L('Курс', 'Курс'), L('Ф.И.О.', 'Ф.И.О.'), L('Мектеп', 'Школа'), L('Район', 'Район'), L('Жынысы', 'Пол'), L('Катталган', 'Записан'),
+        L('Катышуу %', 'Посещаемость %'), L('Тест', 'Тест'), L('Конспект', 'Конспект'), L('Жалпы балл', 'Общий балл'), L('Деңгээли', 'Уровень'), L('Абалы', 'Статус')].map(csvCell).join(','));
+      groups.forEach(function (g) {
+        journalFilteredListeners(g).forEach(function (s) {
+          lines.push([g.teacherName, g.subject, g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : ''), s.name, s.school, s.district, s.gender, jFmtDate(s.registeredAt),
+            s.attendancePct, s.testScore, s.lessonScore, s.totalScore, s.level, s.status === 'removed' ? L('Чыгарылган', 'Исключён') : L('Катталган', 'Записан')].map(csvCell).join(','));
+        });
+      });
+    }
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'chyi-elektronduk-zhurnal.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
 })();
 
 /* Show/hide toggle (eye) for every password field, including ones added later */

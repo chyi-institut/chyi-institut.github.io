@@ -818,3 +818,35 @@ html, body {
   .cal-list { grid-template-columns: repeat(2, 1fr) !important; }
   .cal-item, .plan-card { break-inside: avoid; }
 }
+
+/* ===== Электрондук журнал (админ панель) ===== */
+.jp-toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin: 6px 0 14px; }
+.jp-tabs, .jp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.jp-cards { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.jp-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 0 0 14px; padding: 12px 14px; background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(40, 30, 90, .06); }
+.jp-filters .field { margin: 0; min-width: 150px; flex: 1 1 150px; }
+.jp-table td, .jp-table th { vertical-align: middle; }
+.jp-empty { text-align: center; padding: 20px; color: #6a6484; }
+.jp-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #fff6dc; color: #6b5200; }
+.jp-group-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 12px; }
+.jp-group-head > div { flex: 1 1 220px; }
+.jp-group-title { margin: 0; font-size: 1.15rem; }
+.jp-group-stats { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 12px; color: #4a4470; }
+.jp-mark { text-align: center; padding: 4px !important; }
+.jp-mark-sel { width: 44px; padding: 4px 2px; border-radius: 8px; border: 1px solid #d9d5ee; text-align: center; }
+.jp-mark-sel[data-kind="+"] { background: #e3f6ea; }
+.jp-mark-sel[data-kind="ж"] { background: #fde6e6; }
+.jp-mark-sel[data-kind="с"] { background: #fff3d6; }
+.jp-day { white-space: nowrap; font-size: .78rem; }
+.jp-grade { width: 76px; padding: 6px 8px; border-radius: 8px; border: 1px solid #d9d5ee; }
+.jp-removed td { opacity: .55; text-decoration: line-through; }
+.jp-removed td:last-child, .jp-removed .pill { text-decoration: none; }
+@media (max-width: 600px) {
+  .jp-filters .field { flex: 1 1 100%; }
+  .jp-actions .btn { flex: 1 1 auto; }
+}
+@media print {
+  .no-print, .sidebar, .topbar { display: none !important; }
+  .main-col { margin: 0 !important; }
+  .jp-removed td { opacity: 1; }
+}

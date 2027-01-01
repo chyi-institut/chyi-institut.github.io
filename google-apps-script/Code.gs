@@ -626,6 +626,14 @@ function handleSaveTeacher(ss, body) {
   const prevSaveAt = (existing && existing.lastTeacherSaveAt) || '';
 
   if (existing) {
+    // Админ панелден коюлган аккаунт абалы (бөгөт, админди бекитүү, сыр сөздү жаңыртуу) эски кардар сактаганда жоголбосун.
+    ['blocked', 'adminApproval'].forEach(function (k) {
+      if (existing[k] !== undefined && teacher[k] === undefined) teacher[k] = existing[k];
+    });
+    if (existing.pinAdminSet) {
+      teacher.pinAdminSet = true;
+      if (existing.pinHash) teacher.pinHash = existing.pinHash;
+    }
     // Предмет сакталсын (клиент жибербей калса)
     if (!teacher.subjectId && existing.subjectId) teacher.subjectId = existing.subjectId;
     if (!teacher.subject && existing.subject) teacher.subject = existing.subject;
@@ -634,6 +642,23 @@ function handleSaveTeacher(ss, body) {
     (teacher.courses || []).forEach(function (ic) {
       const sc = srvMap[ic.id];
       if (!sc) return;
+      // Админ панелден кошулган угуучу жана «чыгарылды» белгиси сакталсын.
+      const srvListeners = {};
+      (sc.listeners || []).forEach(function (x) { if (x && x.id) srvListeners[x.id] = x; });
+      (ic.listeners || []).forEach(function (x) {
+        const sx = x && srvListeners[x.id];
+        if (!sx) return;
+        if (sx.adminStatus !== undefined && x.adminStatus === undefined) x.adminStatus = sx.adminStatus;
+        if (sx.gender && !x.gender) x.gender = sx.gender;
+      });
+      const incomingIds = {};
+      (ic.listeners || []).forEach(function (x) { if (x && x.id) incomingIds[x.id] = true; });
+      (sc.listeners || []).forEach(function (x) {
+        if (x && x.addedBy === 'admin' && x.id && !incomingIds[x.id]) {
+          ic.listeners = ic.listeners || [];
+          ic.listeners.push(Object.assign({}, x, { marks: (ic.dates || []).map(function (_d, di) { return (x.marks && x.marks[di]) || ''; }) }));
+        }
+      });
       if (!ic.subjectId && sc.subjectId) ic.subjectId = sc.subjectId;
       if (!ic.subject && sc.subject) ic.subject = sc.subject;
       // Башка түзмөктөн өзү катталган жаңы угуучулар жоголбосун
@@ -672,6 +697,11 @@ function handleRegisterTeacher(ss, body) {
   const teacher = JSON.parse(JSON.stringify(incoming));
   teacher.username = uname;
   teacher.role = teacher.role === 'admin' ? 'admin' : 'teacher';
+  // Жаңы «Администратор» аккаунту админ панелден бекитилгенге чейин күтөт.
+  delete teacher.blocked;
+  delete teacher.pinAdminSet;
+  if (teacher.role === 'admin') teacher.adminApproval = 'pending';
+  else delete teacher.adminApproval;
   teacher.courses = Array.isArray(teacher.courses) ? teacher.courses : [];
   const nowIso = new Date().toISOString();
   teacher.updatedAt = nowIso;
