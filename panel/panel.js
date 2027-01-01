@@ -1112,7 +1112,7 @@
           '</div>' +
         '</div>' +
         (filtered.length ? '<div class="table-wrap"><table class="data-table"><thead><tr>' +
-          '<th>Аты-жөнү / ПИН</th><th>Район · Мектеп</th><th>Курс</th><th>Абалы</th><th>Аракет</th>' +
+          '<th>Аты-жөнү / ПИН</th><th>Район · Мектеп</th><th>Курс</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>Абалы</th><th>Аракет</th>' +
         '</tr></thead><tbody>' +
           filtered.map(function (t, i) {
             var pillCls = t.status === 'Уруксат берилди' ? 'pill-ok' : (t.status === 'Өчүрүлгөн' ? 'pill-danger' : 'pill-warn');
@@ -1120,6 +1120,7 @@
               '<td><strong>' + esc(t.name) + '</strong><div class="item-meta">ПИН: ' + esc(t.pin) + (t.registeredAt ? ' · ' + esc(t.registeredAt) : '') + '</div></td>' +
               '<td>' + esc(t.district ? t.district + ' — ' + t.school : t.schoolRaw) + '</td>' +
               '<td>' + esc(t.courseName) + '</td>' +
+              '<td>' + esc(t.gender ? reportGenderLabel(t.gender) : '—') + '</td>' +
               '<td><span class="pill ' + pillCls + '">' + esc(t.status) + '</span></td>' +
               '<td><div class="item-actions">' +
                 (t.status !== 'Уруксат берилди' ? '<button type="button" class="btn btn-ok btn-sm" data-tset="Уруксат берилди" data-idx="' + i + '">' + esc(tr('approve')) + '</button>' : '') +
@@ -1229,11 +1230,12 @@
             '<td>' + esc(t.district || '—') + '</td>' +
             '<td>' + esc(t.school || '—') + '</td>' +
             '<td>' + esc(t.course || '—') + '</td>' +
+            '<td>' + esc(t.gender ? reportGenderLabel(t.gender) : '—') + '</td>' +
             '<td class="num">' + esc(t.completedModules || '0/6') + (t.avgScore ? ' · ' + esc(t.avgScore) : '') + '</td>' +
             '<td><span class="' + reportStatusBadgeClass(t.status) + '">' + esc(reportStatusLabel(t.status)) + '</span></td>' +
           '</tr>';
         }).join('')
-      : '<tr><td colspan="7" style="text-align:center;padding:18px;color:#6a6484">' + esc(L('Мугалимдер табылган жок.', 'Учителя не найдены.')) + '</td></tr>';
+      : '<tr><td colspan="8" style="text-align:center;padding:18px;color:#6a6484">' + esc(L('Мугалимдер табылган жок.', 'Учителя не найдены.')) + '</td></tr>';
 
     var bodyHtml =
       '<p class="drill-summary">' + esc(L('Жалпы жазуулар: ', 'Всего записей: ')) + '<strong>' + list.length + '</strong></p>' +
@@ -1245,6 +1247,7 @@
             '<th>' + esc(L('Район', 'Район')) + '</th>' +
             '<th>' + esc(L('Мектеп', 'Школа')) + '</th>' +
             '<th>' + esc(L('Предмет / Курс', 'Предмет / Курс')) + '</th>' +
+            '<th>' + esc(L('Жынысы', 'Пол')) + '</th>' +
             '<th class="num">' + esc(L('Прогресс', 'Прогресс')) + '</th>' +
             '<th>' + esc(L('Абалы', 'Статус')) + '</th>' +
           '</tr></thead>' +

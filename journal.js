@@ -76,6 +76,10 @@
     fullNameLabel: { ky: 'Ф.И.О.', ru: 'Ф.И.О.' },
     districtLabel: { ky: 'Район / Шаар', ru: 'Район / Город' },
     schoolLabel: { ky: 'Мектеп', ru: 'Школа' },
+    genderLabel: { ky: 'Жынысы', ru: 'Пол' },
+    genderPlaceholder: { ky: 'Жынысын тандаңыз', ru: 'Выберите пол' },
+    genderFemale: { ky: 'Аял', ru: 'Женский' },
+    genderMale: { ky: 'Эркек', ru: 'Мужской' },
     enrollButton: { ky: 'Катталуу', ru: 'Записаться' },
     enrollOk: { ky: 'Катталдыңыз ✓', ru: 'Вы записаны ✓' },
     enrollDuplicate: { ky: 'Бул курска мурунтан катталгансыз ✓', ru: 'Вы уже записаны на этот курс ✓' },
@@ -2488,7 +2492,10 @@
       const fullName = document.querySelector('#enroll-fullname').value.trim();
       const district = document.querySelector('#enroll-district').value;
       const school = document.querySelector('#enroll-school').value.trim();
+      const genderEl = document.querySelector('#enroll-gender');
+      const gender = genderEl ? genderEl.value : '';
       if (!teacherUsername || !courseId || !fullName || !district || !school) return;
+      if (genderEl && !gender) { statusEl.className = 'j-status-msg is-error'; statusEl.textContent = (typeof getLang === 'function' && getLang() === 'ru') ? 'Выберите пол.' : 'Жынысын тандаңыз.'; genderEl.focus(); return; }
       const subject = document.querySelector('#enroll-subject')?.value || '';
       const submitBtn = enrollForm.querySelector('[data-action="submit"]');
       if (enrollBusy) return;
@@ -2497,11 +2504,12 @@
       statusEl.textContent = isCloudActive() ? jt('sending') : '';
 
       try {
-        const res = await apiRegisterListener({ teacherUsername, courseId, fullName, district, school, subject });
+        const res = await apiRegisterListener({ teacherUsername, courseId, fullName, district, school, subject, gender });
         statusEl.className = 'j-status-msg is-ok';
         statusEl.textContent = res.alreadyRegistered ? jt('enrollDuplicate') : jt('enrollOk');
         document.querySelector('#enroll-fullname').value = '';
         document.querySelector('#enroll-school').value = '';
+        if (genderEl) genderEl.value = '';
       } catch (err) {
         statusEl.className = 'j-status-msg is-error';
         statusEl.textContent = err.message || netMsg();

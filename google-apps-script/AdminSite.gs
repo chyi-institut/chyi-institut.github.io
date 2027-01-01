@@ -599,7 +599,9 @@ function adminListTeachers_() {
       if (!pSh) continue;
       var lastRow = pSh.getLastRow();
       if (lastRow < 2) continue;
+      var genderCol = genderColumnIndex_(pSh);
       var numCols = Math.min(Math.max(pSh.getLastColumn(), 9), 12);
+      if (genderCol >= 0) numCols = Math.max(numCols, genderCol + 1);
       var vals = pSh.getRange(2, 1, lastRow - 1, numCols).getValues();
       for (var i = 0; i < vals.length; i++) {
         var pr = vals[i];
@@ -629,6 +631,7 @@ function adminListTeachers_() {
           school: school,
           schoolRaw: schoolRaw,
           pin: extractPinFromRow_(emailRaw),
+          gender: (genderCol >= 0 ? genderFromCell_(pr[genderCol]) : '') || genderFromIdentifier_(emailRaw),
           emailRaw: emailRaw,
           completedModules: String(pr[4] || ''),
           avgScore: String(pr[5] || ''),
@@ -746,7 +749,7 @@ var CHUY_DISTRICTS = [
   'Бишкек шаары'
 ];
 var DISTRICT_UNSPECIFIED = 'Район көрсөтүлгөн эмес';
-var REPORT_CACHE_KEY = 'chyi_admin_reports_raw_v2'; // v2: gender / noCertReason / certIso
+var REPORT_CACHE_KEY = 'chyi_admin_reports_raw_v3'; // v2: gender / noCertReason / certIso
 var REPORT_CACHE_TTL_SEC = 60;
 var REPORT_INCOMPLETE_DAYS = 30;
 
@@ -864,6 +867,27 @@ function readCourseProgressMap_(cSs, tz) {
 
 // Жынысы ПИНдин биринчи цифрасынан: 1 — аял, 2 — эркек. ПИН таблицада ачык сакталса гана
 // аныкталат; хэштелген псевдо-дарек (p…@pin.chyi-institut.kg) же кадимки email болсо '' (белгисиз).
+// Каттоодо тандалган жынысы «Катышуучулар» барагынын «Жынысы» тилкесинде (адатта M).
+function genderFromCell_(value) {
+  var s = String(value || '').trim().toLowerCase();
+  if (!s) return '';
+  if (/^(f|female|аял|жен)/.test(s)) return 'f';
+  if (/^(m|male|эркек|муж)/.test(s)) return 'm';
+  return '';
+}
+
+/** «Жынысы» / «Пол» тилкесинин индекси (0дөн). Баш аталышы боюнча, болбосо M (13-тилке) «Жынысы» болсо. */
+function genderColumnIndex_(pSh) {
+  var lastCol = pSh.getLastColumn();
+  if (lastCol < 1) return -1;
+  var headers = pSh.getRange(1, 1, 1, lastCol).getValues()[0];
+  for (var c = 0; c < headers.length; c++) {
+    var h = String(headers[c] || '').trim().toLowerCase();
+    if (h === 'жынысы' || h === 'пол' || h === 'gender') return c;
+  }
+  return -1;
+}
+
 function genderFromIdentifier_(emailRaw) {
   var s = String(emailRaw || '').trim().replace(/[\s-]+/g, '');
   var m = /^([12])\d{13}(?:@|$)/.exec(s);
@@ -915,7 +939,9 @@ function collectRawReportData_() {
       if (lastRow < 2) continue;
 
       var progMap = readCourseProgressMap_(cSs, tz);
+      var genderCol = genderColumnIndex_(pSh);
       var numCols = Math.min(Math.max(pSh.getLastColumn(), 9), 12);
+      if (genderCol >= 0) numCols = Math.max(numCols, genderCol + 1);
       var vals = pSh.getRange(2, 1, lastRow - 1, numCols).getValues();
 
       for (var i = 0; i < vals.length; i++) {
@@ -924,6 +950,7 @@ function collectRawReportData_() {
         var schoolRaw = String(pr[2] || '').trim();
         var emailRaw = String(pr[3] || '').trim();
         if (!name && !emailRaw) continue;
+        var storedGender = genderCol >= 0 ? genderFromCell_(pr[genderCol]) : '';
 
         var reg = parseSheetDate_(pr[0], tz);
         var districtRaw = '';
@@ -963,7 +990,7 @@ function collectRawReportData_() {
           avgScore: avgScore,
           certDate: (prog && prog.certDate) || '',
           courseState: (prog && prog.courseState) || '',
-          gender: genderFromIdentifier_(emailRaw),
+          gender: storedGender || genderFromIdentifier_(emailRaw),
           noCertReason: noCertReason,
           certIso: (prog && prog.certDate) || ''
         });

@@ -27,8 +27,8 @@
   <script src="auth-epoch.js?v=20261231wipe"></script>
   <script src="courses.js?v=20261212" defer></script>
   <script src="qr.js?v=c3portal1" defer></script>
-  <script src="portal.js?v=20270101role" defer></script>
-  <script src="cabinet.js?v=20261231pin" defer></script>
+  <script src="portal.js?v=20270101gender" defer></script>
+  <script src="cabinet.js?v=20270101gender" defer></script>
 </head>
 <body class="portal-page" data-page-title-ky="Менин курстарым · Чүй облустук билим берүү институту" data-page-title-ru="Мои курсы · Чуйский областной институт образования" data-page-description-ky="Мугалимдин жеке кабинети: АИС «Мугалим» профили, 20 курс жана сертификат." data-page-description-ru="Личный кабинет учителя: профиль АИС «Мугалим», 20 курсов и сертификат.">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -85,6 +85,7 @@
         <div class="field-grid">
           <label class="field-wide"><span data-t="fullName">Ф.И.О. (Толук аты-жөнү)</span><input id="profile-name" name="name" autocomplete="name" maxlength="160" required></label>
           <label><span data-t="pinLabel">ПИН / ИЖН (АИС «Мугалим», 14 цифра)</span><input id="profile-pin" name="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="14 цифра, мис.: 20101199000123" data-placeholder="pinPlaceholder"></label>
+          <label><span data-t="genderLabel">Жынысы</span><select id="profile-gender" name="gender" required><option value="" data-t="genderPlaceholder">Жынысын тандаңыз</option><option value="f" data-t="genderFemale">Аял</option><option value="m" data-t="genderMale">Эркек</option></select></label>
           <label><span data-t="district">Район / Шаар</span><select id="profile-district" name="district" required></select></label>
           <label><span data-t="school">Мектептин аталышы</span><input id="profile-school" name="school" autocomplete="organization" maxlength="180" required></label>
           <label><span data-t="subject">Предмет</span><select id="profile-subject" name="subject" required></select></label>

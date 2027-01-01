@@ -19,7 +19,7 @@
   <script src="portal.js?v=20261231pin" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213d" defer></script>
-  <script src="journal.js?v=20261231nocab" defer></script>
+  <script src="journal.js?v=20270101gender" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
 <body class="journal-page home-redesign journal-simple" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
@@ -148,6 +148,14 @@
             <label class="j-field">
               <span data-j="fullNameLabel">Ф.И.О.</span>
               <input id="enroll-fullname" name="fullname" autocomplete="name" required>
+            </label>
+            <label class="j-field">
+              <span data-j="genderLabel">Жынысы</span>
+              <select id="enroll-gender" name="gender" required>
+                <option value="" data-j="genderPlaceholder">Жынысын тандаңыз</option>
+                <option value="Аял" data-j="genderFemale">Аял</option>
+                <option value="Эркек" data-j="genderMale">Эркек</option>
+              </select>
             </label>
             <label class="j-field">
               <span data-j="districtLabel">Район / Шаар</span>

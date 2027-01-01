@@ -48,6 +48,11 @@
       ru: 'Не удалось связаться с сервером проверки ПИН.',
     },
     district: { ky: 'Район / Шаар', ru: 'Район / Город' },
+    genderLabel: { ky: 'Жынысы', ru: 'Пол' },
+    genderPlaceholder: { ky: 'Жынысын тандаңыз', ru: 'Выберите пол' },
+    genderFemale: { ky: 'Аял', ru: 'Женский' },
+    genderMale: { ky: 'Эркек', ru: 'Мужской' },
+    genderRequired: { ky: 'Жынысын тандаңыз.', ru: 'Выберите пол.' },
     school: { ky: 'Мектептин аталышы', ru: 'Название школы' },
     subject: { ky: 'Предмет', ru: 'Предмет' },
     email: { ky: 'Email (милдеттүү эмес)', ru: 'Email (необязательно)' },
@@ -339,6 +344,7 @@ function isStrictKyrgyzPin(value) {
       school: typeof raw.school === 'string' ? raw.school : '',
       subject: typeof raw.subject === 'string' ? raw.subject : '',
       email: typeof raw.email === 'string' ? raw.email : '',
+      gender: typeof raw.gender === 'string' ? raw.gender : '',
     };
   }
 
@@ -350,6 +356,7 @@ function isStrictKyrgyzPin(value) {
       school: String(profile.school || '').trim(),
       subject: String(profile.subject || ''),
       email: String(profile.email || '').trim(),
+      gender: profile.gender !== undefined ? String(profile.gender || '') : String(readJson(PROFILE_KEY, {}).gender || ''),
     }));
   }
 

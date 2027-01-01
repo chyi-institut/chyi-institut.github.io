@@ -9,6 +9,7 @@
     name: document.querySelector('#profile-name'),
     pin: document.querySelector('#profile-pin'),
     district: document.querySelector('#profile-district'),
+    gender: document.querySelector('#profile-gender'),
     school: document.querySelector('#profile-school'),
     subject: document.querySelector('#profile-subject'),
     email: document.querySelector('#profile-email'),
@@ -41,6 +42,10 @@
   function applyProfile(profile) {
     fields.name.value = profile.name || '';
     if (fields.pin) fields.pin.value = profile.pin || '';
+    if (fields.gender) {
+      const pin = fields.pin ? window.CHYI.normalizePin(fields.pin.value) : '';
+      fields.gender.value = profile.gender === 'f' || profile.gender === 'm' ? profile.gender : (/^[12]\d{13}$/.test(pin) ? (pin[0] === '1' ? 'f' : 'm') : '');
+    }
     fields.district.value = profile.district || '';
     fields.school.value = profile.school || '';
     fields.subject.value = profile.subject || '';
@@ -52,6 +57,7 @@
       name: fields.name.value.trim(),
       pin: fields.pin ? window.CHYI.normalizePin(fields.pin.value) : '',
       district: fields.district.value,
+      gender: fields.gender ? fields.gender.value : undefined,
       school: fields.school.value.trim(),
       subject: fields.subject.value,
       email: fields.email.value.trim(),
@@ -204,6 +210,16 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const profile = readForm();
+    if (fields.gender && !profile.gender && /^[12]\d{13}$/.test(profile.pin || '')) {
+      profile.gender = profile.pin[0] === '1' ? 'f' : 'm';
+      fields.gender.value = profile.gender;
+    }
+    if (fields.gender && !profile.gender) {
+      profileMessage = '';
+      status.textContent = window.CHYI.t('genderRequired');
+      fields.gender.focus();
+      return;
+    }
     if (!profile.name || !profile.district || !profile.school || !profile.subject) {
       profileMessage = 'profileInvalid';
       status.textContent = window.CHYI.t(profileMessage);
@@ -561,3 +577,15 @@
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   document.addEventListener('chyi-language', refresh);
 }());
+
+// Жынысы: ПИН жазылганда автоматтык тандалат (1 — аял, 2 — эркек), кол менен өзгөртсө болот.
+(function () {
+  const pinEl = document.querySelector('#profile-pin');
+  const gEl = document.querySelector('#profile-gender');
+  if (!pinEl || !gEl) return;
+  gEl.addEventListener('change', () => { gEl.dataset.touched = '1'; });
+  pinEl.addEventListener('input', () => {
+    const pin = window.CHYI.normalizePin(pinEl.value);
+    if (/^[12]\d{13}$/.test(pin) && (!gEl.dataset.touched || !gEl.value)) gEl.value = pin[0] === '1' ? 'f' : 'm';
+  });
+})();

@@ -49,6 +49,12 @@
       district: 'Район',
       districtPlaceholder: 'Районду тандаңыз',
       districtRequired: 'Районду тандаңыз.',
+      genderLabel: 'Жынысы',
+      genderPlaceholder: 'Жынысын тандаңыз',
+      genderFemale: 'Аял',
+      genderMale: 'Эркек',
+      genderRequired: 'Жынысын тандаңыз.',
+      genderHint: 'ПИН боюнча автоматтык тандалат, өзгөртсө болот.',
       school: 'Мектеп / Билим берүү уюму',
       email: 'Электрондук почта (Email)',
       emailOptional: 'Электрондук почта (Email, милдеттүү эмес)',
@@ -234,6 +240,12 @@
       district: 'Район',
       districtPlaceholder: 'Выберите район',
       districtRequired: 'Выберите район.',
+      genderLabel: 'Пол',
+      genderPlaceholder: 'Выберите пол',
+      genderFemale: 'Женский',
+      genderMale: 'Мужской',
+      genderRequired: 'Выберите пол.',
+      genderHint: 'Выбирается автоматически по ПИН, можно изменить.',
       school: 'Школа / Образовательная организация',
       email: 'Электронная почта (Email)',
       emailOptional: 'Электронная почта (Email, необязательно)',
@@ -792,6 +804,48 @@ function isStrictKyrgyzPin(value) {
       }
     }
 
+    /* ---- Жынысы (Аял / Эркек) ---- */
+    function normalizeGender(v) {
+      var t = String(v || '').trim().toLowerCase();
+      if (!t) return '';
+      if (/^(f|female|аял|жен|женский|женщина)/.test(t)) return 'f';
+      if (/^(m|male|эркек|муж|мужской|мужчина)/.test(t)) return 'm';
+      return '';
+    }
+    function genderLabelKy(g) { return g === 'f' ? 'Аял' : g === 'm' ? 'Эркек' : ''; }
+    function genderFromPin(pin) {
+      var q = normalizePin(pin);
+      if (!/^[12][0-9]{13}$/.test(q)) return '';
+      return q.charAt(0) === '1' ? 'f' : 'm';
+    }
+    function readGenderMap() {
+      var m = readJSON(localStorage, 'chyi_gender_map_v1', {});
+      return m && typeof m === 'object' ? m : {};
+    }
+    function rememberGender(keys, g) {
+      g = normalizeGender(g);
+      if (!g) return;
+      try {
+        var map = readGenderMap();
+        keys.forEach(function (k) { k = String(k || '').trim().toLowerCase(); if (k) map[k] = g; });
+        localStorage.setItem('chyi_gender_map_v1', JSON.stringify(map));
+      } catch (e) {}
+    }
+    function knownGender(keys) {
+      var map = readGenderMap();
+      for (var i = 0; i < keys.length; i++) {
+        var k = String(keys[i] || '').trim().toLowerCase();
+        var g = k ? normalizeGender(map[k]) : '';
+        if (g) return g;
+      }
+      return '';
+    }
+    function recordGender(rec) {
+      if (!rec) return '';
+      var pin = normalizePin(rec.pin);
+      return normalizeGender(rec.gender) || knownGender([pin && ('pin:' + pin), rec.cloudEmail, rec.email]) || genderFromPin(pin);
+    }
+
     function readPortalProfile() {
       var raw = readJSON(localStorage, KEYS.portalProfile, {});
       return {
@@ -800,14 +854,15 @@ function isStrictKyrgyzPin(value) {
         district: typeof raw.district === 'string' ? raw.district : '',
         school: typeof raw.school === 'string' ? raw.school.trim() : '',
         subject: typeof raw.subject === 'string' ? raw.subject : '',
-        email: typeof raw.email === 'string' ? raw.email.trim() : ''
+        email: typeof raw.email === 'string' ? raw.email.trim() : '',
+        gender: typeof raw.gender === 'string' ? raw.gender : ''
       };
     }
 
     function writePortalProfile(profile) {
       var prev = readPortalProfile();
       if (profile.pin && prev.pin && normalizePin(profile.pin) !== prev.pin) {
-        prev = {name:'',pin:'',district:'',school:'',subject:'',email:''};
+        prev = {name:'',pin:'',district:'',school:'',subject:'',email:'',gender:''};
       }
       var nextPin = normalizePin(profile.pin) || prev.pin;
       var nextEmail = String(profile.email || '').trim() || prev.email;
@@ -817,7 +872,8 @@ function isStrictKyrgyzPin(value) {
         district: String(profile.district || prev.district || ''),
         school: String(profile.school || prev.school || '').trim(),
         subject: String(prev.subject || profile.subject || course.id || ''),
-        email: nextEmail
+        email: nextEmail,
+        gender: genderLabelKy(normalizeGender(profile.gender) || normalizeGender(prev.gender) || knownGender([nextPin && ('pin:' + nextPin)]))
       }));
     }
 
@@ -1054,7 +1110,8 @@ function isStrictKyrgyzPin(value) {
         var salt = stored.cloudSalt || randomHex(16);
         var hashP = stored.cloudHash && stored.cloudSalt && !pass ? Promise.resolve(stored.cloudHash)
           : (pass || stored.pass ? cloudPassHash(pass || stored.pass, salt) : Promise.resolve(''));
-        return cloudPost({ email: email, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec), updated: new Date().toISOString() })
+        var g0 = recordGender(stored) || recordGender(rec);
+        return cloudPost({ email: email, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec), gender: genderLabelKy(g0), updated: new Date().toISOString() })
           .then(function () { return hashP; })
           .then(function (hash) {
             if (!hash) return null;
@@ -1102,7 +1159,7 @@ function isStrictKyrgyzPin(value) {
           if (!fresh.length) return null;
           var scored = course.modules.map(function (m) { var s = p.scores[m.id]; return s && s.total ? s.score / s.total * 100 : null; }).filter(function (x) { return x !== null; });
           return cloudPost({
-            email: rec.cloudEmail, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec),
+            email: rec.cloudEmail, name: rec.name || '', school: cloudSchoolText(rec), district: cloudDistrictText(rec), gender: genderLabelKy(recordGender(rec)),
             completed: completeCount(p) + '/' + course.modules.length,
             average: scored.length ? Math.round(scored.reduce(function (a, b) { return a + b; }, 0) / scored.length) : '',
             practices: course.modules.filter(function (m) { return moduleHasPractice(p, m); }).length,
@@ -1682,6 +1739,10 @@ function isStrictKyrgyzPin(value) {
         portalProf = {name:'',pin:'',district:'',school:'',subject:'',email:''};
       }
       var prePin = state.pendingRegPin || portalProf.pin || '';
+      var preGender = genderFromPin(prePin) || normalizeGender(portalProf.gender) || knownGender([prePin && ('pin:' + normalizePin(prePin))]);
+      var genderOpts = '<option value=""' + (preGender ? '' : ' selected') + '>' + esc(u.genderPlaceholder) + '</option>' +
+        '<option value="f"' + (preGender === 'f' ? ' selected' : '') + '>' + esc(u.genderFemale) + '</option>' +
+        '<option value="m"' + (preGender === 'm' ? ' selected' : '') + '>' + esc(u.genderMale) + '</option>';
       state.pendingRegPin = '';
 
       var quickAisHtml = hasPortalIdentity
@@ -1718,6 +1779,9 @@ function isStrictKyrgyzPin(value) {
             '<div class="field"><label for="regPin">' + esc(u.pinLabel) + '</label>' +
             '<input id="regPin" type="text" inputmode="numeric" maxlength="19" value="' + esc(prePin) + '" placeholder="20101199000123">' +
             '<div class="field-hint pin-auth-info">' + esc(lang === 'ru' ? 'Логин и пароль — ваш ПИН-код. Регистрация нужна один раз.' : 'Логин жана сыр сөз — сиздин ПИН-кодуңуз. Бир жолу гана катталыңыз.') + '</div></div>' +
+            '<div class="field"><label for="regGender">' + esc(u.genderLabel) + '</label>' +
+            '<select id="regGender" required>' + genderOpts + '</select>' +
+            '<div class="field-hint pin-auth-info">' + esc(u.genderHint) + '</div></div>' +
             '<div class="field"><label for="regDistrict">' + esc(u.district) + '</label>' +
             '<select id="regDistrict">' + distOpts + '</select></div>' +
             '<div class="field"><label for="regSchool">' + esc(u.school) + '</label>' +
@@ -1773,6 +1837,17 @@ function isStrictKyrgyzPin(value) {
         '</dialog>';
 
       bindHeaderEvents(gate);
+
+      (function () {
+        var pinEl = document.getElementById('regPin');
+        var gEl = document.getElementById('regGender');
+        if (!pinEl || !gEl) return;
+        gEl.addEventListener('change', function () { gEl.dataset.touched = '1'; });
+        pinEl.addEventListener('input', function () {
+          var g = genderFromPin(pinEl.value);
+          if (g && (!gEl.dataset.touched || !gEl.value)) gEl.value = g;
+        });
+      })();
 
 
 
@@ -1898,6 +1973,13 @@ function isStrictKyrgyzPin(value) {
             });
             return;
           }
+          var genderEl = document.getElementById('regGender');
+          var gender = (genderEl ? normalizeGender(genderEl.value) : '') || genderFromPin(pin);
+          if (!gender) {
+            msgEl.innerHTML = '<div class="notice bad">' + esc(u.genderRequired) + '</div>';
+            if (genderEl) genderEl.focus();
+            return;
+          }
           if (!district) {
             msgEl.innerHTML = '<div class="notice bad">' + esc(u.districtRequired) + '</div>';
             if (districtEl) districtEl.focus();
@@ -1932,8 +2014,10 @@ function isStrictKyrgyzPin(value) {
               school: finalSchool,
               subject: course.id,
               email: email,
-              pass: pass
+              pass: pass,
+              gender: gender
             };
+            rememberGender([pin && ('pin:' + pin), accountKey], gender);
             users[accountKey] = rec;
             saveUsers(users);
             writePortalProfile(rec);

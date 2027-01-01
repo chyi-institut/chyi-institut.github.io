@@ -30,7 +30,7 @@ const LEGACY_SHEET_TEACHERS = 'Teachers_JSON';
 
 const HEADERS = {
   [SHEET_SUMMARY]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Башталышы', 'Аякташы', 'Абалы', 'Угуучулар', 'Орточо катышуу (%)', 'Жүктөм (саат)', 'Жаңыртылды'],
-  [SHEET_LISTENERS]: ['Катталган убакыт', 'Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Ф.И.О.', 'Телефон', 'Район', 'Мектеп', 'Катышты (+)', 'Жок (ж)', 'Себептүү (с)', 'Катышуу (%)', 'Тест', 'Конспект', 'Жалпы балл', 'Деңгээли'],
+  [SHEET_LISTENERS]: ['Катталган убакыт', 'Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Ф.И.О.', 'Телефон', 'Район', 'Мектеп', 'Катышты (+)', 'Жок (ж)', 'Себептүү (с)', 'Катышуу (%)', 'Тест', 'Конспект', 'Жалпы балл', 'Деңгээли', 'Жынысы'],
   [SHEET_ATTENDANCE]: ['Күнү', 'Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Ф.И.О.', 'Район', 'Мектеп', 'Белги'],
   [SHEET_TOPICS]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Күнү', 'Тема', 'Лекция (саат)', 'Практика (саат)', 'Окутуучу', 'Колу'],
   [SHEET_WORKLOAD]: ['Мугалим', 'Предмет / Багыт', 'Курс', 'Курстун аталышы', 'Лекция (план)', 'Лекция (факт)', 'Практ. (план)', 'Практ. (факт)', 'Жетектөө (план)', 'Жетектөө (факт)', 'Консульт. (план)', 'Консульт. (факт)', 'Жалпы (план)', 'Жалпы (факт)'],
@@ -336,6 +336,7 @@ function refreshAllReports(ss, users) {
           numOrEmpty(s.lessonScore),
           g.score,
           g.level,
+          genderLabel_(s.gender),
         ]);
       });
 
@@ -538,6 +539,14 @@ function doGet(e) {
   return jsonResponse({ ok: true, users: users });
 }
 
+/** Жынысы: «Аял» / «Эркек» (ru: Женский / Мужской, f / m). Белгисиз болсо ''. */
+function genderLabel_(value) {
+  const s = String(value || '').trim().toLowerCase();
+  if (/^(f|female|аял|жен)/.test(s)) return 'Аял';
+  if (/^(m|male|эркек|муж)/.test(s)) return 'Эркек';
+  return '';
+}
+
 function handleRegisterListener(ss, body) {
   const users = readAllUsers(ss);
   const uname = normUsername(body.teacherUsername);
@@ -552,6 +561,7 @@ function handleRegisterListener(ss, body) {
   const district = String(body.district || '').trim();
   const school = String(body.school || '').trim();
   if (!name || !district || !school) return { ok: false, error: 'Толук толтуруңуз' };
+  const gender = genderLabel_(body.gender);
   course.listeners = course.listeners || [];
 
   const cInfo = {
@@ -568,8 +578,9 @@ function handleRegisterListener(ss, body) {
       String(s.school || '').trim().toLowerCase() === school.toLowerCase();
   })[0];
   if (dup) {
-    if (phone && !dup.phone) {
-      dup.phone = phone;
+    if ((phone && !dup.phone) || (gender && !dup.gender)) {
+      if (phone && !dup.phone) dup.phone = phone;
+      if (gender && !dup.gender) dup.gender = gender;
       writeUserRowOnly(ss, user);
       users[uname] = user;
       refreshAllReports(ss, users);
@@ -585,6 +596,7 @@ function handleRegisterListener(ss, body) {
     phone: phone,
     district: district,
     school: school,
+    gender: gender,
     registeredAt: nowIso,
     marks: (course.dates || []).map(function () { return ''; }),
     testScore: '',
