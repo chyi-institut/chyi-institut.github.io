@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="panel.css?v=20270101reports2">
   <script src="../courses.js?v=20261231nocab" defer></script>
-  <script src="panel.js?v=20270101reports2" defer></script>
+  <script src="panel.js?v=20270101home" defer></script>
 </head>
 <body>
   <!-- LOGIN VIEW -->
@@ -92,8 +92,8 @@
         <button type="button" class="mobile-close" id="close-sidebar" aria-label="Жабуу">✕</button>
       </div>
       <nav class="side-nav" id="side-nav">
-        <button type="button" class="nav-item is-active" data-section="dashboard">
-          <span class="nav-ico">📊</span><span data-t="navDashboard">Башкы такта</span>
+        <button type="button" class="nav-item is-active" data-section="reports">
+          <span class="nav-ico">📊</span><span data-t="navReports">Башкы такта</span>
         </button>
         <button type="button" class="nav-item" data-section="news">
           <span class="nav-ico">📰</span><span data-t="navNews">Жарыялар</span>
@@ -119,8 +119,8 @@
           <span class="nav-ico">👩‍🏫</span><span data-t="navTeachers">Мугалимдер</span>
           <span class="nav-badge badge-warn" id="badge-pending" hidden>0</span>
         </button>
-        <button type="button" class="nav-item" data-section="reports">
-          <span class="nav-ico">📈</span><span data-t="navReports">Отчёттор</span>
+        <button type="button" class="nav-item" data-section="dashboard">
+          <span class="nav-ico">🗂</span><span data-t="navDashboard">Сайттын абалы</span>
         </button>
         <button type="button" class="nav-item" data-section="contact">
           <span class="nav-ico">📞</span><span data-t="navContact">Байланыш</span>
@@ -139,7 +139,7 @@
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="hamburger" id="open-sidebar" aria-label="Меню">☰</button>
-          <h2 id="section-heading" data-t="navDashboard">Башкы такта</h2>
+          <h2 id="section-heading" data-t="navReports">Башкы такта</h2>
         </div>
         <div class="topbar-right">
           <span class="sync-pill" id="sync-status">● Синхрондолду</span>

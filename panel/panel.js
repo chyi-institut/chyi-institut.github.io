@@ -6,7 +6,7 @@
 
   var state = {
     lang: 'ky',
-    section: 'dashboard',
+    section: 'reports',
     token: '',
     login: '',
     apiUrl: '',
@@ -50,13 +50,13 @@
       changePassBtn: '🔑 Сыр сөздү өзгөртүү',
       openSite: 'Сайтты ачуу ↗',
       panelLabel: 'Админ панель',
-      navDashboard: 'Башкы такта',
+      navDashboard: 'Сайттын абалы',
       navNews: 'Жарыялар',
       navEvents: 'Иш-чаралар',
       navCourses: 'Курстар',
       navNormative: 'Документтер',
       navTeachers: 'Мугалимдер',
-      navReports: 'Отчёттор',
+      navReports: 'Башкы такта',
       navContact: 'Байланыш',
       navMedia: 'Медиа',
       viewPublicSite: '🌐 Сайтты көрүү ↗',
@@ -107,13 +107,13 @@
       changePassBtn: '🔑 Изменить пароль',
       openSite: 'Открыть сайт ↗',
       panelLabel: 'Админ-панель',
-      navDashboard: 'Обзор',
+      navDashboard: 'Состояние сайта',
       navNews: 'Объявления',
       navEvents: 'Мероприятия',
       navCourses: 'Курсы',
       navNormative: 'Документы',
       navTeachers: 'Учителя',
-      navReports: 'Отчёты',
+      navReports: 'Главная панель',
       navContact: 'Контакты',
       navMedia: 'Медиа',
       viewPublicSite: '🌐 Открыть сайт ↗',
@@ -269,7 +269,7 @@
     var titleKey = {
       dashboard: 'navDashboard', news: 'navNews', events: 'navEvents',
       courses: 'navCourses', normative: 'navNormative', teachers: 'navTeachers', reports: 'navReports', contact: 'navContact', media: 'navMedia'
-    }[sec] || 'navDashboard';
+    }[sec] || 'navReports';
     $('section-heading').textContent = tr(titleKey);
     $('sidebar').classList.remove('is-open');
     if (sec === 'reports') {
@@ -283,6 +283,10 @@
 
   function renderSection() {
     var root = $('content-area');
+    if (state.section === 'reports' && state.token && !$('app-view').hidden) {
+      if (!state.reportTimer) startReportAutoRefresh();
+      if (!state.reportData && !state.reportLoading && !state.reportNotDeployed && !state.reportError) { loadReport(false); return; }
+    }
     root.classList.toggle('is-reports', state.section === 'reports');
     if (state.section === 'dashboard') renderDashboard(root);
     else if (state.section === 'news') renderNews(root);
@@ -2029,10 +2033,16 @@
     $('login-view').hidden = true;
     $('app-view').hidden = false;
     loadAllData();
+    if (state.section === 'reports') {
+      state.reportError = '';
+      startReportAutoRefresh();
+      if (!state.reportData && !state.reportLoading) loadReport(false);
+    }
   }
 
   function logout(silent) {
     stopReportAutoRefresh();
+    state.reportTimer = null;
     state.reportData = null;
     state.reportNotDeployed = false;
     if (state.token && !silent) apiCall('admin_logout').catch(function () {});
