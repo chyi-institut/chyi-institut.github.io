@@ -34,7 +34,11 @@
     ky: {
       brandSub: 'Чүй облустук билим берүү институту',
       loginTitle: 'Админ панель',
-      loginDesc: 'Сайттын мазмунун жана мугалимдерге уруксатты башкаруу үчүн кириңиз.',
+      loginDesc: 'Сайттын мазмунун, отчётторду жана электрондук журналды башкаруу үчүн кириңиз.',
+      tabAdmin: '🛡️ Админ',
+      tabTeacher: '👨‍🏫 Мугалим',
+      teacherLoginDesc: 'Институттун окутуучулары үчүн электрондук журналга кирүү. Аккаунтту администрация ачып берет.',
+      teacherLoginBtn: 'Журналга кирүү',
       loginLabel: 'Логин',
       passLabel: 'Сыр сөз',
       apiSetupSummary: '⚙ Сервер дареги (Apps Script Web App URL)',
@@ -78,10 +82,10 @@
       del: 'Өчүрүү',
       hide: 'Жашыруу',
       show: 'Көрсөтүү',
-      approve: '✓ Уруксат берүү',
-      disable: '✕ Өчүрүү',
-      statusPending: 'Каралууда',
-      statusApproved: 'Уруксат берилди',
+      approve: '✓ Бөгөттөн чыгаруу',
+      disable: '✕ Бөгөттөө',
+      statusPending: 'Ачык',
+      statusApproved: 'Ачык',
       statusDisabled: 'Өчүрүлгөн',
       all: 'Баары',
       searchPlaceholder: 'Аты, ПИН, район же мектеп боюнча издөө…',
@@ -92,7 +96,11 @@
     ru: {
       brandSub: 'Чуйский областной институт образования',
       loginTitle: 'Админ-панель',
-      loginDesc: 'Войдите для управления контентом сайта и допусками учителей.',
+      loginDesc: 'Войдите для управления контентом сайта, отчётами и электронным журналом.',
+      tabAdmin: '🛡️ Админ',
+      tabTeacher: '👨‍🏫 Учитель',
+      teacherLoginDesc: 'Вход в электронный журнал для преподавателей института. Аккаунт создаёт администрация.',
+      teacherLoginBtn: 'Войти в журнал',
       loginLabel: 'Логин',
       passLabel: 'Пароль',
       apiSetupSummary: '⚙ Адрес сервера (Apps Script Web App URL)',
@@ -136,11 +144,11 @@
       del: 'Удалить',
       hide: 'Скрыть',
       show: 'Показать',
-      approve: '✓ Разрешить',
-      disable: '✕ Отключить',
-      statusPending: 'Каралууда',
-      statusApproved: 'Уруксат берилди',
-      statusDisabled: 'Өчүрүлгөн',
+      approve: '✓ Разблокировать',
+      disable: '✕ Заблокировать',
+      statusPending: 'Открыт',
+      statusApproved: 'Открыт',
+      statusDisabled: 'Отключён',
       all: 'Все',
       searchPlaceholder: 'Поиск по ФИО, ПИН, району или школе…',
       savedOk: 'Сохранено ✓ Сразу отобразится на сайте.',
@@ -255,12 +263,10 @@
     $('badge-normative').textContent = String(state.normative.length);
     var totalCourses = (window.CHYI_DEPARTMENTS || []).reduce(function (s, d) { return s + d.courses.length; }, 0) || 21;
     $('badge-courses').textContent = String(totalCourses);
-    var pending = state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length;
     var bm = $('badge-media');
     if (bm) bm.textContent = String(state.media.length);
     var bp = $('badge-pending');
-    bp.textContent = String(pending);
-    bp.hidden = pending === 0;
+    if (bp) { bp.textContent = '0'; bp.hidden = true; }
   }
 
   function switchSection(sec) {
@@ -313,15 +319,15 @@
   function renderDashboard(root) {
     var activeNews = state.news.filter(function (x) { return x.active !== false; }).length;
     var activeEvents = state.events.filter(function (x) { return x.active !== false; }).length;
-    var pendingTeachers = state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length;
-    var approvedTeachers = state.teachers.filter(function (t) { return t.status === 'Уруксат берилди'; }).length;
+    var disabledTeachers = state.teachers.filter(function (t) { return t.status === 'Өчүрүлгөн'; }).length;
+    var activeTeachers = state.teachers.length - disabledTeachers;
     var hiddenCourses = state.courses.filter(function (c) { return c.visible === false; }).length;
 
     root.innerHTML =
       '<div class="kpi-grid">' +
         '<div class="kpi-card" data-go="news"><div class="kpi-label">📰 ' + esc(tr('navNews')) + '</div><div class="kpi-value">' + activeNews + '</div><div class="kpi-sub">Жалпы: ' + state.news.length + '</div></div>' +
         '<div class="kpi-card" data-go="events"><div class="kpi-label">📅 ' + esc(tr('navEvents')) + '</div><div class="kpi-value">' + activeEvents + '</div><div class="kpi-sub">Жалпы: ' + state.events.length + '</div></div>' +
-        '<div class="kpi-card" data-go="teachers"><div class="kpi-label">⏳ Каралууда (Угуучу мугалимдер)</div><div class="kpi-value" style="color:' + (pendingTeachers ? '#c62828' : '#138a55') + '">' + pendingTeachers + '</div><div class="kpi-sub">Уруксат алгандар: ' + approvedTeachers + ' / ' + state.teachers.length + '</div></div>' +
+        '<div class="kpi-card" data-go="teachers"><div class="kpi-label">👩‍🏫 ' + esc(L('Угуучу мугалимдер', 'Слушатели-учителя')) + '</div><div class="kpi-value" style="color:#138a55">' + activeTeachers + '</div><div class="kpi-sub">' + esc(L('Жалпы: ', 'Всего: ')) + state.teachers.length + (disabledTeachers ? esc(L(' · Өчүрүлгөн: ', ' · Отключены: ')) + disabledTeachers : '') + '</div></div>' +
         '<div class="kpi-card" data-go="courses"><div class="kpi-label">🎓 ' + esc(tr('navCourses')) + '</div><div class="kpi-value">' + (21 - hiddenCourses) + '</div><div class="kpi-sub">Жашырылган: ' + hiddenCourses + '</div></div>' +
         '<div class="kpi-card" data-go="normative"><div class="kpi-label">📚 ' + esc(tr('navNormative')) + '</div><div class="kpi-value">' + state.normative.length + '</div><div class="kpi-sub">Кошумча документтер</div></div>' +
       '</div>' +
@@ -331,7 +337,7 @@
           '<button type="button" class="btn btn-yellow" id="qa-news">' + esc(tr('addNews')) + '</button>' +
           '<button type="button" class="btn btn-violet" id="qa-event">' + esc(tr('addEvent')) + '</button>' +
           '<button type="button" class="btn btn-outline" id="qa-norm">' + esc(tr('addNorm')) + '</button>' +
-          '<button type="button" class="btn btn-outline" id="qa-teachers">👩‍🏫 Угуучу мугалимдерге уруксат берүү (' + pendingTeachers + ')</button>' +
+          '<button type="button" class="btn btn-outline" id="qa-teachers">👩‍🏫 ' + esc(L('Угуучу мугалимдер', 'Слушатели-учителя')) + ' (' + state.teachers.length + ')</button>' +
         '</div>' +
       '</div>';
 
@@ -1086,21 +1092,20 @@
 
   /* ==================== TEACHERS (ALL 20 SHEETS) ==================== */
   function renderTeachers(root) {
-    var q = state.teacherQuery.toLowerCase();
     var coursesUniq = Array.from(new Set(state.teachers.map(function (t) { return t.courseName; }))).sort();
     var counts = {
       all: state.teachers.length,
-      pending: state.teachers.filter(function (t) { return t.status === 'Каралууда'; }).length,
-      approved: state.teachers.filter(function (t) { return t.status === 'Уруксат берилди'; }).length,
+      active: state.teachers.filter(function (t) { return t.status !== 'Өчүрүлгөн'; }).length,
       disabled: state.teachers.filter(function (t) { return t.status === 'Өчүрүлгөн'; }).length
     };
+    if (state.teacherFilter === 'pending') state.teacherFilter = 'all';
     var filtered = state.teachers.filter(function (t) {
-      if (state.teacherFilter === 'pending' && t.status !== 'Каралууда') return false;
-      if (state.teacherFilter === 'approved' && t.status !== 'Уруксат берилди') return false;
+      if (state.teacherFilter === 'approved' && t.status === 'Өчүрүлгөн') return false;
       if (state.teacherFilter === 'disabled' && t.status !== 'Өчүрүлгөн') return false;
       if (state.teacherCourse && t.courseName !== state.teacherCourse) return false;
-      if (q) {
-        var hay = (t.name + ' ' + t.pin + ' ' + t.district + ' ' + t.school + ' ' + t.courseName).toLowerCase();
+      if (state.teacherQuery) {
+        var q = state.teacherQuery.toLowerCase();
+        var hay = [t.name, t.school, t.district, t.pin, t.courseName, t.gender].join(' ').toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -1108,39 +1113,48 @@
 
     root.innerHTML =
       '<div class="panel-card">' +
-        '<div class="chips">' +
-          '<button type="button" class="chip' + (state.teacherFilter === 'all' ? ' is-active' : '') + '" data-tf="all">Баары (' + counts.all + ')</button>' +
-          '<button type="button" class="chip' + (state.teacherFilter === 'pending' ? ' is-active' : '') + '" data-tf="pending">⏳ Каралууда (' + counts.pending + ')</button>' +
-          '<button type="button" class="chip' + (state.teacherFilter === 'approved' ? ' is-active' : '') + '" data-tf="approved">✓ Уруксат берилди (' + counts.approved + ')</button>' +
-          '<button type="button" class="chip' + (state.teacherFilter === 'disabled' ? ' is-active' : '') + '" data-tf="disabled">✕ Өчүрүлгөн (' + counts.disabled + ')</button>' +
-        '</div>' +
         '<div class="toolbar">' +
-          '<div class="toolbar-filters">' +
-            '<input id="t-q" type="search" placeholder="' + esc(tr('searchPlaceholder')) + '" value="' + esc(state.teacherQuery) + '">' +
-            '<select id="t-course"><option value="">Бардык курстар (20)</option>' +
-              coursesUniq.map(function (c) { return '<option value="' + esc(c) + '"' + (state.teacherCourse === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
-            '</select>' +
+          '<div class="chips">' +
+            '<button type="button" class="chip' + (state.teacherFilter === 'all' ? ' is-active' : '') + '" data-tf="all">' + esc(tr('all')) + ' (' + counts.all + ')</button>' +
+            '<button type="button" class="chip' + (state.teacherFilter === 'approved' ? ' is-active' : '') + '" data-tf="approved">✅ ' + esc(L('Ачык', 'Активные')) + ' (' + counts.active + ')</button>' +
+            '<button type="button" class="chip' + (state.teacherFilter === 'disabled' ? ' is-active' : '') + '" data-tf="disabled">✕ ' + esc(L('Өчүрүлгөн', 'Отключённые')) + ' (' + counts.disabled + ')</button>' +
           '</div>' +
+          '<input type="search" class="search-inp" id="t-q" value="' + esc(state.teacherQuery) + '" placeholder="' + esc(tr('searchPlaceholder')) + '">' +
+          '<select class="select-inp" id="t-course"><option value="">' + esc(L('Бардык курстар', 'Все курсы')) + '</option>' +
+            coursesUniq.map(function (c) { return '<option value="' + esc(c) + '"' + (state.teacherCourse === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+          '</select>' +
         '</div>' +
+        '<p class="hint" style="margin:0 0 12px">' + esc(L('Угуучу мугалимдер бир жолу катталып, ПИН менен дароо эркин кирип окуй алышат. Керек учурда гана аккаунтту бөгөттөөгө же кайра ачууга болот.', 'Слушатели-учителя регистрируются один раз и сразу заходят по ПИН без ожидания. При необходимости можно заблокировать или снова открыть доступ.')) + '</p>' +
         (filtered.length ? '<div class="table-wrap"><table class="data-table"><thead><tr>' +
-          '<th>Аты-жөнү / ПИН</th><th>' + esc(L('Статусу', 'Статус')) + '</th><th>Район · Мектеп</th><th>Курс</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>' + esc(L('Кирүү абалы', 'Доступ')) + '</th><th>Аракет</th>' +
+          '<th>' + esc(L('Аты-жөнү', 'ФИО')) + '</th>' +
+          '<th>' + esc(L('Статусу', 'Статус')) + '</th>' +
+          '<th>' + esc(L('Район / Мектеп', 'Район / Школа')) + '</th>' +
+          '<th>' + esc(L('Курс', 'Курс')) + '</th>' +
+          '<th>' + esc(L('Жынысы', 'Пол')) + '</th>' +
+          '<th>' + esc(L('Модулдар', 'Модули')) + '</th>' +
+          '<th>' + esc(L('Кирүү абалы', 'Доступ')) + '</th>' +
+          '<th>' + esc(L('Аракет', 'Действие')) + '</th>' +
         '</tr></thead><tbody>' +
           filtered.map(function (t, i) {
-            var pillCls = t.status === 'Уруксат берилди' ? 'pill-ok' : (t.status === 'Өчүрүлгөн' ? 'pill-danger' : 'pill-warn');
+            var isBlocked = t.status === 'Өчүрүлгөн';
+            var pillCls = isBlocked ? 'pill-danger' : 'pill-ok';
+            var pillText = isBlocked ? tr('statusDisabled') : tr('statusApproved');
             return '<tr>' +
-              '<td><strong>' + esc(t.name) + '</strong><div class="item-meta">ПИН: ' + esc(t.pin) + (t.registeredAt ? ' · ' + esc(t.registeredAt) : '') + '</div></td>' +
-              '<td><span class="pill ugu-teacher">' + esc(L('Угуучу мугалим', 'Слушатель-учитель')) + '</span></td>' +
-              '<td>' + esc(t.district ? t.district + ' — ' + t.school : t.schoolRaw) + '</td>' +
+              '<td><strong>' + esc(t.name) + '</strong><br><span class="hint">' + esc(t.registeredAt || '') + '</span></td>' +
+              '<td><span class="pill pill-role">' + esc(L('Угуучу мугалим', 'Слушатель-учитель')) + '</span></td>' +
+              '<td>' + esc(t.district || '—') + '<br><span class="hint">' + esc(t.school || '') + '</span></td>' +
               '<td>' + esc(t.courseName) + '</td>' +
-              '<td>' + esc(t.gender ? reportGenderLabel(t.gender) : '—') + '</td>' +
-              '<td><span class="pill ' + pillCls + '">' + esc(t.status) + '</span></td>' +
+              '<td>' + esc(t.gender ? (t.gender === 'f' ? L('Аял', 'Жен.') : t.gender === 'm' ? L('Эркек', 'Муж.') : t.gender) : '—') + '</td>' +
+              '<td>' + esc(t.completedModules || '0/6') + (t.avgScore ? ' · ' + esc(t.avgScore) : '') + '</td>' +
+              '<td><span class="pill ' + pillCls + '">' + esc(pillText) + '</span></td>' +
               '<td><div class="item-actions">' +
-                (t.status !== 'Уруксат берилди' ? '<button type="button" class="btn btn-ok btn-sm" data-tset="Уруксат берилди" data-idx="' + i + '">' + esc(tr('approve')) + '</button>' : '') +
-                (t.status !== 'Өчүрүлгөн' ? '<button type="button" class="btn btn-danger btn-sm" data-tset="Өчүрүлгөн" data-idx="' + i + '">' + esc(tr('disable')) + '</button>' : '') +
+                (isBlocked
+                  ? '<button type="button" class="btn btn-ok btn-sm" data-tset="Уруксат берилди" data-idx="' + i + '">' + esc(tr('approve')) + '</button>'
+                  : '<button type="button" class="btn btn-danger btn-sm" data-tset="Өчүрүлгөн" data-idx="' + i + '">' + esc(tr('disable')) + '</button>') +
               '</div></td>' +
             '</tr>';
           }).join('') +
-        '</tbody></table></div>' : '<div class="empty-state">Бул чыпка боюнча угуучу мугалим табылган жок.</div>') +
+        '</tbody></table></div>' : '<div class="empty-state">' + esc(L('Бул чыпка боюнча угуучу мугалим табылган жок.', 'По этому фильтру слушатели-учителя не найдены.')) + '</div>') +
       '</div>';
 
     root.querySelectorAll('[data-tf]').forEach(function (b) {
@@ -1221,16 +1235,14 @@
 
   function reportStatusLabel(st) {
     if (st === 'certified') return L('Сертификат алды', 'Получил(а) сертификат');
-    if (st === 'studying') return L('Окуп жатат', 'Обучается');
     if (st === 'no_cert') return L('Сертификат ала алган жок', 'Не получил(а) сертификат');
-    return L('Күтүүдө', 'В ожидании');
+    return L('Окуп жатат', 'Обучается');
   }
 
   function reportStatusBadgeClass(st) {
     if (st === 'certified') return 'r-badge r-badge-cert';
-    if (st === 'studying') return 'r-badge r-badge-study';
     if (st === 'no_cert') return 'r-badge r-badge-nocert';
-    return 'r-badge r-badge-pending';
+    return 'r-badge r-badge-study';
   }
 
   function openReportDrillModal(title, list) {
@@ -1367,11 +1379,11 @@
 
     var districtCards = (d.byDistrict || []).map(function (r, i) {
       var val = r.uniqueTotal != null ? r.uniqueTotal : r.total;
-      return reportMiniCard('data-drill-district="' + esc(r.district) + '"', REPORT_DISTRICT_ICONS[i % REPORT_DISTRICT_ICONS.length], r.district, val, r.certified || 0, r.studying || 0);
+      return reportMiniCard('data-drill-district="' + esc(r.district) + '"', REPORT_DISTRICT_ICONS[i % REPORT_DISTRICT_ICONS.length], r.district, val, r.certified || 0, (r.studying || 0) + (r.pending || 0));
     }).join('');
 
     var subjectCards = (d.byCourse || []).map(function (c) {
-      return reportMiniCard('data-drill-course="' + esc(c.course) + '"', reportSubjectIcon(c.course), c.course, c.total || 0, c.certified || 0, c.studying || 0);
+      return reportMiniCard('data-drill-course="' + esc(c.course) + '"', reportSubjectIcon(c.course), c.course, c.total || 0, c.certified || 0, (c.studying || 0) + (c.pending || 0));
     }).join('');
 
     return '<div class="ais-dash">' +
@@ -1384,9 +1396,9 @@
           { icon: '👩', label: L('аялдар', 'женщины'), value: femaleVal, tone: 'tone-beige' },
           { icon: '👨', label: L('эркектер', 'мужчины'), value: maleVal, tone: 'tone-blue' }
         ]) +
-        reportBigCard('ais-studying', '📘', L('Окуп жатат', 'Обучаются'), se.studying, [
-          { icon: '✅', label: L('Уруксат берилди', 'Допущены'), value: se.studying || 0, tone: 'tone-green' },
-          { icon: '⏳', label: L('Күтүүдө', 'Ожидают'), value: se.pending || 0, tone: 'tone-beige' }
+        reportBigCard('ais-studying', '📘', L('Окуп жатат', 'Обучаются'), (se.studying || 0) + (se.pending || 0), [
+          { icon: '📖', label: L('Учурда активдүү', 'Активные'), value: (se.studying || 0) + (se.pending || 0), tone: 'tone-green' },
+          { icon: '📋', label: L('Жалпы жазылуу', 'Всего записей'), value: se.total || 0, tone: 'tone-beige' }
         ]) +
         reportBigCard('ais-cert', '🎓', L('Сертификат алды', 'Получили сертификат'), se.certified, [
           { icon: '📅', label: L('Ушул айда', 'В этом месяце'), value: monthVal, tone: 'tone-green' },
@@ -1777,18 +1789,17 @@
       L('Окуп жатат', 'Обучаются'),
       L('Сертификат алды', 'Получили сертификат'),
       L('Сертификат ала алган жок', 'Не получили сертификат'),
-      L('Күтүүдө', 'В ожидании'),
       L('Аялдар', 'Женщины'),
       L('Эркектер', 'Мужчины')
     ].map(csvCell).join(','));
     function gcell(g, k) { return g && (Number(g.female) + Number(g.male)) > 0 ? g[k] : '—'; }
     (d.byDistrict || []).forEach(function (r) {
-      lines.push([r.district, r.uniqueTotal, r.total, r.studying, r.certified, r.no_cert, r.pending, gcell(r.gender, 'female'), gcell(r.gender, 'male')].map(csvCell).join(','));
+      lines.push([r.district, r.uniqueTotal, r.total, (r.studying || 0) + (r.pending || 0), r.certified, r.no_cert, gcell(r.gender, 'female'), gcell(r.gender, 'male')].map(csvCell).join(','));
     });
     var su = (d.summary && d.summary.uniqueTeachers) || {};
     var se = (d.summary && d.summary.enrollments) || {};
     var sg = d.details && d.details.gender;
-    lines.push([L('ЖАЛПЫСЫ', 'ИТОГО'), su.total || 0, se.total || 0, se.studying || 0, se.certified || 0, se.no_cert || 0, se.pending || 0, gcell(sg, 'female'), gcell(sg, 'male')].map(csvCell).join(','));
+    lines.push([L('ЖАЛПЫСЫ', 'ИТОГО'), su.total || 0, se.total || 0, (se.studying || 0) + (se.pending || 0), se.certified || 0, se.no_cert || 0, gcell(sg, 'female'), gcell(sg, 'male')].map(csvCell).join(','));
     lines.push('');
 
     // Section 2: By Subject
@@ -1800,12 +1811,11 @@
       L('Окуп жатат', 'Обучаются'),
       L('Сертификат алды', 'Получили сертификат'),
       L('Сертификат ала алган жок', 'Не получили сертификат'),
-      L('Күтүүдө', 'В ожидании'),
       L('Аялдар', 'Женщины'),
       L('Эркектер', 'Мужчины')
     ].map(csvCell).join(','));
     (d.byCourse || []).forEach(function (c) {
-      lines.push([c.course, c.department, c.total, c.studying, c.certified, c.no_cert, c.pending, gcell(c.gender, 'female'), gcell(c.gender, 'male')].map(csvCell).join(','));
+      lines.push([c.course, c.department, c.total, (c.studying || 0) + (c.pending || 0), c.certified, c.no_cert, gcell(c.gender, 'female'), gcell(c.gender, 'male')].map(csvCell).join(','));
     });
     lines.push('');
 
@@ -1937,16 +1947,15 @@
     byDistrict.forEach(function (r) { if (r.total > maxDist) maxDist = r.total; });
 
     var barRowsHtml = byDistrict.map(function (r) {
+      var rStudy = (r.studying || 0) + (r.pending || 0);
       var wCert = (r.certified / maxDist) * 100;
-      var wStudy = (r.studying / maxDist) * 100;
-      var wPend = (r.pending / maxDist) * 100;
+      var wStudy = (rStudy / maxDist) * 100;
       var wNo = (r.no_cert / maxDist) * 100;
       return '<div class="report-bar-row" data-drill-district="' + esc(r.district) + '" title="' + esc(L('Угуучу мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список слушателей-учителей')) + '">' +
         '<span class="report-bar-name">' + esc(r.district) + '</span>' +
         '<div class="report-bar-track">' +
           (wCert > 0 ? '<span class="report-bar-seg seg-cert" style="width:' + wCert.toFixed(1) + '%" title="' + esc(L('Сертификат алды: ', 'Сертификат: ')) + r.certified + '"></span>' : '') +
-          (wStudy > 0 ? '<span class="report-bar-seg seg-study" style="width:' + wStudy.toFixed(1) + '%" title="' + esc(L('Окуп жатат: ', 'Обучаются: ')) + r.studying + '"></span>' : '') +
-          (wPend > 0 ? '<span class="report-bar-seg seg-pending" style="width:' + wPend.toFixed(1) + '%" title="' + esc(L('Күтүүдө: ', 'Ожидают: ')) + r.pending + '"></span>' : '') +
+          (wStudy > 0 ? '<span class="report-bar-seg seg-study" style="width:' + wStudy.toFixed(1) + '%" title="' + esc(L('Окуп жатат: ', 'Обучаются: ')) + rStudy + '"></span>' : '') +
           (wNo > 0 ? '<span class="report-bar-seg seg-nocert" style="width:' + wNo.toFixed(1) + '%" title="' + esc(L('Ала алган жок: ', 'Без сертификата: ')) + r.no_cert + '"></span>' : '') +
         '</div>' +
         '<span class="report-bar-total">' + r.total + '</span>' +
@@ -2066,7 +2075,6 @@
           '<div class="report-legend">' +
             '<span class="report-legend-item"><i class="report-legend-swatch seg-cert"></i>' + esc(L('Сертификат алды', 'Сертификат')) + '</span>' +
             '<span class="report-legend-item"><i class="report-legend-swatch seg-study"></i>' + esc(L('Окуп жатат', 'Обучаются')) + '</span>' +
-            '<span class="report-legend-item"><i class="report-legend-swatch seg-pending"></i>' + esc(L('Күтүүдө', 'Ожидают')) + '</span>' +
             '<span class="report-legend-item"><i class="report-legend-swatch seg-nocert"></i>' + esc(L('Ала алган жок', 'Без сертификата')) + '</span>' +
           '</div>' +
           '<div class="report-bars">' + barRowsHtml + '</div>' +
@@ -2086,17 +2094,15 @@
                 '<th class="num">' + esc(L('Окуп жатат', 'Обучаются')) + '</th>' +
                 '<th class="num">' + esc(L('Сертификат алды', 'Сертификат')) + '</th>' +
                 '<th class="num">' + esc(L('Ала алган жок', 'Не получили')) + '</th>' +
-                '<th class="num">' + esc(L('Күтүүдө', 'Ожидают')) + '</th>' +
                 '<th class="num">' + esc(L('Сертификат %', 'Сертификат %')) + '</th>' +
               '</tr></thead>' +
               '<tbody>' + distRowsHtml + '</tbody>' +
               '<tfoot><tr>' +
                 '<td>' + esc(L('Жалпысы', 'Итого')) + '</td>' +
                 '<td class="num">' + su.total + (su.total !== se.total ? ' (' + se.total + ')' : '') + '</td>' +
-                '<td class="num">' + se.studying + '</td>' +
+                '<td class="num">' + ((se.studying || 0) + (se.pending || 0)) + '</td>' +
                 '<td class="num">' + se.certified + '</td>' +
                 '<td class="num">' + se.no_cert + '</td>' +
-                '<td class="num">' + se.pending + '</td>' +
                 '<td class="num">' + certPct + '%</td>' +
               '</tr></tfoot>' +
             '</table>' +
@@ -2118,17 +2124,15 @@
                 '<th class="num">' + esc(L('Окуп жатат', 'Обучаются')) + '</th>' +
                 '<th class="num">' + esc(L('Сертификат алды', 'Сертификат')) + '</th>' +
                 '<th class="num">' + esc(L('Ала алган жок', 'Не получили')) + '</th>' +
-                '<th class="num">' + esc(L('Күтүүдө', 'Ожидают')) + '</th>' +
                 '<th class="num">%</th>' +
               '</tr></thead>' +
               '<tbody>' + courseRowsHtml + '</tbody>' +
               '<tfoot><tr>' +
                 '<td colspan="2">' + esc(L('Жалпысы', 'Итого')) + '</td>' +
                 '<td class="num">' + se.total + '</td>' +
-                '<td class="num">' + se.studying + '</td>' +
+                '<td class="num">' + ((se.studying || 0) + (se.pending || 0)) + '</td>' +
                 '<td class="num">' + se.certified + '</td>' +
                 '<td class="num">' + se.no_cert + '</td>' +
-                '<td class="num">' + se.pending + '</td>' +
                 '<td class="num">' + certPct + '%</td>' +
               '</tr></tfoot>' +
             '</table>' +
@@ -2338,11 +2342,127 @@
     el.hidden = !msg;
   }
 
+  var activeLoginTab = 'admin';
+  var isFirstSetupRequired = false;
+
+  function applyLoginTab() {
+    var isTeacher = activeLoginTab === 'teacher';
+    document.querySelectorAll('[data-login-tab]').forEach(function (b) {
+      var on = b.dataset.loginTab === activeLoginTab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    if ($('teacher-login-form')) $('teacher-login-form').hidden = !isTeacher;
+    if ($('first-setup-form')) $('first-setup-form').hidden = isTeacher || !isFirstSetupRequired;
+    if ($('login-form')) $('login-form').hidden = isTeacher || isFirstSetupRequired;
+    if ($('admin-login-desc')) $('admin-login-desc').hidden = isTeacher || isFirstSetupRequired;
+    if ($('api-setup-box')) $('api-setup-box').hidden = isTeacher;
+    if ($('server-check-status') && isTeacher) $('server-check-status').hidden = true;
+  }
+
+  function switchLoginTab(tab) {
+    activeLoginTab = tab === 'teacher' ? 'teacher' : 'admin';
+    applyLoginTab();
+  }
+
+  document.querySelectorAll('[data-login-tab]').forEach(function (b) {
+    b.onclick = function () { switchLoginTab(b.dataset.loginTab); };
+  });
+
   function showFirstSetup(show) {
-    $('first-setup-form').hidden = !show;
-    $('login-form').hidden = !!show;
-    var desc = document.querySelector('.login-desc');
-    if (desc) desc.hidden = !!show;
+    isFirstSetupRequired = !!show;
+    applyLoginTab();
+  }
+
+  function sha256HexAsync(text) {
+    var str = String(text || '');
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      });
+    }
+    return Promise.resolve(str);
+  }
+
+  function journalCloudUrl() {
+    try {
+      var saved = localStorage.getItem('chyi_journal_cloud_url_v1');
+      if (saved) return saved;
+    } catch (e) {}
+    return (window.CHYI_JOURNAL_CONFIG && window.CHYI_JOURNAL_CONFIG.cloudApiUrl) || '';
+  }
+
+  function journalBlockError(u) {
+    if (!u) return '';
+    if (u.blocked === true || u.blocked === 'true') return L('Бул аккаунт администратор тарабынан бөгөттөлгөн.', 'Этот аккаунт заблокирован администратором.');
+    if (u.role === 'admin' && u.adminApproval === 'pending') return L('Администратор аккаунту админ панелде бекитилүүнү күтүп жатат.', 'Аккаунт администратора ожидает подтверждения в админ-панели.');
+    if (u.role === 'admin' && u.adminApproval === 'rejected') return L('Администратор аккаунтуна берилген арыз четке кагылды.', 'Заявка на аккаунт администратора отклонена.');
+    return '';
+  }
+
+  if ($('teacher-login-form')) {
+    $('teacher-login-form').onsubmit = function (e) {
+      e.preventDefault();
+      var errEl = $('teacher-error');
+      errEl.hidden = true;
+      var username = $('teacher-user').value.trim();
+      var password = $('teacher-pass').value;
+      if (!username || !password) {
+        errEl.textContent = L('Логин жана сыр сөздү жазыңыз.', 'Введите логин и пароль.');
+        errEl.hidden = false;
+        return;
+      }
+      var btn = $('teacher-submit');
+      btn.disabled = true;
+      sha256HexAsync(password).then(function (pinHash) {
+        var fetchTeachers;
+        if (window.__CHYI_PANEL_MOCK__ && typeof window.__CHYI_PANEL_MOCK__ === 'function') {
+          fetchTeachers = Promise.resolve(window.__CHYI_PANEL_MOCK__('journal_list_teachers', { username: username, pinHash: pinHash }));
+        } else {
+          var url = journalCloudUrl();
+          if (!url) return Promise.reject(new Error(L('Журнал серверинин дареги коюлган эмес.', 'Не задан адрес сервера журнала.')));
+          var full = url + (url.indexOf('?') !== -1 ? '&' : '?') + 'action=listTeachers&_=' + Date.now();
+          fetchTeachers = fetch(full, { cache: 'no-store', redirect: 'follow' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          });
+        }
+        return fetchTeachers.then(function (data) {
+          var usersMap = (data && data.users) || {};
+          var keyNorm = username.toLowerCase();
+          var matched = null;
+          Object.keys(usersMap).forEach(function (k) {
+            var u = usersMap[k];
+            if (!u) return;
+            if (String(u.username || k).toLowerCase() === keyNorm || String(u.fullName || '').toLowerCase() === keyNorm) {
+              matched = u;
+            }
+          });
+          if (!matched || matched.pinHash !== pinHash) {
+            throw new Error(L('Логин же сыр сөз туура эмес.', 'Неверный логин или пароль.'));
+          }
+          var blockMsg = journalBlockError(matched);
+          if (blockMsg) throw new Error(blockMsg);
+          try {
+            var dbRaw = localStorage.getItem('chyi_journal_db_v2');
+            var dbObj = dbRaw ? JSON.parse(dbRaw) : { version: 2, users: {} };
+            if (!dbObj || typeof dbObj !== 'object') dbObj = { version: 2, users: {} };
+            if (!dbObj.users || typeof dbObj.users !== 'object') dbObj.users = {};
+            Object.keys(usersMap).forEach(function (k) { dbObj.users[k] = usersMap[k]; });
+            localStorage.setItem('chyi_journal_epoch', '20261231jr2');
+            localStorage.setItem('chyi_journal_db_v2', JSON.stringify(dbObj));
+            localStorage.setItem('chyi_journal_session_v2', matched.username);
+          } catch (err) {}
+          $('teacher-pass').value = '';
+          location.href = 'journal.html';
+        });
+      }).catch(function (err) {
+        errEl.textContent = (err && err.message) || L('Журналга кирүү ишке ашкан жок.', 'Не удалось войти в журнал.');
+        errEl.hidden = false;
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    };
   }
 
   function checkFirstSetup(explicit) {
@@ -2534,6 +2654,10 @@
   try { state.token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
   applyLang();
 
+  var urlTab = '';
+  try { urlTab = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+  if (urlTab === 'teacher') switchLoginTab('teacher');
+  else applyLoginTab();
   if (!state.token && !window.__CHYI_PANEL_AUTOLOGIN__) checkFirstSetup(false);
 
   if (state.token || (window.__CHYI_PANEL_MOCK__ && window.__CHYI_PANEL_AUTOLOGIN__)) {
@@ -2683,7 +2807,7 @@
           '<button type="button" class="btn btn-outline btn-sm" id="jp-refresh">↻ ' + esc(L('Жаңыртуу', 'Обновить')) + '</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="jp-csv">⬇ CSV</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="jp-print">🖨 ' + esc(L('Басып чыгаруу', 'Печать')) + '</button>' +
-          '<a class="btn btn-outline btn-sm" href="../journal.html" target="_blank" rel="noopener">' + esc(L('Журналды сайтта ачуу ↗', 'Открыть журнал на сайте ↗')) + '</a>' +
+          '<a class="btn btn-outline btn-sm" href="journal.html" target="_blank" rel="noopener">' + esc(L('Окутуучу журналын ачуу ↗', 'Открыть журнал преподавателя ↗')) + '</a>' +
         '</div>' +
       '</div>';
     var body = '';

@@ -3,6 +3,8 @@
 (function () {
   const DB_KEY = 'chyi_journal_db_v2';
   const SESSION_KEY = 'chyi_journal_session_v2';
+  const isLecturerHost = document.body?.dataset?.journalMode === 'lecturer';
+  const isPublicEnrollHost = !isLecturerHost;
   const CLOUD_URL_KEY = 'chyi_journal_cloud_url_v1';
   // One-time reset after the journal database was cleared. Only journal keys are removed.
   const JOURNAL_EPOCH = '20261231jr2';
@@ -66,6 +68,14 @@
   const JT = {
     navJournal: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
     heroTitle: { ky: 'Электрондук журнал', ru: 'Электронный журнал' },
+    navPanel: { ky: 'Админ панель', ru: 'Админ-панель' },
+    enrollHeroTitle: { ky: 'Курска жазылуу', ru: 'Запись на курс' },
+    enrollCardTitle: { ky: 'Курска жазылуу', ru: 'Запись на курс' },
+    enrollCardSub: { ky: 'Угуучу мугалим катары курстун тизмесине жазылуу үчүн форманы толтуруңуз.', ru: 'Заполните форму, чтобы записаться на курс как слушатель-учитель.' },
+    enrollIntroLead: { ky: 'Чүй облусунун мектептеринен келген угуучу мугалимдер үчүн институттун курстарына жазылуу.', ru: 'Запись слушателей-учителей из школ Чуйской области на курсы института.' },
+    enrollStep1: { ky: 'Предметти жана ачык курсту тандаңыз', ru: 'Выберите предмет и открытый курс' },
+    enrollStep2: { ky: 'Аты-жөнүңүздү, районду жана мектепти жазыңыз', ru: 'Укажите Ф.И.О., район и школу' },
+    enrollStep3: { ky: '«Курска жазылуу» баскычын басыңыз — тизмеге дароо кошуласыз', ru: 'Нажмите «Записаться на курс» — вы сразу попадёте в список' },
     loginTab: { ky: 'Кирүү', ru: 'Вход' },
     enrollTab: { ky: 'Курска жазылуу', ru: 'Запись на курс' },
     loginLabel: { ky: 'Логин', ru: 'Логин' },
@@ -2377,13 +2387,22 @@
   function renderWorkspace() {
     const auth = document.querySelector('#auth-view');
     const wsv = document.querySelector('#workspace-view');
-    const logged = db.users[currentUserKey] || null;
+    const logged = isPublicEnrollHost ? null : (db.users[currentUserKey] || null);
     document.body.classList.toggle('j-has-ws', Boolean(logged));
-    if (!logged) {
+    if (isPublicEnrollHost) {
       if (auth) auth.hidden = false;
       if (wsv) wsv.hidden = true;
       closeMenu();
       refreshEnrollmentCourses();
+      return;
+    }
+    if (!logged) {
+      if (auth) auth.hidden = false;
+      if (wsv) wsv.hidden = true;
+      closeMenu();
+      if (isLecturerHost && !window.__CHYI_JOURNAL_NO_REDIRECT__) {
+        location.replace('index.html?tab=teacher');
+      }
       return;
     }
     if (auth) auth.hidden = true;
@@ -2497,10 +2516,10 @@
     const enrollForm = document.querySelector('#enroll-form');
 
     function showAuthTab(mode) {
-      tabLogin.setAttribute('aria-selected', String(mode === 'login'));
-      tabEnroll.setAttribute('aria-selected', String(mode === 'enroll'));
-      loginForm.hidden = mode !== 'login';
-      enrollForm.hidden = mode !== 'enroll';
+      if (tabLogin) tabLogin.setAttribute('aria-selected', String(mode === 'login'));
+      if (tabEnroll) tabEnroll.setAttribute('aria-selected', String(mode === 'enroll'));
+      if (loginForm) loginForm.hidden = mode !== 'login';
+      if (enrollForm) enrollForm.hidden = mode !== 'enroll';
       if (mode === 'enroll') refreshEnrollmentCourses();
     }
 
@@ -2641,7 +2660,7 @@
       const u = targetUser();
       const c = activeCourse();
       if (!u || !c) return;
-      const url = new URL(location.href);
+      const url = isLecturerHost ? new URL('../journal.html', location.href) : new URL(location.href);
       url.search = '';
       url.searchParams.set('enroll', '1');
       url.searchParams.set('course', c.id);
@@ -2719,6 +2738,10 @@
       currentUserKey = '';
       inspectingUserKey = '';
       safeRemove(SESSION_KEY);
+      if (isLecturerHost && !window.__CHYI_JOURNAL_NO_REDIRECT__) {
+        location.href = 'index.html?tab=teacher';
+        return;
+      }
       renderWorkspace();
     });
 
@@ -2757,6 +2780,9 @@
   (async function boot() {
     await detectBackend();
     initEvents();
+    if (isLecturerHost && currentUserKey && !db.users[currentUserKey] && isCloudActive()) {
+      await apiPullAllTeachers();
+    }
     applyJournalLanguage(); // render immediately (never wait for the network)
     syncBrandHomeLink();
     startSyncLoop();
@@ -2773,7 +2799,7 @@
         safeRemove(SESSION_KEY);
         renderWorkspace();
       }
-      if (!currentUserKey) refreshEnrollmentCourses();
+      if (!currentUserKey || isPublicEnrollHost) refreshEnrollmentCourses();
     }
   }());
 }());

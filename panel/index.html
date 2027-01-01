@@ -10,11 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="panel.css?v=20270101ugu">
+  <link rel="stylesheet" href="panel.css?v=20270101open">
   <script src="../courses.js?v=20261231nocab" defer></script>
   <script src="../district-training.js?v=20270101plan" defer></script>
   <script src="../course-schedule.js?v=20270101plan" defer></script>
-  <script src="panel.js?v=20270101ugu" defer></script>
+  <script src="../journal-config.js?v=20261213d" defer></script>
+  <script src="panel.js?v=20270101open" defer></script>
 </head>
 <body>
   <!-- LOGIN VIEW -->
@@ -27,7 +28,11 @@
           <h1 data-t="loginTitle">Админ панель</h1>
         </div>
       </div>
-      <p class="login-desc" data-t="loginDesc">Сайттын мазмунун жана мугалимдерге уруксатты башкаруу үчүн кириңиз.</p>
+      <div class="login-role-tabs" role="tablist" aria-label="Кирүү түрү">
+        <button type="button" class="login-role-tab is-active" id="login-tab-admin" role="tab" aria-selected="true" data-login-tab="admin" data-t="tabAdmin">🛡️ Админ</button>
+        <button type="button" class="login-role-tab" id="login-tab-teacher" role="tab" aria-selected="false" data-login-tab="teacher" data-t="tabTeacher">👨‍🏫 Мугалим</button>
+      </div>
+      <p class="login-desc" id="admin-login-desc" data-t="loginDesc">Сайттын мазмунун, отчётторду жана электрондук журналды башкаруу үчүн кириңиз.</p>
       <p id="server-check-status" class="hint" role="status" hidden style="margin-bottom:12px"></p>
       <form id="first-setup-form" class="form-stack" autocomplete="off" hidden>
         <h2 style="margin:0;font-size:1.2rem" data-t="firstSetupTitle">Биринчи жолу орнотуу</h2>
@@ -62,6 +67,20 @@
         </label>
         <p id="login-error" class="form-error" hidden></p>
         <button type="submit" class="btn btn-yellow btn-lg" id="login-submit" data-t="loginBtn">Кирүү</button>
+      </form>
+
+      <form id="teacher-login-form" class="form-stack" autocomplete="off" hidden>
+        <p class="login-desc" style="margin:0" data-t="teacherLoginDesc">Институттун окутуучулары үчүн электрондук журналга кирүү. Аккаунтту администрация ачып берет.</p>
+        <label class="field">
+          <span data-t="loginLabel">Логин</span>
+          <input id="teacher-user" type="text" required autocomplete="username" placeholder="Логин">
+        </label>
+        <label class="field">
+          <span data-t="passLabel">Сыр сөз</span>
+          <input id="teacher-pass" type="password" required autocomplete="current-password" placeholder="••••••••">
+        </label>
+        <p id="teacher-error" class="form-error" hidden></p>
+        <button type="submit" class="btn btn-yellow btn-lg" id="teacher-submit" data-t="teacherLoginBtn">Журналга кирүү</button>
       </form>
       <details id="api-setup-box" class="setup-details" style="margin-top:16px">
       <summary data-t="apiSetupSummary">⚙ Сервер дареги (Apps Script Web App URL)</summary>

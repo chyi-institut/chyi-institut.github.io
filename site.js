@@ -158,6 +158,8 @@ const russian = {
   myCoursesLead: 'Профиль, курсы и сертификат',
   elJournal: 'Электронный журнал',
   elJournalLead: 'Посещаемость, нагрузка и экзамен',
+  courseEnroll: 'Запись на курс',
+  courseEnrollLead: 'Запись на курс как слушатель-учитель',
   verifyCert: 'Проверка сертификата',
   guideNav: 'Руководство',
   normativeNav: 'Нормативная база',
@@ -327,7 +329,7 @@ const searchSections = [
   { key: 'about', href: '#about', details: ['brandName', 'aboutBody'] },
   { key: 'address', href: '#address', details: ['streetAddress', 'googleRoute', 'twoGisRoute'] },
   { key: 'contact', href: '#contact', details: ['contactSource'] },
-  { key: 'elJournal', href: 'journal.html', details: ['elJournalLead'] },
+  { key: 'courseEnroll', href: 'journal.html', details: ['courseEnrollLead'] },
   { key: 'verifyCert', href: 'verify.html', details: ['verifyCertLead'] },
 ];
 const linkDetails = {

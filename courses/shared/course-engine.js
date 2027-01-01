@@ -621,16 +621,9 @@ function isStrictKyrgyzPin(value) {
       }
       return current || remembered;
     }
-    /* Админ мугалимди бир жолу бекитет. Бекитиле элек болсо, бир гана «күтүңүз» абалы көрсөтүлөт. */
+    /* Эркин кирүү: угуучу мугалим бир жолу катталып, ПИН менен дароо кире алат.
+       Администрациянын алдын ала уруксаты талап кылынбайт; «Өчүрүлгөн» абалы гана тосот. */
     var approvalMemo = {};
-    var APPROVAL_COURSES = ['kyrgyz-tili', 'angliis-tili', 'orus-tili', 'taryh', 'adam-jana-koom', 'dinderdin-onuguu-taryhy',
-      'matematika', 'informatika', 'fizika', 'himiya', 'biologiya', 'geografiya', 'dene-tarbiya', 'surot-iskusstvo-tehnologiya',
-      'muzyka', 'askerge-cheiinki-dayardyk', 'bashtalgych-klass', 'bala-bakcha', 'inklyuzivdik-bilim-beruu', 'kitepkana', '12-zhyldyk-okuu'];
-    function approvalText() {
-      return lang === 'ru'
-        ? 'Заявка принята. Курс откроется после подтверждения администрацией.'
-        : 'Каттоо кабыл алынды, администрация тастыктагандан кийин курс ачылат.';
-    }
     function accessOnCourse(slug, email) {
       var url = new URL(cloudBaseUrl());
       url.searchParams.set('course', slug);
@@ -639,7 +632,7 @@ function isStrictKyrgyzPin(value) {
       return global.fetch(url.href, { cache: 'no-store', redirect: 'follow' }).then(function (r) { return r.json(); })
         .then(function (d) { return d && d.ok === true ? String(d.access || '') : ''; }).catch(function () { return ''; });
     }
-    /** 'approved' | 'pending' | 'removed' | 'unknown' */
+    /** 'approved' | 'removed' */
     function sharedApproval(rec) {
       if (!cloudEnabled()) return Promise.resolve('approved');
       var pin = normalizePin(rec && rec.pin);
@@ -652,97 +645,28 @@ function isStrictKyrgyzPin(value) {
         return aliasP.then(function (alias) {
           if (alias && ids.indexOf(alias) === -1) ids.push(alias);
           if (isStrictKyrgyzPin(pin) && ids.indexOf(pin) === -1) ids.push(pin);
-          var look = isStrictKyrgyzPin(pin) ? cloudCallCourse(CLOUD_SLUG, { action: 'pinlookup', pin: pin }).then(function (r) {
-            return r && r.ok === true ? r : null;
-          }).catch(function () { return null; }) : Promise.resolve(null);
-          return look.then(function (lk) {
-            if (lk && lk.approval === 'approved') return 'approved';
-            var jobs = [];
-            APPROVAL_COURSES.forEach(function (slug) { ids.forEach(function (id) { jobs.push(accessOnCourse(slug, id).then(function (a) { return { slug: slug, a: a }; })); }); });
-            return Promise.all(jobs).then(function (list) {
-              var approved = false, pending = false, hereRemoved = false, known = false;
-              list.forEach(function (x) {
-                if (!x.a) return;
-                if (x.a !== 'unknown') known = true;
-                if (x.a === 'approved') approved = true;
-                if (x.a === 'pending') pending = true;
-                if (x.a === 'removed' && x.slug === CLOUD_SLUG) hereRemoved = true;
-              });
-              if (approved) return 'approved';
-              if (hereRemoved) return 'removed';
-              if (pending) return 'pending';
-              if (lk && lk.approval === 'pending') return 'pending';
-              // Эч бир курста жазуу жок (жаңы каттоо серверге жете элек) же байланыш жок: мурункудай киргизебиз.
-              return known ? 'pending' : 'unknown';
-            });
-          }).then(function (status) {
-            approvalMemo[memoKey] = { status: status, at: Date.now() };
-            try {
-              if (pin && (status === 'approved' || status === 'pending')) {
-                var cache = readJSON(localStorage, 'chyi_pin_approval_v1', {}) || {};
-                cache[pin] = { status: status, at: Date.now() };
-                localStorage.setItem('chyi_pin_approval_v1', JSON.stringify(cache));
-              }
-            } catch (e) {}
-            return status;
+          if (!ids.length) return 'approved';
+          return Promise.all(ids.map(function (id) { return accessOnCourse(CLOUD_SLUG, id); })).then(function (list) {
+            return list.indexOf('removed') !== -1 ? 'removed' : 'approved';
           });
+        }).then(function (status) {
+          approvalMemo[memoKey] = { status: status, at: Date.now() };
+          return status;
         });
-      }).catch(function () { return 'unknown'; });
+      }).catch(function () { return 'approved'; });
     }
 
     var baseSetSession = setSession;
     var approvalPendingUser = null;
-    var manualAuthAttempt = false;
-    var pendingStatusTimer = null;
-    document.addEventListener('submit', function (ev) {
-      var target = ev.target;
-      if (target && (target.id === 'loginForm' || target.id === 'registerForm') && target.closest('#authGate')) {
-        manualAuthAttempt = true;
-        clearTimeout(pendingStatusTimer);
-        document.querySelectorAll('#authGate .auth-pending-status').forEach(function (el) { el.remove(); });
-      }
-    }, true);
-    document.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('#aisQuickLoginBtn')) manualAuthAttempt = true;
-    }, true);
-    function showPendingStatus() {
-      var form = document.getElementById(state.authTab === 'register' ? 'registerForm' : 'loginForm');
-      if (!form) form = document.getElementById('loginForm') || document.getElementById('registerForm');
-      var button = form && form.querySelector('[type=submit]');
-      if (!button) return;
-      document.querySelectorAll('#authMsg').forEach(function (m) { m.innerHTML = ''; });
-      document.querySelectorAll('#authGate .auth-pending-status').forEach(function (el) { el.remove(); });
-      var statusEl = document.createElement('p');
-      statusEl.className = 'auth-pending-status';
-      statusEl.setAttribute('role', 'status');
-      statusEl.textContent = approvalText();
-      button.after(statusEl);
-      clearTimeout(pendingStatusTimer);
-      pendingStatusTimer = setTimeout(function () { statusEl.remove(); }, 10000);
-    }
     setSession = function (user) {
-      if (!user) manualAuthAttempt = false;
       if (!user || user.__approvalOk || user.email === 'demo@chyi-institut.local' || !cloudEnabled()) return baseSetSession(user);
       var pin = normalizePin(user.pin);
       if (!isStrictKyrgyzPin(pin) && !user.email) return baseSetSession(user);
-      var manual = manualAuthAttempt;
       approvalPendingUser = user;
       sharedApproval(user).then(function (status) {
         if (approvalPendingUser !== user) return;
         approvalPendingUser = null;
-        if (status === 'pending' || status === 'removed') {
-          if (status === 'pending') {
-            if (!manual) {
-              state.pendingAuthNotice = '';
-              state.authTab = 'login';
-              renderAll();
-              return;
-            }
-            state.authTab = 'login';
-            renderAll();
-            showPendingStatus();
-            return;
-          }
+        if (status === 'removed') {
           state.pendingAuthNotice = UI[lang].cloudRemoved;
           state.authTab = 'login';
           renderAll();
@@ -2055,13 +1979,8 @@ function isStrictKyrgyzPin(value) {
             lookupPinElsewhere(pinId).then(function (prof) {
               if (prof) { enrollFromOtherCourse(pinId, prof, msgEl, alreadyNote()); return; }
               return sharedApproval({ pin: pinId }).then(function (status) {
-                if (status === 'pending' || status === 'removed') {
-                  if (status === 'pending') {
-                    state.pendingAuthNotice = '';
-                    showPendingStatus();
-                    return;
-                  }
-                  var text = status === 'removed' ? UI[lang].cloudRemoved : approvalText();
+                if (status === 'removed') {
+                  var text = UI[lang].cloudRemoved;
                   state.pendingAuthNotice = text;
                   var msgs = document.querySelectorAll('#authMsg');
                   var shown = false;

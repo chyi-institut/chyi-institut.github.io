@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3B2888">
   <meta name="description" content="Чүй облустук билим берүү институтунун электрондук журналы.">
-  <title>Электрондук журнал · Чүй облустук билим берүү институту</title>
+  <title>Курска жазылуу · Чүй облустук билим берүү институту</title>
   <link rel="icon" href="institute-logo.jpg?v=067db548" type="image/jpeg">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,13 +16,13 @@
   <link rel="stylesheet" href="guide.css?v=20261216nb">
   <script src="auth-epoch.js?v=20261231wipe"></script>
   <script src="courses.js?v=20261231nocab" defer></script>
-  <script src="portal.js?v=20261231pin" defer></script>
+  <script src="portal.js?v=20270101open" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213d" defer></script>
-  <script src="journal.js?v=20270101ugu" defer></script>
+  <script src="journal.js?v=20270101open" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
-<body class="journal-page home-redesign journal-simple" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
+<body class="journal-page home-redesign journal-simple" data-journal-mode="public" data-page-title-ky="Курска жазылуу · Чүй облустук билим берүү институту" data-page-title-ru="Запись на курс · Чуйский областной институт образования">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
@@ -60,7 +60,7 @@
     <div class="wrap utility-inner">
       <a class="location-link" href="index.html#address" data-portal="index.html#address"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span data-t="address">Дарек</span></a>
       <nav class="utility-portal" aria-label="Журнал жана текшерүү" data-label="portalNav">
-        <a href="journal.html" data-portal="journal.html" aria-current="page" data-j="navJournal">Электрондук журнал</a>
+        <a href="journal.html" data-portal="journal.html" aria-current="page" data-t="courseEnroll">Курска жазылуу</a>
         <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
         <a href="normative.html">Ченемдик база</a>
         <a href="guide.html">Колдонмо</a>
@@ -77,7 +77,7 @@
       </a>
       <nav class="main-nav" id="main-nav" data-label="mainNav">
         <a href="index.html" data-portal="index.html" data-t="home">Башкы бет</a>
-        <a href="journal.html" data-portal="journal.html" aria-current="page" data-j="navJournal">Электрондук журнал</a>
+        <a href="journal.html" data-portal="journal.html" aria-current="page" data-t="courseEnroll">Курска жазылуу</a>
         <a href="verify.html" data-portal="verify.html" data-t="verifyCert">Сертификатты текшерүү</a>
         <a href="normative.html">Ченемдик база</a>
         <a href="guide.html">Колдонмо</a>
@@ -95,7 +95,7 @@
   <main id="main" class="journal-main">
     <section class="journal-hero journal-hero-compact">
       <div class="wrap journal-hero-inner">
-        <h1 data-j="heroTitle">Электрондук журнал</h1>
+        <h1 data-j="enrollHeroTitle">Курска жазылуу</h1>
         <a class="help-link" id="journal-help" href="guide.html#teacher" title="Колдонмо" aria-label="Колдонмо">?</a>
       </div>
     </section>
@@ -104,38 +104,19 @@
     <section class="wrap" id="auth-view">
       <div class="j-auth-single">
         <div class="jr-intro">
-          <p class="jr-intro-lead" data-j="introLead">Курска катышкан угуучу мугалимдерди жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.</p>
+          <p class="jr-intro-lead" data-j="enrollIntroLead">Чүй облусунун мектептеринен келген угуучу мугалимдер үчүн институттун курстарына жазылуу.</p>
           <ol class="jr-steps">
-            <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="step1">Логин жана сыр сөзүңүз менен кириңиз</span></li>
-            <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="step2">Курсуңузду тандап, угуучу мугалимдерди кошуңуз</span></li>
-            <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="step3">Ар бир күнү ким келгенин белгилеңиз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="enrollStep1">Предметти жана ачык курсту тандаңыз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="enrollStep2">Аты-жөнүңүздү, районду жана мектепти жазыңыз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="enrollStep3">«Курска жазылуу» баскычын басыңыз — тизмеге дароо кошуласыз</span></li>
           </ol>
         </div>
         <div class="j-card jr-auth-card">
-          <h2 class="jr-auth-title" data-j="authCardTitle">Журналга кирүү</h2>
-          <p class="jr-auth-sub" data-j="authCardSub">Төмөндөн керектүү бөлүмдү тандаңыз.</p>
-          <p class="jr-reset-hint" data-j="resetLoginHint">Аккаунтту институттун администрациясы ачып берет.</p>
-          <div class="j-tabs-pill" role="tablist">
-            <button type="button" id="tab-login-btn" role="tab" aria-selected="true" data-j="loginTab">Кирүү</button>
-            <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу мугалим</button>
-          </div>
-
-          <!-- Teacher Login -->
-          <form id="login-form" class="j-form">
-            <label class="j-field">
-              <span data-j="loginLabel">Логин</span>
-              <input id="login-username" name="username" autocomplete="username" required>
-            </label>
-            <label class="j-field">
-              <span data-j="pinLabel">Сыр сөз</span>
-              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-            </label>
-            <p id="login-status" class="j-status-msg" role="status"></p>
-            <button class="button primary" type="button" data-action="submit" data-j="loginButton">Кирүү</button>
-          </form>
+          <h2 class="jr-auth-title" data-j="enrollCardTitle">Курска жазылуу</h2>
+          <p class="jr-auth-sub" data-j="enrollCardSub">Угуучу мугалим катары курстун тизмесине жазылуу үчүн форманы толтуруңуз.</p>
 
           <!-- Listener Self-Registration -->
-          <form id="enroll-form" class="j-form" hidden>
+          <form id="enroll-form" class="j-form">
             <label class="j-field">
               <span data-j="subjectLabel">Предмет / Багыт</span>
               <select id="enroll-subject" name="subject" required></select>
