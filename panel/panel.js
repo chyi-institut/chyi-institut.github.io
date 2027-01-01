@@ -55,7 +55,7 @@
       navEvents: 'Иш-чаралар',
       navCourses: 'Курстар',
       navNormative: 'Документтер',
-      navTeachers: 'Мугалимдер',
+      navTeachers: 'Угуучу мугалимдер',
       navJournal: 'Электрондук журнал',
       navReports: 'Башкы такта',
       navContact: 'Байланыш',
@@ -87,7 +87,7 @@
       searchPlaceholder: 'Аты, ПИН, район же мектеп боюнча издөө…',
       savedOk: 'Сакталды ✓ Сайтта дароо жаңырат.',
       deletedOk: 'Өчүрүлдү ✓',
-      statusUpdated: 'Мугалимдин абалы жаңыртылды ✓'
+      statusUpdated: 'Угуучу мугалимдин кирүү абалы жаңыртылды ✓'
     },
     ru: {
       brandSub: 'Чуйский областной институт образования',
@@ -113,7 +113,7 @@
       navEvents: 'Мероприятия',
       navCourses: 'Курсы',
       navNormative: 'Документы',
-      navTeachers: 'Учителя',
+      navTeachers: 'Слушатели-учителя',
       navJournal: 'Электронный журнал',
       navReports: 'Главная панель',
       navContact: 'Контакты',
@@ -145,7 +145,7 @@
       searchPlaceholder: 'Поиск по ФИО, ПИН, району или школе…',
       savedOk: 'Сохранено ✓ Сразу отобразится на сайте.',
       deletedOk: 'Удалено ✓',
-      statusUpdated: 'Статус учителя обновлён ✓'
+      statusUpdated: 'Статус доступа слушателя-учителя обновлён ✓'
     }
   };
 
@@ -321,7 +321,7 @@
       '<div class="kpi-grid">' +
         '<div class="kpi-card" data-go="news"><div class="kpi-label">📰 ' + esc(tr('navNews')) + '</div><div class="kpi-value">' + activeNews + '</div><div class="kpi-sub">Жалпы: ' + state.news.length + '</div></div>' +
         '<div class="kpi-card" data-go="events"><div class="kpi-label">📅 ' + esc(tr('navEvents')) + '</div><div class="kpi-value">' + activeEvents + '</div><div class="kpi-sub">Жалпы: ' + state.events.length + '</div></div>' +
-        '<div class="kpi-card" data-go="teachers"><div class="kpi-label">⏳ Каралууда (Мугалимдер)</div><div class="kpi-value" style="color:' + (pendingTeachers ? '#c62828' : '#138a55') + '">' + pendingTeachers + '</div><div class="kpi-sub">Уруксат алгандар: ' + approvedTeachers + ' / ' + state.teachers.length + '</div></div>' +
+        '<div class="kpi-card" data-go="teachers"><div class="kpi-label">⏳ Каралууда (Угуучу мугалимдер)</div><div class="kpi-value" style="color:' + (pendingTeachers ? '#c62828' : '#138a55') + '">' + pendingTeachers + '</div><div class="kpi-sub">Уруксат алгандар: ' + approvedTeachers + ' / ' + state.teachers.length + '</div></div>' +
         '<div class="kpi-card" data-go="courses"><div class="kpi-label">🎓 ' + esc(tr('navCourses')) + '</div><div class="kpi-value">' + (21 - hiddenCourses) + '</div><div class="kpi-sub">Жашырылган: ' + hiddenCourses + '</div></div>' +
         '<div class="kpi-card" data-go="normative"><div class="kpi-label">📚 ' + esc(tr('navNormative')) + '</div><div class="kpi-value">' + state.normative.length + '</div><div class="kpi-sub">Кошумча документтер</div></div>' +
       '</div>' +
@@ -331,7 +331,7 @@
           '<button type="button" class="btn btn-yellow" id="qa-news">' + esc(tr('addNews')) + '</button>' +
           '<button type="button" class="btn btn-violet" id="qa-event">' + esc(tr('addEvent')) + '</button>' +
           '<button type="button" class="btn btn-outline" id="qa-norm">' + esc(tr('addNorm')) + '</button>' +
-          '<button type="button" class="btn btn-outline" id="qa-teachers">👩‍🏫 Мугалимдерге уруксат берүү (' + pendingTeachers + ')</button>' +
+          '<button type="button" class="btn btn-outline" id="qa-teachers">👩‍🏫 Угуучу мугалимдерге уруксат берүү (' + pendingTeachers + ')</button>' +
         '</div>' +
       '</div>';
 
@@ -1123,12 +1123,13 @@
           '</div>' +
         '</div>' +
         (filtered.length ? '<div class="table-wrap"><table class="data-table"><thead><tr>' +
-          '<th>Аты-жөнү / ПИН</th><th>Район · Мектеп</th><th>Курс</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>Абалы</th><th>Аракет</th>' +
+          '<th>Аты-жөнү / ПИН</th><th>' + esc(L('Статусу', 'Статус')) + '</th><th>Район · Мектеп</th><th>Курс</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>' + esc(L('Кирүү абалы', 'Доступ')) + '</th><th>Аракет</th>' +
         '</tr></thead><tbody>' +
           filtered.map(function (t, i) {
             var pillCls = t.status === 'Уруксат берилди' ? 'pill-ok' : (t.status === 'Өчүрүлгөн' ? 'pill-danger' : 'pill-warn');
             return '<tr>' +
               '<td><strong>' + esc(t.name) + '</strong><div class="item-meta">ПИН: ' + esc(t.pin) + (t.registeredAt ? ' · ' + esc(t.registeredAt) : '') + '</div></td>' +
+              '<td><span class="pill ugu-teacher">' + esc(L('Угуучу мугалим', 'Слушатель-учитель')) + '</span></td>' +
               '<td>' + esc(t.district ? t.district + ' — ' + t.school : t.schoolRaw) + '</td>' +
               '<td>' + esc(t.courseName) + '</td>' +
               '<td>' + esc(t.gender ? reportGenderLabel(t.gender) : '—') + '</td>' +
@@ -1139,7 +1140,7 @@
               '</div></td>' +
             '</tr>';
           }).join('') +
-        '</tbody></table></div>' : '<div class="empty-state">Бул чыпка боюнча мугалим табылган жок.</div>') +
+        '</tbody></table></div>' : '<div class="empty-state">Бул чыпка боюнча угуучу мугалим табылган жок.</div>') +
       '</div>';
 
     root.querySelectorAll('[data-tf]').forEach(function (b) {
@@ -1238,6 +1239,7 @@
           return '<tr>' +
             '<td>' + (idx + 1) + '</td>' +
             '<td><strong>' + esc(t.name || '—') + '</strong></td>' +
+            '<td><span class="pill ugu-teacher">' + esc(L('Угуучу мугалим', 'Слушатель-учитель')) + '</span></td>' +
             '<td>' + esc(t.district || '—') + '</td>' +
             '<td>' + esc(t.school || '—') + '</td>' +
             '<td>' + esc(t.course || '—') + '</td>' +
@@ -1246,7 +1248,7 @@
             '<td><span class="' + reportStatusBadgeClass(t.status) + '">' + esc(reportStatusLabel(t.status)) + '</span></td>' +
           '</tr>';
         }).join('')
-      : '<tr><td colspan="8" style="text-align:center;padding:18px;color:#6a6484">' + esc(L('Мугалимдер табылган жок.', 'Учителя не найдены.')) + '</td></tr>';
+      : '<tr><td colspan="9" style="text-align:center;padding:18px;color:#6a6484">' + esc(L('Угуучу мугалимдер табылган жок.', 'Слушатели-учителя не найдены.')) + '</td></tr>';
 
     var bodyHtml =
       '<p class="drill-summary">' + esc(L('Жалпы жазуулар: ', 'Всего записей: ')) + '<strong>' + list.length + '</strong></p>' +
@@ -1255,6 +1257,7 @@
           '<thead><tr>' +
             '<th>№</th>' +
             '<th>' + esc(L('Аты-жөнү', 'ФИО')) + '</th>' +
+            '<th>' + esc(L('Статусу', 'Статус')) + '</th>' +
             '<th>' + esc(L('Район', 'Район')) + '</th>' +
             '<th>' + esc(L('Мектеп', 'Школа')) + '</th>' +
             '<th>' + esc(L('Предмет / Курс', 'Предмет / Курс')) + '</th>' +
@@ -1329,7 +1332,7 @@
   }
 
   function reportMiniCard(attrs, icon, name, value, certified, studying) {
-    return '<button type="button" class="ais-mini" ' + attrs + ' title="' + esc(L('Мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список учителей')) + '">' +
+    return '<button type="button" class="ais-mini" ' + attrs + ' title="' + esc(L('Угуучу мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список слушателей-учителей')) + '">' +
       '<span class="ais-mini-top"><span class="ais-mini-ico">' + icon + '</span><span class="ais-mini-name">' + esc(name) + '</span></span>' +
       '<span class="ais-mini-num">' + esc(value) + '</span>' +
       '<span class="ais-total">' + esc(L('ЖАЛПЫ', 'ВСЕГО')) + '</span>' +
@@ -1377,7 +1380,7 @@
         '<p class="ais-period">' + esc(periodBits.join(' · ')) + '</p>' +
       '</div>' +
       '<div class="ais-big-grid">' +
-        reportBigCard('ais-registered', '👩‍🏫', L('Катталган мугалимдер', 'Зарегистрированные учителя'), su.total, [
+        reportBigCard('ais-registered', '👩‍🏫', L('Катталган угуучу мугалимдер', 'Зарегистрированные слушатели-учителя'), su.total, [
           { icon: '👩', label: L('аялдар', 'женщины'), value: femaleVal, tone: 'tone-beige' },
           { icon: '👨', label: L('эркектер', 'мужчины'), value: maleVal, tone: 'tone-blue' }
         ]) +
@@ -1769,7 +1772,7 @@
     lines.push([L('РАЙОНДОР БОЮНЧА ОТЧЁТ', 'ОТЧЁТ ПО РАЙОНАМ')].map(csvCell).join(','));
     lines.push([
       L('Район', 'Район'),
-      L('Жеке мугалимдер', 'Уникальных учителей'),
+      L('Жеке угуучу мугалимдер', 'Уникальных слушателей-учителей'),
       L('Курс жазуулары', 'Записей на курсы'),
       L('Окуп жатат', 'Обучаются'),
       L('Сертификат алды', 'Получили сертификат'),
@@ -1807,9 +1810,10 @@
     lines.push('');
 
     // Section 3: Teacher list (no PINs)
-    lines.push([L('МУГАЛИМДЕР ТИЗМЕСИ', 'СПИСОК УЧИТЕЛЕЙ')].map(csvCell).join(','));
+    lines.push([L('УГУУЧУ МУГАЛИМДЕР ТИЗМЕСИ', 'СПИСОК СЛУШАТЕЛЕЙ-УЧИТЕЛЕЙ')].map(csvCell).join(','));
     lines.push([
       L('Аты-жөнү', 'ФИО'),
+      L('Статусу', 'Статус'),
       L('Район', 'Район'),
       L('Мектеп', 'Школа'),
       L('Предмет / Курс', 'Предмет / Курс'),
@@ -1820,7 +1824,7 @@
       L('Жынысы', 'Пол')
     ].map(csvCell).join(','));
     (d.teachers || []).forEach(function (t) {
-      lines.push([t.name, t.district, t.school, t.course, t.registeredAt, t.completedModules, t.avgScore, reportStatusLabel(t.status), t.gender ? reportGenderLabel(t.gender) : '—'].map(csvCell).join(','));
+      lines.push([t.name, L('Угуучу мугалим', 'Слушатель-учитель'), t.district, t.school, t.course, t.registeredAt, t.completedModules, t.avgScore, reportStatusLabel(t.status), t.gender ? reportGenderLabel(t.gender) : '—'].map(csvCell).join(','));
     });
 
     var pm = buildPlanModel(d);
@@ -1937,7 +1941,7 @@
       var wStudy = (r.studying / maxDist) * 100;
       var wPend = (r.pending / maxDist) * 100;
       var wNo = (r.no_cert / maxDist) * 100;
-      return '<div class="report-bar-row" data-drill-district="' + esc(r.district) + '" title="' + esc(L('Мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список учителей')) + '">' +
+      return '<div class="report-bar-row" data-drill-district="' + esc(r.district) + '" title="' + esc(L('Угуучу мугалимдерди көрүү үчүн басыңыз', 'Нажмите, чтобы увидеть список слушателей-учителей')) + '">' +
         '<span class="report-bar-name">' + esc(r.district) + '</span>' +
         '<div class="report-bar-track">' +
           (wCert > 0 ? '<span class="report-bar-seg seg-cert" style="width:' + wCert.toFixed(1) + '%" title="' + esc(L('Сертификат алды: ', 'Сертификат: ')) + r.certified + '"></span>' : '') +
@@ -2057,7 +2061,7 @@
         '<div class="report-card">' +
           '<div class="report-card-head">' +
             '<h3>' + esc(L('Райондор боюнча диаграмма', 'Диаграмма по районам')) + '</h3>' +
-            '<span class="report-card-hint">' + esc(L('Районду басып мугалимдердин тизмесин көрүңүз', 'Нажмите на район для списка учителей')) + '</span>' +
+            '<span class="report-card-hint">' + esc(L('Районду басып угуучу мугалимдердин тизмесин көрүңүз', 'Нажмите на район для списка слушателей-учителей')) + '</span>' +
           '</div>' +
           '<div class="report-legend">' +
             '<span class="report-legend-item"><i class="report-legend-swatch seg-cert"></i>' + esc(L('Сертификат алды', 'Сертификат')) + '</span>' +
@@ -2072,7 +2076,7 @@
         '<div class="report-card">' +
           '<div class="report-card-head">' +
             '<h3>' + esc(L('Райондор боюнча отчёт', 'Отчёт по районам')) + '</h3>' +
-            '<span class="report-card-hint">' + esc(L('Жеке мугалимдер (кашаада курс жазуулары)', 'Уникальных учителей (в скобках — записей на курсы)')) + '</span>' +
+            '<span class="report-card-hint">' + esc(L('Жеке угуучу мугалимдер (кашаада курс жазуулары)', 'Уникальных слушателей-учителей (в скобках — записей на курсы)')) + '</span>' +
           '</div>' +
           '<div class="report-table-wrap">' +
             '<table class="report-table">' +
@@ -2103,7 +2107,7 @@
         '<div class="report-card">' +
           '<div class="report-card-head">' +
             '<h3>' + esc(L('Предметтер (курстар) боюнча отчёт', 'Отчёт по предметам (курсам)')) + '</h3>' +
-            '<span class="report-card-hint">' + esc(L('Сапты басып ошол предметтин мугалимдерин көрүңүз', 'Нажмите на строку для списка учителей')) + '</span>' +
+            '<span class="report-card-hint">' + esc(L('Сапты басып ошол предметтин угуучу мугалимдерин көрүңүз', 'Нажмите на строку для списка слушателей-учителей')) + '</span>' +
           '</div>' +
           '<div class="report-table-wrap">' +
             '<table class="report-table">' +
@@ -2135,7 +2139,7 @@
         '<div class="report-card">' +
           '<div class="report-card-head">' +
             '<h3>' + esc(L('Район × Предмет матрицасы', 'Матрица: Район × Предмет')) + '</h3>' +
-            '<span class="report-card-hint">' + esc(L('Санды басып ошол район жана предмет боюнча тизмени ачыңыз', 'Нажмите на число для списка учителей')) + '</span>' +
+            '<span class="report-card-hint">' + esc(L('Санды басып ошол район жана предмет боюнча тизмени ачыңыз', 'Нажмите на число для списка слушателей-учителей')) + '</span>' +
           '</div>' +
           '<div class="report-table-wrap">' +
             '<table class="report-table matrix-table">' +
@@ -2739,7 +2743,7 @@
       reportBigCard('ais-c1', '📚', L('Курстар / топтор', 'Курсы / группы'), st.groups, [
         { label: L('ачык', 'открыто'), value: groups.filter(function (g) { return g.status !== 'completed'; }).length, tone: 'tone-lav' },
         { label: L('аяктаган', 'завершено'), value: groups.filter(function (g) { return g.status === 'completed'; }).length, tone: 'tone-beige' }]) +
-      reportBigCard('ais-c2', '🧑‍🎓', L('Угуучулар', 'Слушатели'), st.listeners, [
+      reportBigCard('ais-c2', '🧑‍🎓', L('Угуучу мугалимдер', 'Слушатели-учителя'), st.listeners, [
         { icon: '👩', label: L('аял', 'жен.'), value: st.female || '—', tone: 'tone-beige' },
         { icon: '👨', label: L('эркек', 'муж.'), value: st.male || '—', tone: 'tone-lav' },
         { label: L('чыгарылган', 'исключено'), value: st.removed, tone: 'tone-beige' }]) +
@@ -2775,7 +2779,7 @@
       '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Курстар / топтор', 'Курсы / группы')) + '</h3></div>' +
       '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr>' +
         '<th>№</th><th>' + esc(L('Курс', 'Курс')) + '</th><th>' + esc(L('Предмет', 'Предмет')) + '</th><th>' + esc(L('Окутуучу (институт)', 'Преподаватель (институт)')) + '</th>' +
-        '<th>' + esc(L('Мөөнөтү', 'Сроки')) + '</th><th class="num">' + esc(L('Угуучулар', 'Слушатели')) + '</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th>' +
+        '<th>' + esc(L('Мөөнөтү', 'Сроки')) + '</th><th class="num">' + esc(L('Угуучу мугалимдер', 'Слушатели-учителя')) + '</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th>' +
         '<th class="num">' + esc(L('Орт. баа', 'Ср. балл')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print"></th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
@@ -2846,7 +2850,7 @@
     var gs = journalStats([g]);
     var tab = state.journalTab;
     var tabs = '<div class="jp-tabs no-print">' +
-      [['listeners', L('Угуучулар (мугалимдер)', 'Слушатели (учителя)')], ['attendance', L('Катышуу', 'Посещаемость')], ['grades', L('Баалар', 'Оценки')]].map(function (t) {
+      [['listeners', L('Угуучу мугалимдер', 'Слушатели-учителя')], ['attendance', L('Катышуу', 'Посещаемость')], ['grades', L('Баалар', 'Оценки')]].map(function (t) {
         return '<button type="button" class="btn btn-sm ' + (tab === t[0] ? 'btn-yellow' : 'btn-outline') + '" data-jtab="' + t[0] + '">' + esc(t[1]) + '</button>';
       }).join('') + '</div>';
     var content = '';
@@ -2868,7 +2872,7 @@
                 ['', '+', 'ж', 'с'].map(function (m) { return '<option value="' + m + '"' + (v === m ? ' selected' : '') + '>' + (m || '·') + '</option>'; }).join('') + '</select></td>';
             }).join('') +
             '<td class="num">' + (s.present || 0) + '</td><td class="num">' + (s.attendancePct === '' ? '—' : s.attendancePct + '%') + '</td></tr>';
-        }).join('') : '<tr><td colspan="' + (dates.length + 4) + '" class="jp-empty">' + esc(L('Угуучулар жок.', 'Слушателей нет.')) + '</td></tr>') +
+        }).join('') : '<tr><td colspan="' + (dates.length + 4) + '" class="jp-empty">' + esc(L('Угуучу мугалимдер жок.', 'Слушателей-учителей нет.')) + '</td></tr>') +
         '</tbody></table></div><p class="hint no-print">+ ' + esc(L('катышты', 'был')) + ' · ж ' + esc(L('жок', 'нет')) + ' · с ' + esc(L('себептүү', 'уваж.')) + '</p>';
     } else if (tab === 'grades') {
       content = '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</th><th>' + esc(L('Тест', 'Тест')) + '</th><th>' + esc(L('Конспект', 'Конспект')) + '</th><th>' + esc(L('Жалпы балл', 'Общий балл')) + '</th><th>' + esc(L('Деңгээли', 'Уровень')) + '</th><th class="no-print"></th></tr></thead><tbody>' +
@@ -2878,7 +2882,7 @@
           return '<tr' + (s.status === 'removed' ? ' class="jp-removed"' : '') + '><td>' + (i + 1) + '</td><td><strong>' + esc(s.name) + '</strong></td>' +
             '<td>' + inp('testScore') + '</td><td>' + inp('lessonScore') + '</td><td>' + inp('totalScore') + '</td><td>' + esc(s.level || '—') + '</td>' +
             '<td class="no-print"><button type="button" class="btn btn-ok btn-sm" data-jsavegrade="' + esc(s.id) + '"' + attrs + '>' + esc(L('Сактоо', 'Сохранить')) + '</button></td></tr>';
-        }).join('') : '<tr><td colspan="7" class="jp-empty">' + esc(L('Угуучулар жок.', 'Слушателей нет.')) + '</td></tr>') +
+        }).join('') : '<tr><td colspan="7" class="jp-empty">' + esc(L('Угуучу мугалимдер жок.', 'Слушателей-учителей нет.')) + '</td></tr>') +
         '</tbody></table></div><p class="hint no-print">' + esc(L('«Жалпы балл» бош болсо, тест менен конспекттин орточосу алынат.', 'Если «Общий балл» пуст, берётся среднее теста и конспекта.')) + '</p>';
     } else {
       content = '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Ф.И.О.', 'Ф.И.О.')) + '</th><th>' + esc(L('Мектеп', 'Школа')) + '</th><th>' + esc(L('Район', 'Район')) + '</th><th>' + esc(L('Жынысы', 'Пол')) + '</th><th>' + esc(L('Катталган', 'Записан')) + '</th><th class="num">' + esc(L('Катышуу', 'Посещ.')) + '</th><th class="num">' + esc(L('Балл', 'Балл')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' +
@@ -2893,7 +2897,7 @@
               ? '<button type="button" class="btn btn-ok btn-sm" data-jrestore' + attrs + '>' + esc(L('Кайтаруу', 'Вернуть')) + '</button>'
               : '<button type="button" class="btn btn-danger btn-sm" data-jremove' + attrs + '>' + esc(L('Чыгаруу', 'Исключить')) + '</button>') +
             '</div></td></tr>';
-        }).join('') : '<tr><td colspan="10" class="jp-empty">' + esc(L('Бул курста азырынча угуучу жок.', 'В этом курсе пока нет слушателей.')) + '</td></tr>') +
+        }).join('') : '<tr><td colspan="10" class="jp-empty">' + esc(L('Бул курста азырынча угуучу мугалим жок.', 'В этом курсе пока нет слушателей-учителей.')) + '</td></tr>') +
         '</tbody></table></div>';
     }
     var lockBar = '<div class="jl-bar no-print">' +
@@ -2907,10 +2911,10 @@
         '<button type="button" class="btn btn-outline btn-sm no-print" id="jp-back">← ' + esc(L('Курстарга кайтуу', 'К курсам')) + '</button>' +
         '<div><h3 class="jp-group-title">' + esc(g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : '')) + '</h3>' +
         '<p class="item-meta">' + esc([g.subject, g.teacherName, jFmtDate(g.startDate) + ' – ' + jFmtDate(g.endDate)].filter(Boolean).join(' · ')) + '</p></div>' +
-        '<button type="button" class="btn btn-yellow btn-sm no-print" id="jp-add">＋ ' + esc(L('Угуучу кошуу', 'Добавить слушателя')) + '</button>' +
+        '<button type="button" class="btn btn-yellow btn-sm no-print" id="jp-add">＋ ' + esc(L('Угуучу мугалим кошуу', 'Добавить слушателя-учителя')) + '</button>' +
       '</div>' +
       '<div class="jp-group-stats">' +
-        '<span>🧑‍🎓 ' + esc(L('Угуучулар', 'Слушатели')) + ': <strong>' + gs.listeners + '</strong></span>' +
+        '<span>🧑‍🎓 ' + esc(L('Угуучу мугалимдер', 'Слушатели-учителя')) + ': <strong>' + gs.listeners + '</strong></span>' +
         '<span>✅ ' + esc(L('Катышуу', 'Посещаемость')) + ': <strong>' + (gs.avgAtt == null ? '—' : gs.avgAtt + '%') + '</strong></span>' +
         '<span>📝 ' + esc(L('Орт. баа', 'Ср. балл')) + ': <strong>' + (gs.avgGrade == null ? '—' : gs.avgGrade) + '</strong></span>' +
       '</div>' +
@@ -2929,7 +2933,7 @@
       var c = n.created;
       return '<div class="report-card jp-newacc jp-created no-print" id="jp-created" role="status">' +
         '<div class="report-card-head"><h3>✓ ' + esc(L('Аккаунт ачылды', 'Аккаунт создан')) + '</h3></div>' +
-        '<p>' + esc(c.fullName) + ' · ' + esc(c.role === 'admin' ? L('Администратор', 'Администратор') : L('Мугалим', 'Учитель')) + '</p>' +
+        '<p>' + esc(c.fullName) + ' · ' + esc(c.role === 'admin' ? L('Администратор', 'Администратор') : L('Окутуучу (институт)', 'Преподаватель (институт)')) + '</p>' +
         '<dl class="jp-creds"><div><dt>' + esc(L('Логин', 'Логин')) + '</dt><dd>' + esc(c.username) + '</dd></div>' +
         (c.password ? '<div><dt>' + esc(L('Сыр сөз', 'Пароль')) + '</dt><dd>' + esc(c.password) + '</dd></div>' : '') + '</dl>' +
         '<p class="hint">' + esc(n.copied
@@ -2957,7 +2961,7 @@
         '<label class="field"><span>' + esc(L('Логин', 'Логин')) + '</span><input name="username" id="jp-na-username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._\-]+" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="asanova" value="' + esc(n.username) + '"><small class="hint">' + esc(L('Латын тамгалары, сандар, _, . же - (3–32 белги)', 'Латинские буквы, цифры, _, . или - (3–32 символа)')) + '</small></label>' +
         '<div class="field jp-na-pass"><label for="jp-na-password">' + esc(L('Сыр сөз (кеминде 4 белги)', 'Пароль (минимум 4 символа)')) + '</label><div class="jp-na-passrow"><span class="jp-na-passinput"><input type="password" name="password" id="jp-na-password" required minlength="4" maxlength="128" autocomplete="new-password" value="' + esc(n.password) + '"></span>' +
           '<button type="button" class="btn btn-outline btn-sm" id="jp-na-generate">' + esc(L('Автоматтык түзүү', 'Сгенерировать')) + '</button></div></div>' +
-        '<label class="field"><span>' + esc(L('Ролу', 'Роль')) + '</span><select name="role" id="jp-na-role"><option value="teacher"' + (n.role !== 'admin' ? ' selected' : '') + '>' + esc(L('Мугалим', 'Учитель')) + '</option><option value="admin"' + (n.role === 'admin' ? ' selected' : '') + '>' + esc(L('Администратор', 'Администратор')) + '</option></select></label>' +
+        '<label class="field"><span>' + esc(L('Ролу', 'Роль')) + '</span><select name="role" id="jp-na-role"><option value="teacher"' + (n.role !== 'admin' ? ' selected' : '') + '>' + esc(L('Окутуучу (институт)', 'Преподаватель (институт)')) + '</option><option value="admin"' + (n.role === 'admin' ? ' selected' : '') + '>' + esc(L('Администратор', 'Администратор')) + '</option></select></label>' +
         '<label class="field"><span>' + esc(L('Предмет / багыт (милдеттүү эмес)', 'Предмет / направление (необязательно)')) + '</span><select name="subjectId" id="jp-na-subject">' + opts + '</select></label>' +
         '<p class="form-error jp-na-error" id="jp-na-error" role="alert">' + esc(n.error || '') + '</p>' +
         '<div class="jp-newacc-actions jp-na-full"><button type="submit" class="btn btn-yellow" id="jp-na-submit"' + (n.busy ? ' disabled' : '') + '>' + esc(n.busy ? L('Ачылууда…', 'Создание…') : L('Аккаунт ачуу', 'Создать аккаунт')) + '</button>' +
@@ -3106,7 +3110,7 @@
     return journalNewAccountHtml(d) + '<div class="report-card"><div class="report-card-head"><h3>' + esc(L('Журнал аккаунттары', 'Аккаунты журнала')) + '</h3>' +
       '<span class="report-card-hint">' + esc(L('Админ панелден ачылган аккаунттар дароо иштейт. Мурда ачылган, бекитүүнү күтүп жаткан аккаунттар ушул жерден бекитилет.', 'Аккаунты, созданные в админ-панели, работают сразу. Ранее созданные аккаунты, ожидающие подтверждения, подтверждаются здесь.')) + '</span></div>' +
       '<div class="report-table-wrap"><table class="report-table jp-table"><thead><tr><th>№</th><th>' + esc(L('Аты-жөнү / логин', 'ФИО / логин')) + '</th><th>' + esc(L('Ролу', 'Роль')) + '</th><th>' + esc(L('Предмет', 'Предмет')) + '</th>' +
-      '<th class="num">' + esc(L('Курстар', 'Курсы')) + '</th><th class="num">' + esc(L('Угуучулар', 'Слушатели')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      '<th class="num">' + esc(L('Курстар', 'Курсы')) + '</th><th class="num">' + esc(L('Угуучу мугалимдер', 'Слушатели-учителя')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th><th class="no-print">' + esc(L('Аракет', 'Действие')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
   function journalListenerForm(d, g, s) {
@@ -3230,7 +3234,7 @@
     });
     root.querySelectorAll('[data-jremove]').forEach(function (b) {
       b.onclick = function () {
-        if (!confirm(L('Угуучуну курстан чыгарасызбы? Ал «Чыгарылган» деп белгиленет, маалыматы өчпөйт.', 'Исключить слушателя из курса? Он будет отмечен как «Исключён», данные не удаляются.'))) return;
+        if (!confirm(L('Угуучу мугалимди курстан чыгарасызбы? Ал «Чыгарылган» деп белгиленет, маалыматы өчпөйт.', 'Исключить слушателя-учителя из курса? Он будет отмечен как «Исключён», данные не удаляются.'))) return;
         journalUpdate({ op: 'removeListener', username: b.dataset.user, courseId: b.dataset.course, listenerId: b.dataset.listener }).catch(function () {});
       };
     });
@@ -3240,7 +3244,7 @@
     function openListenerModal(s) {
       var g = journalFindGroup(state.journalGroup);
       if (!g || !d) return;
-      openModal(s ? L('Угуучуну түзөтүү', 'Редактировать слушателя') : L('Угуучу кошуу', 'Добавить слушателя'), journalListenerForm(d, g, s), function (fd) {
+      openModal(s ? L('Угуучу мугалимди түзөтүү', 'Редактировать слушателя-учителя') : L('Угуучу мугалим кошуу', 'Добавить слушателя-учителя'), journalListenerForm(d, g, s), function (fd) {
         return journalUpdate({
           op: s ? 'editListener' : 'addListener', username: g.teacherUsername, courseId: g.courseId, listenerId: s ? s.id : '',
           name: fd.get('name'), district: fd.get('district'), school: fd.get('school'), gender: fd.get('gender'), phone: fd.get('phone')
@@ -3279,23 +3283,23 @@
     var lines = [];
     lines.push([L('ЧОББИ — Электрондук журнал', 'ЧОИО — Электронный журнал'), d.generatedAt || ''].map(csvCell).join(','));
     if (state.journalView === 'accounts') {
-      lines.push([L('Аты-жөнү', 'ФИО'), L('Логин', 'Логин'), L('Ролу', 'Роль'), L('Предмет', 'Предмет'), L('Курстар', 'Курсы'), L('Угуучулар', 'Слушатели'), L('Абалы', 'Статус')].map(csvCell).join(','));
-      (d.accounts || []).forEach(function (a) { lines.push([a.fullName, a.username, a.role, a.subject, a.courses, a.listeners, a.status].map(csvCell).join(',')); });
+      lines.push([L('Аты-жөнү', 'ФИО'), L('Логин', 'Логин'), L('Ролу', 'Роль'), L('Предмет', 'Предмет'), L('Курстар', 'Курсы'), L('Угуучу мугалимдер', 'Слушатели-учителя'), L('Абалы', 'Статус')].map(csvCell).join(','));
+      (d.accounts || []).forEach(function (a) { lines.push([a.fullName, a.username, a.role === 'admin' ? L('Администратор', 'Администратор') : L('Окутуучу (институт)', 'Преподаватель (институт)'), a.subject, a.courses, a.listeners, a.status].map(csvCell).join(',')); });
     } else if (state.journalView === 'fill') {
       lines.push([L('Курс', 'Курс'), L('Окутуучу (институт)', 'Преподаватель (институт)'), L('Логин', 'Логин'), L('Район', 'Район'), L('Өткөн күндөр', 'Прошедшие дни'), L('Толтурулган күндөр', 'Заполненные дни'),
-        L('Толтурулбаган күндөр', 'Незаполненные дни'), L('Толтурулбаган даталар', 'Незаполненные даты'), L('Баасы бар угуучулар', 'Слушатели с оценкой'), L('Активдүү угуучулар', 'Активные слушатели'),
-        L('Баасы жок угуучулар', 'Слушатели без оценки'), L('Толтуруу %', 'Заполнение %'), L('Акыркы жаңыртуу', 'Последнее обновление'), L('Абалы', 'Статус')].map(csvCell).join(','));
+        L('Толтурулбаган күндөр', 'Незаполненные дни'), L('Толтурулбаган даталар', 'Незаполненные даты'), L('Баасы бар угуучу мугалимдер', 'Слушатели-учителя с оценкой'), L('Активдүү угуучу мугалимдер', 'Активные слушатели-учителя'),
+        L('Баасы жок угуучу мугалимдер', 'Слушатели-учителя без оценки'), L('Толтуруу %', 'Заполнение %'), L('Акыркы жаңыртуу', 'Последнее обновление'), L('Абалы', 'Статус')].map(csvCell).join(','));
       journalFillRows().forEach(function (r) {
         lines.push([r.course, r.teacher, r.username, r.district, r.past, r.filledDays, r.past - r.filledDays, r.missingDates.map(jFmtDate).join('; '),
           r.graded, r.active, r.gradesDue ? r.missingGrades.join('; ') : '', r.pct == null ? '' : r.pct, r.lastText, journalFillStatusLabel(r.status)].map(csvCell).join(','));
       });
     } else {
       var groups = state.journalGroup ? (d.groups || []).filter(function (g) { return g.key === state.journalGroup; }) : journalFilteredGroups();
-      lines.push([L('Мугалим', 'Учитель'), L('Предмет', 'Предмет'), L('Курс', 'Курс'), L('Ф.И.О.', 'Ф.И.О.'), L('Мектеп', 'Школа'), L('Район', 'Район'), L('Жынысы', 'Пол'), L('Катталган', 'Записан'),
+      lines.push([L('Окутуучу (институт)', 'Преподаватель (институт)'), L('Предмет', 'Предмет'), L('Курс', 'Курс'), L('Ф.И.О.', 'Ф.И.О.'), L('Статусу', 'Статус'), L('Мектеп', 'Школа'), L('Район', 'Район'), L('Жынысы', 'Пол'), L('Катталган', 'Записан'),
         L('Катышуу %', 'Посещаемость %'), L('Тест', 'Тест'), L('Конспект', 'Конспект'), L('Жалпы балл', 'Общий балл'), L('Деңгээли', 'Уровень'), L('Абалы', 'Статус')].map(csvCell).join(','));
       groups.forEach(function (g) {
         journalFilteredListeners(g).forEach(function (s) {
-          lines.push([g.teacherName, g.subject, g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : ''), s.name, s.school, s.district, s.gender, jFmtDate(s.registeredAt),
+          lines.push([g.teacherName, g.subject, g.tabName + (g.courseTitle ? ' — ' + g.courseTitle : ''), s.name, L('Угуучу мугалим', 'Слушатель-учитель'), s.school, s.district, s.gender, jFmtDate(s.registeredAt),
             s.attendancePct, s.testScore, s.lessonScore, s.totalScore, s.level, s.status === 'removed' ? L('Чыгарылган', 'Исключён') : L('Катталган', 'Записан')].map(csvCell).join(','));
         });
       });
@@ -3460,7 +3464,7 @@
           '</span>';
       }).join('');
       var grades = r.missingGrades.length
-        ? '<div class="jf-missing-grades"><button type="button" class="link-btn jf-link" data-jfill="' + esc(r.key) + '" data-jfilltab="grades">📝 ' + esc(L('Баасы жок угуучулар', 'Слушатели без оценки')) + ' (' + r.missingGrades.length + '):</button> ' + esc(r.missingGrades.join(', ')) + '</div>'
+        ? '<div class="jf-missing-grades"><button type="button" class="link-btn jf-link" data-jfill="' + esc(r.key) + '" data-jfilltab="grades">📝 ' + esc(L('Баасы жок угуучу мугалимдер', 'Слушатели-учителя без оценки')) + ' (' + r.missingGrades.length + '):</button> ' + esc(r.missingGrades.join(', ')) + '</div>'
         : '';
       return '<li class="jf-problem">' +
         '<div class="jf-problem-head"><button type="button" class="link-btn jf-link" data-jfill="' + esc(r.key) + '" data-jfilltab="attendance"><strong>' + esc(r.course) + '</strong></button>' +
@@ -3479,8 +3483,8 @@
         '<div class="report-table-wrap"><table class="report-table jp-table jf-table"><thead><tr><th>№</th><th>' + esc(L('Курс', 'Курс')) + '</th><th>' + esc(L('Окутуучу (институт)', 'Преподаватель (институт)')) + '</th><th>' + esc(L('Район', 'Район')) + '</th>' +
         '<th class="num">' + esc(L('Өткөн күндөр', 'Прошедшие дни')) + '</th><th class="num">' + esc(L('Толтурулган күндөр', 'Заполненные дни')) + '</th><th>' + esc(L('Толтуруу %', 'Заполнение %')) + '</th>' +
         '<th class="num">' + esc(L('Баалар', 'Оценки')) + '</th><th>' + esc(L('Акыркы жаңыртуу', 'Последнее обновление')) + '</th><th>' + esc(L('Абалы', 'Статус')) + '</th></tr></thead><tbody>' + table + '</tbody></table></div>' +
-        '<p class="hint jf-rules">' + esc(L('Эреже: өткөн күн — датасы бүгүндөн кеч эмес күн. Ал күндө активдүү угуучулардын жарымында же андан көбүндө белги (+, ж, с) болсо, күн толтурулган деп эсептелет. Толтуруу % — толтурулган күндөрдүн үлүшү; курстун акыркы күнү өткөндөн кийин же курс аяктаганда баасы бар угуучулардын үлүшү да кошулуп, орточосу алынат. «Толук толтурулган» — 90% жана андан жогору, толтурулбаган күн жана баа жок.',
-          'Правило: прошедший день — день с датой не позже сегодняшней. День считается заполненным, если отметка (+, ж, с) есть у половины или более активных слушателей. Заполнение % — доля заполненных дней; после последнего дня курса или когда курс завершён учитывается и доля слушателей с оценкой (среднее). «Полностью заполнен» — 90% и выше, без незаполненных дней и оценок.')) +
+        '<p class="hint jf-rules">' + esc(L('Эреже: өткөн күн — датасы бүгүндөн кеч эмес күн. Ал күндө активдүү угуучу мугалимдердин жарымында же андан көбүндө белги (+, ж, с) болсо, күн толтурулган деп эсептелет. Толтуруу % — толтурулган күндөрдүн үлүшү; курстун акыркы күнү өткөндөн кийин же курс аяктаганда баасы бар угуучу мугалимдердин үлүшү да кошулуп, орточосу алынат. «Толук толтурулган» — 90% жана андан жогору, толтурулбаган күн жана баа жок.',
+          'Правило: прошедший день — день с датой не позже сегодняшней. День считается заполненным, если отметка (+, ж, с) есть у половины или более активных слушателей-учителей. Заполнение % — доля заполненных дней; после последнего дня курса или когда курс завершён учитывается и доля слушателей-учителей с оценкой (среднее). «Полностью заполнен» — 90% и выше, без незаполненных дней и оценок.')) +
         (anyDerived ? ' * ' + esc(L('Жаңыртуу убактысы жок болгондуктан, акыркы толтурулган белгинин датасы алынды.', 'Времени обновления нет, поэтому взята дата последней заполненной отметки.')) : '') + '</p>' +
       '</div>' +
       '<div class="report-card"><div class="report-card-head"><h3>⚠️ ' + esc(L('Толтурулбай калгандар', 'Не заполнено')) + '</h3>' +

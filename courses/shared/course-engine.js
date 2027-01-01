@@ -2453,6 +2453,7 @@ function isStrictKyrgyzPin(value) {
               '<div>' +
                 '<div class="side-user-name" id="sideName">' + esc(session.name) + '</div>' +
                 '<div class="side-user-school" id="sideSchool">' + esc(sideSub) + '</div>' +
+                '<div class="side-user-school course-listener-status" style="margin-top:4px;font-weight:700">' + esc(lang === 'ru' ? 'Статус: Слушатель-учитель' : 'Статусу: Угуучу мугалим') + '</div>' +
               '</div>' +
             '</div>' +
             '<nav class="side-nav" id="desktopNav">' +
@@ -2614,6 +2615,7 @@ function isStrictKyrgyzPin(value) {
               '<span class="hero-pill">' + esc(m.heroTitle) + '</span>' +
               '<h2>' + esc((lang === 'ru' ? 'Здравствуйте, ' : 'Саламатсызбы, ') + firstName + '!') + '</h2>' +
               '<p class="hero-greeting">' + esc(heroSub) + '</p>' +
+              '<p class="course-listener-status" style="margin:10px 0 16px;font-weight:700">' + esc(lang === 'ru' ? 'Статус: Слушатель-учитель' : 'Статусу: Угуучу мугалим') + '</p>' +
               '<div class="course-actions">' +
                 '<button type="button" class="btn gold learn-start-btn" id="homeContinueHero">' + esc(startCtaLabel) + '</button>' +
               '</div>' +
@@ -3630,6 +3632,7 @@ function isStrictKyrgyzPin(value) {
       main.innerHTML =
         '<section class="card" style="max-width:620px">' +
           '<form id="profileForm" class="auth-form">' +
+            '<div class="notice course-listener-status" style="font-weight:700">' + esc(lang === 'ru' ? 'Статус: Слушатель-учитель' : 'Статусу: Угуучу мугалим') + '</div>' +
             '<div class="field"><label for="profName">' + esc(u.fullName) + '</label><input id="profName" required value="' + esc(session.name) + '"></div>' +
             '<div class="field"><label for="profPin">' + esc(u.pinLabel) + '</label><input id="profPin" type="text" inputmode="numeric" maxlength="19" placeholder="20101199000123" value="' + esc(session.pin || '') + '"><div class="field-hint">' + esc(u.pinHint) + '</div></div>' +
             '<div class="field"><label for="profDist">' + esc(u.district) + '</label><select id="profDist">' + distOpts + '</select></div>' +

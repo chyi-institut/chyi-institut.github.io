@@ -90,7 +90,7 @@
     newUsernameLabel: { ky: 'Логин', ru: 'Логин' },
     newPinLabel: { ky: 'Сыр сөз', ru: 'Пароль' },
     registerButton: { ky: 'Каттоо', ru: 'Зарегистрироваться' },
-    copyEnrollLink: { ky: 'Угуучу шилтемеси', ru: 'Ссылка для слушателей' },
+    copyEnrollLink: { ky: 'Угуучу мугалим шилтемеси', ru: 'Ссылка для слушателей-учителей' },
     linkCopied: { ky: 'Шилтеме көчүрүлдү ✓', ru: 'Ссылка скопирована ✓' },
     cloudSetupBtn: { ky: 'Сервер', ru: 'Сервер' },
     adminPanelBtn: { ky: 'Баары', ru: 'Все' },
@@ -115,7 +115,7 @@
     cloudDialogTitle: { ky: 'Google Sheets URL', ru: 'URL Google Sheets' },
     saveAndSyncBtn: { ky: 'Сактоо', ru: 'Сохранить' },
     disableCloudBtn: { ky: 'Өчүрүү', ru: 'Отключить' },
-    secListeners: { ky: 'Угуучулар', ru: 'Слушатели' },
+    secListeners: { ky: 'Угуучу мугалимдер', ru: 'Слушатели-учителя' },
     secTopics: { ky: 'Темалар', ru: 'Темы' },
     subjectLabel: { ky: 'Предмет / Багыт', ru: 'Предмет / Направление' },
     printBtn: { ky: 'Басып чыгаруу', ru: 'Печать' },
@@ -134,15 +134,15 @@
     syncNowBtn: { ky: 'Жаңыртуу', ru: 'Обновить' },
     syncNowDone: { ky: 'Булуттан жаңыртылды ✓', ru: 'Обновлено из облака ✓' },
     syncNowFail: { ky: 'Булутка туташкан жок', ru: 'Нет связи с облаком' },
-    introLead: { ky: 'Курска катышкан угуучуларды жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.', ru: 'Простой журнал: отмечайте посещаемость слушателей курса, ставьте баллы и подводите итоги.' },
+    introLead: { ky: 'Курска катышкан угуучу мугалимдерди жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.', ru: 'Простой журнал: отмечайте посещаемость слушателей-учителей курса, ставьте баллы и подводите итоги.' },
     step1: { ky: 'Логин жана сыр сөзүңүз менен кириңиз', ru: 'Войдите с логином и паролем' },
-    step2: { ky: 'Курсуңузду тандап, угуучуларды кошуңуз', ru: 'Выберите свой курс и добавьте слушателей' },
+    step2: { ky: 'Курсуңузду тандап, угуучу мугалимдерди кошуңуз', ru: 'Выберите свой курс и добавьте слушателей-учителей' },
     step3: { ky: 'Ар бир күнү ким келгенин белгилеңиз', ru: 'Каждый день отмечайте, кто присутствовал' },
     authCardTitle: { ky: 'Журналга кирүү', ru: 'Вход в журнал' },
     authCardSub: { ky: 'Төмөндөн керектүү бөлүмдү тандаңыз.', ru: 'Выберите нужный раздел ниже.' },
     guideTitle: { ky: 'Журналды кантип колдонуу керек?', ru: 'Как пользоваться журналом?' },
     wsStep1: { ky: 'Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Жаңы курс» басыңыз.', ru: 'Выберите курс выше. Если нужен новый курс, нажмите «+ Новый курс».' },
-    wsStep2: { ky: '«Угуучулар» бөлүмүнө угуучуларды кошуңуз.', ru: 'Добавьте слушателей в разделе «Слушатели».' },
+    wsStep2: { ky: '«Угуучу мугалимдер» бөлүмүнө угуучу мугалимдерди кошуңуз.', ru: 'Добавьте слушателей-учителей в разделе «Слушатели-учителя».' },
     wsStep3: { ky: '«Жоктоо» бөлүмүндө ар бир күнү ким келгенин белгилеңиз.', ru: 'В разделе «Посещаемость» каждый день отмечайте, кто присутствовал.' },
     pickCourse: { ky: '1. Курсту тандаңыз', ru: '1. Выберите курс' },
     pickSection: { ky: '2. Эмне кыласыз?', ru: '2. Что вы хотите сделать?' },
@@ -966,7 +966,7 @@
         type: 'search',
         value: searchQuery,
         placeholder: L('Издөө: аты-жөнү, мектеп, район…', 'Поиск: ФИО, школа, район…'),
-        'aria-label': L('Угуучуну издөө', 'Поиск слушателя'),
+        'aria-label': L('Угуучу мугалимди издөө', 'Поиск слушателя-учителя'),
         enterkeyhint: 'search',
         onInput: (e) => { searchQuery = e.target.value; applyFilter(); },
       }),
@@ -1132,11 +1132,11 @@
       syncDistrictCounts(c);
       touchSave(true);
       renderWorkspace();
-      toast(isNew ? L('Угуучу кошулду ✓', 'Слушатель добавлен ✓') : L('Сакталды ✓', 'Сохранено ✓'));
+      toast(isNew ? L('Угуучу мугалим кошулду ✓', 'Слушатель-учитель добавлен ✓') : L('Сакталды ✓', 'Сохранено ✓'));
       return true;
     };
     openDialog({
-      title: isNew ? L('Жаңы угуучу', 'Новый слушатель') : L('Угуучунун маалыматы', 'Данные слушателя'),
+      title: isNew ? L('Жаңы угуучу мугалим', 'Новый слушатель-учитель') : L('Угуучу мугалимдин маалыматы', 'Данные слушателя-учителя'),
       body,
       actions: [
         isNew ? null : { label: L('Өчүрүү', 'Удалить'), kind: 'danger', cls: 'j-push-left', onClick: () => { setTimeout(() => deleteListener(c, stu), 30); } },
@@ -1159,7 +1159,7 @@
     const ta = el('textarea', { rows: '8', className: 'j-bulk-area', placeholder: L('Асанова Айгүл; №12 мектеп\nТөлөнов Бакыт; Гимназия №5\nМамытова Нургүл', 'Асанова Айгуль; школа №12\nТоленов Бакыт; Гимназия №5\nМамытова Нургуль') });
     const dist = districtSelect('');
     const body = el('div', { className: 'j-form' }, [
-      field(L('Тизме — ар бир сапка бир угуучу', 'Список — один слушатель в строке'), ta, L('Excel же Word\'дон көчүрүп чаптасаңыз болот. Аты-жөнү менен мектеби «;» же Tab менен бөлүнөт, мектеп милдеттүү эмес.', 'Можно вставить из Excel или Word. ФИО и школа разделяются «;» или Tab; школа — необязательно.')),
+      field(L('Тизме — ар бир сапка бир угуучу мугалим', 'Список — один слушатель-учитель в строке'), ta, L('Excel же Word\'дон көчүрүп чаптасаңыз болот. Аты-жөнү менен мектеби «;» же Tab менен бөлүнөт, мектеп милдеттүү эмес.', 'Можно вставить из Excel или Word. ФИО и школа разделяются «;» или Tab; школа — необязательно.')),
       field(L('Баарына бир район (милдеттүү эмес)', 'Один район для всех (необязательно)'), dist),
     ]);
     openDialog({
@@ -1185,7 +1185,7 @@
             syncDistrictCounts(c);
             touchSave(true);
             renderWorkspace();
-            toast(L(added + ' угуучу кошулду ✓', 'Добавлено слушателей: ' + added + ' ✓'));
+            toast(L(added + ' угуучу мугалим кошулду ✓', 'Добавлено слушателей-учителей: ' + added + ' ✓'));
             return true;
           },
         },
@@ -1475,9 +1475,9 @@
   function emptyListeners(c) {
     return el('div', { className: 'j-empty-state j-empty-rich' }, [
       el('strong', { textContent: L('Азырынча жазуу жок', 'Записей пока нет') }),
-      el('p', { textContent: L('Угуучуларды өзүңүз кошуңуз, Excel/Word\'дон тизмени чаптаңыз же угуучу шилтемесин жөнөтүңүз — алар өздөрү катталат.', 'Добавьте слушателей вручную, вставьте список из Excel/Word или отправьте ссылку — слушатели запишутся сами.') }),
+      el('p', { textContent: L('Угуучу мугалимдерди өзүңүз кошуңуз, Excel/Word\'дон тизмени чаптаңыз же угуучу мугалим шилтемесин жөнөтүңүз — алар өздөрү катталат.', 'Добавьте слушателей-учителей вручную, вставьте список из Excel/Word или отправьте ссылку — слушатели-учителя запишутся сами.') }),
       el('div', { className: 'j-empty-actions' }, [
-        btn(L('Угуучу кошуу', 'Добавить слушателя'), { kind: 'primary', icon: 'i-plus', onClick: () => openListenerDialog(c) }),
+        btn(L('Угуучу мугалим кошуу', 'Добавить слушателя-учителя'), { kind: 'primary', icon: 'i-plus', onClick: () => openListenerDialog(c) }),
         btn(L('Тизмени чаптоо', 'Вставить список'), { icon: 'i-list', onClick: () => openBulkDialog(c) }),
         btn(jt('copyEnrollLink'), { icon: 'i-link', onClick: () => document.querySelector('#copy-enroll-link-btn')?.click() }),
       ]),
@@ -1512,13 +1512,13 @@
       el('button', { type: 'button', 'aria-pressed': String(view === 'table'), onClick: () => setView('table') }, [svgIcon('i-grid'), el('span', { textContent: L('Таблица', 'Таблица') })]),
     ]);
     const actions = [seg, btn(L('Күн', 'День'), { icon: 'i-plus', onClick: () => addDay(c) })];
-    const title = L('Угуучуларды жоктоо', 'Учёт посещаемости');
+    const title = L('Угуучу мугалимдерди жоктоо', 'Учёт посещаемости');
     if (!c.listeners.length) return panel(title, actions, emptyListeners(c));
     const legend = el('div', { className: 'j-legend' }, [
       ...['+', 'ж', 'с'].map((m) => el('span', { className: 'j-legend-item', dataset: { kind: MARK_META[m].kind } }, [el('b', { textContent: m }), el('span', { textContent: markTitle(m) })])),
       el('span', { className: 'j-legend-hint', textContent: view === 'table'
         ? L('Клетканы басыңыз: · → + → ж → с. Клавиатура: + ж с, жебелер, Delete. Күндүн датасын басып — «Баары катышты».', 'Нажмите на ячейку: · → + → ж → с. Клавиатура: + ж с, стрелки, Delete. Нажмите на дату — «Все присутствовали».')
-        : L('Ар бир угуучуну бир басуу менен белгилеңиз. Кайра басса — тазаланат.', 'Отмечайте одним нажатием. Повторное нажатие — сброс.') }),
+        : L('Ар бир угуучу мугалимди бир басуу менен белгилеңиз. Кайра басса — тазаланат.', 'Отмечайте одним нажатием. Повторное нажатие — сброс.') }),
     ]);
     const toolbar = el('div', { className: 'j-toolbar' }, [searchBox(), filterChips(sum)]);
     if (!c.dates.length) return panel(title, actions, el('div', { className: 'j-empty-state' }, [el('p', { textContent: L('Сабак күндөрү жок. «+ Күн» басыңыз же «Курс маалыматынан» даталарды коюңуз.', 'Нет дней занятий. Нажмите «+ День» или задайте даты в «Данных курса».') })]));
@@ -1530,7 +1530,7 @@
     const table = el('table', { className: 'j-table j-att-table' });
     table.append(el('thead', {}, [el('tr', {}, [
       el('th', { className: 'j-sticky-col j-col-num', textContent: '№' }),
-      el('th', { className: 'j-sticky-name', textContent: L('Угуучунун аты-жөнү', 'Ф.И.О. слушателя') }),
+      el('th', { className: 'j-sticky-name', textContent: L('Угуучу мугалимдин аты-жөнү', 'Ф.И.О. слушателя-учителя') }),
       ...c.dates.map((d, di) => {
         const locked = journalDayLocked(c, di);
         return el('th', { className: 'j-day-th' + (d === today ? ' is-today' : '') + (locked ? ' is-locked' : ''), dataset: { dayTh: String(di) } }, [
@@ -1630,9 +1630,9 @@
     const sum = courseSummary(c);
     const actions = [
       btn(L('Тизмени чаптоо', 'Вставить список'), { icon: 'i-list', onClick: () => openBulkDialog(c) }),
-      btn(L('Угуучу', 'Слушатель'), { icon: 'i-plus', kind: 'primary', onClick: () => openListenerDialog(c) }),
+      btn(L('Угуучу мугалим', 'Слушатель-учитель'), { icon: 'i-plus', kind: 'primary', onClick: () => openListenerDialog(c) }),
     ];
-    const title = L('Угуучулардын тизмеси', 'Список слушателей') + (c.listeners.length ? ' (' + c.listeners.length + ')' : '');
+    const title = L('Угуучу мугалимдердин тизмеси', 'Список слушателей-учителей') + (c.listeners.length ? ' (' + c.listeners.length + ')' : '');
     if (!c.listeners.length) return panel(title, actions, emptyListeners(c));
     const H = { name: L('Аты-жөнү', 'Ф.И.О.'), dist: L('Район', 'Район'), school: L('Мектеп', 'Школа'), att: L('Катышуу', 'Посещаемость'), score: L('Балл', 'Балл'), state: L('Абалы', 'Статус') };
     const table = el('table', { className: 'j-table j-rtable j-list-table' }, [
@@ -1852,7 +1852,7 @@
     if (!c.listeners.length) return panel(title, actions, emptyListeners(c));
     const H = { test: L('Тестирлөө', 'Тестирование'), lesson: L('Сабактын конспектиси', 'Конспект урока'), total: L('Жалпы балл', 'Итоговый балл'), level: L('Өздөштүрүү деңгээли', 'Уровень освоения'), att: L('Катышуу', 'Посещ.'), cert: L('Сертификат', 'Сертификат') };
     const table = el('table', { className: 'j-table j-rtable j-exam-table' }, [
-      el('thead', {}, [el('tr', {}, [el('th', { textContent: '№' }), el('th', { textContent: L('Угуучунун аты-жөнү', 'Ф.И.О. слушателя') }), el('th', { textContent: H.test }), el('th', { textContent: H.lesson }), el('th', { textContent: H.total }), el('th', { textContent: H.level }), el('th', { textContent: H.att }), el('th', { textContent: H.cert })])]),
+      el('thead', {}, [el('tr', {}, [el('th', { textContent: '№' }), el('th', { textContent: L('Угуучу мугалимдин аты-жөнү', 'Ф.И.О. слушателя-учителя') }), el('th', { textContent: H.test }), el('th', { textContent: H.lesson }), el('th', { textContent: H.total }), el('th', { textContent: H.level }), el('th', { textContent: H.att }), el('th', { textContent: H.cert })])]),
       el('tbody', {}, c.listeners.map((s, i) => el('tr', { dataset: { sid: s.id }, hidden: matchesFilter(c, s, sum.rows[i]) ? null : '' }, [
         el('td', { className: 'j-rnum', textContent: String(i + 1) }),
         el('td', { className: 'is-wide j-rname' }, [nameCell(c, s)]),
@@ -1892,7 +1892,7 @@
         wRow('1', L('Дарс / Лекция', 'Лекция'), 'lecturePlan', topicsHaveHours(c) ? 'calc:disc-lec-sum' : 'lectureDone'),
         wRow('2', L('Практикалык сабак', 'Практическое занятие'), 'practicalPlan', topicsHaveHours(c) ? 'calc:disc-pr-sum' : 'practicalDone'),
         wRow('3', L('Курсту жетектөө', 'Руководство курсом'), 'leadershipPlan', 'leadershipDone'),
-        wRow('4', L('Консультация (2 угуучуга — 1 саат)', 'Консультация (на 2 слушателей — 1 час)'), 'consultationPlan', null),
+        wRow('4', L('Консультация (2 угуучу мугалимге — 1 саат)', 'Консультация (на 2 слушателей-учителей — 1 час)'), 'consultationPlan', null),
       ]),
       el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('td', { colspan: '2', className: 'is-wide', textContent: L('Жалпы', 'Итого') }), el('td', { dataset: { label: H.plan, calc: 'wl-plan-total' } }), el('td', { dataset: { label: H.done, calc: 'wl-done-total' } })])]),
     ]);
@@ -1950,7 +1950,7 @@
     const kpi = (key, label) => el('div', { className: 'j-stat', dataset: { rkBox: key, tone: 'neutral' } }, [el('b', { dataset: { rk: key }, textContent: '—' }), el('span', { textContent: label })]);
     const head = el('div', { className: 'j-live-badge', role: 'status' }, [el('span', { className: 'j-live-dot', 'aria-hidden': 'true' }), el('span', { dataset: { rk: 'live' } })]);
     const kpis = el('div', { className: 'j-stats j-report-kpis' }, [
-      kpi('count', L('Угуучулар саны', 'Слушателей')),
+      kpi('count', L('Угуучу мугалимдер саны', 'Слушателей-учителей')),
       kpi('avgPct', L('Орточо катышуу', 'Ср. посещаемость')),
       kpi('hours', L('Өтүлгөн сааттар', 'Проведено часов')),
       kpi('cert', L('Сертификатка даяр', 'Готовы к сертификату')),
@@ -1959,7 +1959,7 @@
     const pOver = panel(L('Отчёт — синхрондуу', 'Отчёт — синхронно'), [
       btn('Excel (.xlsx)', { icon: 'i-download', onClick: () => downloadUserXlsx(targetUser()) }),
       btn(L('Расмий отчётту басып чыгаруу (A4)', 'Печать отчёта (A4)'), { kind: 'primary', icon: 'i-print', onClick: () => { buildPrintSheet(); setTimeout(() => window.print(), 60); } }),
-    ], [head, kpis], { sub: L('Журналда ар бир өзгөрүү (белги, угуучу, тема, балл, дата) бул жерде дароо эсептелет.', 'Любое изменение в журнале (отметка, слушатель, тема, балл, дата) сразу пересчитывается здесь.') });
+    ], [head, kpis], { sub: L('Журналда ар бир өзгөрүү (белги, угуучу мугалим, тема, балл, дата) бул жерде дароо эсептелет.', 'Любое изменение в журнале (отметка, слушатель-учитель, тема, балл, дата) сразу пересчитывается здесь.') });
 
     const dRow = (d) => el('tr', {}, [
       el('th', { scope: 'row', textContent: l === 'ru' ? d.shortRu : d.shortKy }),
@@ -1978,7 +1978,7 @@
       el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('th', { textContent: L('Бардыгы', 'Итого') }), el('td', { className: 'j-num', dataset: { rk: 'dist-plan' } }), el('td', { className: 'j-num', dataset: { rk: 'dist-done' } }), el('td', { className: 'j-num', dataset: { rk: 'dist-pct' } })])]),
     ]);
     const pDist = panel(L('Аймактар боюнча план жана аткарылышы', 'План и факт по районам'), null, [
-      el('p', { className: 'j-note', textContent: L('«Аткарылышы» угуучулардын районунан автоматтык саналат. Планды ушул жерден жазсаңыз болот.', '«Выполнено» считается автоматически по району слушателей. План можно вводить здесь.') }),
+      el('p', { className: 'j-note', textContent: L('«Аткарылышы» угуучу мугалимдердин районунан автоматтык саналат. Планды ушул жерден жазсаңыз болот.', '«Выполнено» считается автоматически по району слушателей-учителей. План можно вводить здесь.') }),
       el('div', { className: 'j-table-wrap j-dist-wrap' }, [dTable]),
     ]);
 
@@ -1989,7 +1989,7 @@
         wRow(L('Лекция', 'Лекция'), 'wl-lec-plan', 'wl-lec', L('Темалардан', 'Из тем')),
         wRow(L('Практикалык сабак', 'Практика'), 'wl-pr-plan', 'wl-pr', L('Темалардан', 'Из тем')),
         wRow(L('Курсту жетектөө', 'Руководство курсом'), 'wl-lead-plan', 'wl-lead', L('Жүктөм бөлүмүнөн', 'Из «Нагрузки»')),
-        wRow(L('Консультация', 'Консультация'), 'wl-cons-plan', 'wl-cons', L('2 угуучуга — 1 саат', '1 ч на 2 слушателей')),
+        wRow(L('Консультация', 'Консультация'), 'wl-cons-plan', 'wl-cons', L('2 угуучу мугалимге — 1 саат', '1 ч на 2 слушателей-учителей')),
       ]),
       el('tfoot', {}, [el('tr', { className: 'is-total' }, [el('th', { textContent: L('Жалпы', 'Итого') }), el('td', { className: 'j-num', dataset: { rk: 'wl-plan' } }), el('td', { className: 'j-num', dataset: { rk: 'wl-done' } }), el('td', {})])]),
     ]);
@@ -2135,7 +2135,7 @@
         T('p', c.cityYear || cfg.defaultCityYear || '', 'j-pc-city'),
       ]),
       el('div', { className: 'j-print-page' }, [
-        T('h2', 'УГУУЧУЛАРДЫ ЭСЕПКЕ АЛУУ / УЧЁТ СЛУШАТЕЛЕЙ'),
+        T('h2', 'УГУУЧУ МУГАЛИМДЕРДИ ЭСЕПКЕ АЛУУ / УЧЁТ СЛУШАТЕЛЕЙ-УЧИТЕЛЕЙ'),
         tbl(['№', 'А.А.А. / Ф.И.О.', ...c.dates.map(fmtDM), 'Катышты'], c.listeners.map((s, i) => [i + 1, s.name, ...c.dates.map((_, di) => s.marks[di] || ''), sum.rows[i].present + '/' + sum.heldCount]), 'is-att'),
         T('p', '+ катышты · ж жок · с себептүү', 'j-print-note'),
       ]),
@@ -2145,10 +2145,10 @@
       ]),
       el('div', { className: 'j-print-page' }, [
         T('h2', 'ЖЫЙЫНТЫКТООЧУ БАРАКЧА / ИТОГОВАЯ ВЕДОМОСТЬ'),
-        tbl(['№', 'Угуучунун А.А.А.', 'Тестирлөө', 'Конспект', 'Жалпы балл', 'Өздөштүрүү деңгээли'], c.listeners.map((s, i) => { const g = evalGrade(s); return [i + 1, s.name, s.testScore, s.lessonScore, g.score, g.score === '' ? '' : g.label]; })),
+        tbl(['№', 'Угуучу мугалимдин А.А.А.', 'Тестирлөө', 'Конспект', 'Жалпы балл', 'Өздөштүрүү деңгээли'], c.listeners.map((s, i) => { const g = evalGrade(s); return [i + 1, s.name, s.testScore, s.lessonScore, g.score, g.score === '' ? '' : g.label]; })),
         T('h2', 'ОКУУ ЖҮКТӨМҮН АТКАРУУ ТУУРАЛУУ ОТЧЕТ / ОТЧЕТ О ВЫПОЛНЕНИИ УЧЕБНОЙ НАГРУЗКИ'),
-        tbl(['№', 'Сабактын түрү / Виды занятий', 'Окуу планы боюнча', 'Аткарылышы'], [[1, 'Дарс / Лекция', w.lecturePlan, w.lectureDone], [2, 'Практикалык сабак', w.practicalPlan, w.practicalDone], [3, 'Курсту жетектөө', w.leadershipPlan, w.leadershipDone], [4, 'Консультация (2 угуучуга — 1 саат)', w.consultationPlan, st.consDone], ['', 'Жалпы / Итого', st.wlPlanTotal, st.wlDoneTotal]]),
-        T('h2', 'УГУУЧУЛАРДЫН КАТЫШУУСУНУН ЖАЛПЫ ТАБЛИЦАСЫ'),
+        tbl(['№', 'Сабактын түрү / Виды занятий', 'Окуу планы боюнча', 'Аткарылышы'], [[1, 'Дарс / Лекция', w.lecturePlan, w.lectureDone], [2, 'Практикалык сабак', w.practicalPlan, w.practicalDone], [3, 'Курсту жетектөө', w.leadershipPlan, w.leadershipDone], [4, 'Консультация (2 угуучу мугалимге — 1 саат)', w.consultationPlan, st.consDone], ['', 'Жалпы / Итого', st.wlPlanTotal, st.wlDoneTotal]]),
+        T('h2', 'УГУУЧУ МУГАЛИМДЕРДИН КАТЫШУУСУНУН ЖАЛПЫ ТАБЛИЦАСЫ'),
         tbl(['', ...DISTRICTS.map((d) => d.shortKy), 'Бардыгы'], [['План', ...DISTRICTS.map((d) => c.districtsPlan[d.key] ?? ''), st.distPlanTotal], ['Аткарылышы', ...DISTRICTS.map((d) => c.districtsDone[d.key] ?? ''), st.distDoneTotal]], 'is-dist'),
         T('h2', 'ОКУУ ЖҮКТӨМДӨРҮНҮН АТКАРЫЛЫШЫ БОЮНЧА СААТТАРДЫН СЕТКАСЫ'),
         tbl(['№', 'Окутуучунун аты-жөнү', 'лек.', 'практ.', 'монитор.', 'Жалпы'], [...c.hoursGrid.map((r, i) => [i + 1, r.teacher, r.lec, r.pr, r.mon, numOrZero(r.lec) + numOrZero(r.pr) + numOrZero(r.mon)]), ['', 'Жалпы', st.gridLecSum, st.gridPrSum, st.gridMonSum, st.gridAllSum]]),
@@ -2178,7 +2178,7 @@
     const ma = minAtt(c);
     const pill = (val, label, tone) => el('div', { className: 'j-stat', dataset: { tone: tone || 'neutral' } }, [el('b', { textContent: val }), el('span', { textContent: label })]);
     host.replaceChildren(
-      pill(String(sum.count), L('Угуучулар', 'Слушатели')),
+      pill(String(sum.count), L('Угуучу мугалимдер', 'Слушатели-учителя')),
       pill(sum.avgPct === null ? '—' : sum.avgPct + '%', L('Орточо катышуу', 'Ср. посещаемость'), sum.avgPct === null ? 'neutral' : sum.avgPct >= ma ? 'good' : sum.avgPct >= ma - 20 ? 'warn' : 'bad'),
       pill(sum.heldCount + '/' + sum.total, L('Өткөн күндөр', 'Проведено дней')),
       pill(String(sum.certReady), L('Сертификатка даяр', 'Готовы к сертификату'), sum.certReady ? 'good' : 'neutral'),
@@ -2317,7 +2317,7 @@
     return el('section', { className: 'j-panel jr-no-courses' }, [
       el('div', { className: 'j-empty-state j-empty-rich' }, [
         el('strong', { textContent: filtered ? L('Бул предметте курс жок', 'По этому предмету курсов нет') : L('Азырынча курс жок', 'Курсов пока нет') }),
-        el('p', { textContent: L('«+ Жаңы курс» баскычын басып, курстун аталышын жана даталарын жазыңыз. Андан кийин угуучуларды кошо аласыз.', 'Нажмите «+ Новый курс» и укажите название и даты курса. После этого можно добавить слушателей.') }),
+        el('p', { textContent: L('«+ Жаңы курс» баскычын басып, курстун аталышын жана даталарын жазыңыз. Андан кийин угуучу мугалимдерди кошо аласыз.', 'Нажмите «+ Новый курс» и укажите название и даты курса. После этого можно добавить слушателей-учителей.') }),
         el('div', { className: 'j-empty-actions' }, [
           el('button', { type: 'button', className: 'button primary jr-new-course', textContent: jt('addCourseBtn'), onClick: startNewCourse }),
         ]),
@@ -2355,7 +2355,7 @@
       return el('article', { className: 'j-teacher-card' }, [
         el('h4', { textContent: u.fullName }),
         el('p', { textContent: `${u.position || ''} (${u.username}) · ${subjectLabel(u.subjectId)}` }),
-        el('p', { textContent: l === 'ru' ? `Курсов: ${u.courses.length} · Слушателей: ${listenersSum} · Часов: ${hoursSum}` : `Курстар: ${u.courses.length} · Угуучу: ${listenersSum} · Саат: ${hoursSum}` }),
+        el('p', { textContent: l === 'ru' ? `Курсов: ${u.courses.length} · Слушателей-учителей: ${listenersSum} · Часов: ${hoursSum}` : `Курстар: ${u.courses.length} · Угуучу мугалим: ${listenersSum} · Саат: ${hoursSum}` }),
         el('div', { className: 'j-panel-actions' }, [
           el('button', {
             type: 'button',
@@ -2650,7 +2650,7 @@
       if (copied) toast(jt('linkCopied'));
       else {
         const inp = el('input', { value: url.href, readonly: '', onFocus: (e) => e.target.select() });
-        openDialog({ title: jt('copyEnrollLink'), body: el('div', { className: 'j-form' }, [field(L('Шилтемени көчүрүп, угуучуларга жөнөтүңүз', 'Скопируйте ссылку и отправьте слушателям'), inp)]), actions: [{ label: jt('closeBtn'), kind: 'primary' }] });
+        openDialog({ title: jt('copyEnrollLink'), body: el('div', { className: 'j-form' }, [field(L('Шилтемени көчүрүп, угуучу мугалимдерге жөнөтүңүз', 'Скопируйте ссылку и отправьте слушателям-учителям'), inp)]), actions: [{ label: jt('closeBtn'), kind: 'primary' }] });
       }
     });
 

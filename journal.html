@@ -19,7 +19,7 @@
   <script src="portal.js?v=20261231pin" defer></script>
   <script src="xlsx-codec.js?v=20261213" defer></script>
   <script src="journal-config.js?v=20261213d" defer></script>
-  <script src="journal.js?v=20270101lock" defer></script>
+  <script src="journal.js?v=20270101ugu" defer></script>
   <script src="guide.js?v=20261216a" defer></script>
 </head>
 <body class="journal-page home-redesign journal-simple" data-page-title-ky="Электрондук журнал · Чүй облустук билим берүү институту" data-page-title-ru="Электронный журнал · Чуйский областной институт образования">
@@ -104,10 +104,10 @@
     <section class="wrap" id="auth-view">
       <div class="j-auth-single">
         <div class="jr-intro">
-          <p class="jr-intro-lead" data-j="introLead">Курска катышкан угуучуларды жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.</p>
+          <p class="jr-intro-lead" data-j="introLead">Курска катышкан угуучу мугалимдерди жоктоп, баалап, жыйынтыгын чыгара турган жөнөкөй журнал.</p>
           <ol class="jr-steps">
             <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="step1">Логин жана сыр сөзүңүз менен кириңиз</span></li>
-            <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="step2">Курсуңузду тандап, угуучуларды кошуңуз</span></li>
+            <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="step2">Курсуңузду тандап, угуучу мугалимдерди кошуңуз</span></li>
             <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="step3">Ар бир күнү ким келгенин белгилеңиз</span></li>
           </ol>
         </div>
@@ -117,7 +117,7 @@
           <p class="jr-reset-hint" data-j="resetLoginHint">Аккаунтту институттун администрациясы ачып берет.</p>
           <div class="j-tabs-pill" role="tablist">
             <button type="button" id="tab-login-btn" role="tab" aria-selected="true" data-j="loginTab">Кирүү</button>
-            <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу</button>
+            <button type="button" id="tab-enroll-btn" role="tab" aria-selected="false" data-j="enrollTab">Угуучу мугалим</button>
           </div>
 
           <!-- Teacher Login -->
@@ -193,7 +193,7 @@
           <details class="j-more" id="more-menu">
             <summary class="button secondary compact"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg><span data-j="moreBtn">Дагы</span></summary>
             <div class="j-more-list">
-              <button type="button" id="copy-enroll-link-btn"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-j="copyEnrollLink">Угуучу шилтемеси</span></button>
+              <button type="button" id="copy-enroll-link-btn"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg><span data-j="copyEnrollLink">Угуучу мугалим шилтемеси</span></button>
               <label class="j-file-btn"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span data-j="importXlsxBtn">Excel импорт</span><input type="file" id="import-xlsx-input" accept=".xlsx"></label>
               <button type="button" class="j-show-xs" onclick="document.getElementById('print-journal-btn').click()"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span data-j="printBtn">Басып чыгаруу</span></button>
               <button type="button" id="cloud-settings-btn" hidden><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg><span data-j="cloudSetupBtn">Сервер</span></button>
@@ -224,7 +224,7 @@
         <summary><span class="jr-guide-q" aria-hidden="true">?</span><span data-j="guideTitle">Журналды кантип колдонуу керек?</span></summary>
         <ol class="jr-steps jr-steps-ws">
           <li><span class="jr-step-num" aria-hidden="true">1</span><span data-j="wsStep1">Жогорудан курсту тандаңыз. Жаңы курс керек болсо «+ Жаңы курс» басыңыз.</span></li>
-          <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="wsStep2">«Угуучулар» бөлүмүнө угуучуларды кошуңуз.</span></li>
+          <li><span class="jr-step-num" aria-hidden="true">2</span><span data-j="wsStep2">«Угуучу мугалимдер» бөлүмүнө угуучу мугалимдерди кошуңуз.</span></li>
           <li><span class="jr-step-num" aria-hidden="true">3</span><span data-j="wsStep3">«Жоктоо» бөлүмүндө ар бир күнү ким келгенин белгилеңиз.</span></li>
         </ol>
       </details>
@@ -237,7 +237,7 @@
       <p class="jr-label no-print" data-j="pickSection">2. Эмне кыласыз?</p>
       <nav class="j-section-nav no-print" id="section-nav" aria-label="Журналдын бөлүмдөрү">
         <button type="button" class="j-section-btn" data-section="attendance" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-j="secAttendance">Жоктоо</span><small class="jr-sec-hint" data-j="secAttendanceHint">Ким келди, ким келген жок</small></button>
-        <button type="button" class="j-section-btn" data-section="listeners" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="secListeners">Угуучулар</span><small class="jr-sec-hint" data-j="secListenersHint">Тизмени көрүү жана кошуу</small></button>
+        <button type="button" class="j-section-btn" data-section="listeners" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg><span data-j="secListeners">Угуучу мугалимдер</span><small class="jr-sec-hint" data-j="secListenersHint">Тизмени көрүү жана кошуу</small></button>
         <button type="button" class="j-section-btn" data-section="topics" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-j="secTopics">Темалар</span><small class="jr-sec-hint" data-j="secTopicsHint">Өтүлгөн сабактар</small></button>
         <button type="button" class="j-section-btn" data-section="exam" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg><span data-j="secExam">Жыйынтык</span><small class="jr-sec-hint" data-j="secExamHint">Балл жана сертификат</small></button>
         <button type="button" class="j-section-btn" data-section="workload" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-j="secWorkload">Жүктөм</span><small class="jr-sec-hint" data-j="secWorkloadHint">Өтүлгөн сааттар</small></button>
