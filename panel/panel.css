@@ -877,3 +877,21 @@ html, body {
 .jf-widget-list li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) auto; gap: 10px; align-items: center; }
 @media (max-width: 600px) { .jf-widget-list li { grid-template-columns: 1fr; } }
 .jp-cards .ais-num { font-size: clamp(1.4rem, 2.2vw, 2.2rem); white-space: nowrap; }
+
+/* fill table: fit grades, last update and status without horizontal scroll on desktop */
+.jf-table { font-size: .86rem; }
+.jf-table th, .jf-table td { padding: 8px 6px; }
+.jf-table .jf-cell { min-width: 104px; }
+.jf-table .jf-bar { min-width: 44px; }
+.jf-table .pill { white-space: normal; font-size: .78rem; }
+@media print { .jf-table { font-size: 8.5pt; } .jf-table .jf-cell { min-width: 70px; } }
+
+.jf-table th, .jf-table td { white-space: normal; }
+.jf-table th { hyphens: auto; }
+.jf-table td:nth-child(3), .jf-table td:nth-child(4) { min-width: 90px; }
+.jf-table td:nth-child(9) { white-space: nowrap; }
+@media (max-width: 600px) {
+  .jf-widget-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .jf-widget-list li .jf-cell { grid-column: 1; }
+  .jf-widget-list li .pill { grid-column: 2; justify-self: end; }
+}
